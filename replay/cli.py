@@ -1,0 +1,353 @@
+"""Command line: record a run, replay it offline, compare two replays.
+
+    python3 -m replay record <name>            # real model calls; needs OPENROUTER_API_KEY
+    python3 -m replay replay <name>            # no network; answers come from the recording
+    python3 -m replay compare <run-a> <run-b>  # byte-compare transcripts and final states
+
+The parent prepares an empty sandbox and a fixed environment, then runs
+``python -m replay._child`` there. See docs/replay.md.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Optional
+
+from . import EXIT_MEANING, EXIT_OK, EXIT_REJECTED, EXIT_SECRET, EXIT_SETUP
+from . import store
+from .redact import SecretScanner
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_ENTRY = "MAIN/redesigned_main.py"
+DEFAULT_INPUTS = REPO_ROOT / "replay" / "walks" / "market_walk.txt"
+DEFAULT_RECORDINGS = REPO_ROOT / "replay" / "recordings"
+DEFAULT_RUNS = REPO_ROOT / "replay" / "runs"
+DEFAULT_SEED = 1234
+REPLAY_PLACEHOLDER_KEY = "replay-offline-placeholder"
+_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+# Fixed settings for every child run. Image/video/viewer features are switched off
+# (they call FAL over the network and start servers); pygame is blocked in the child.
+FIXED_CHILD_ENV = {
+    "PYTHONHASHSEED": "0",
+    "PYTHONIOENCODING": "utf-8",
+    "PYTHONUTF8": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "TZ": "UTC",
+    # Terminal size and type: otherwise line wrapping follows whoever runs the tool.
+    "COLUMNS": "120",
+    "LINES": "40",
+    "TERM": "dumb",
+    "SDL_VIDEODRIVER": "dummy",
+    "SDL_AUDIODRIVER": "dummy",
+    "VIS_IMAGE_ENABLED": "0",
+    "VIS_VIDEO_ENABLED": "0",
+    "VIS_VIEWER_ENABLED": "0",
+    "VIS_VIEWER_OPEN_BROWSER": "0",
+}
+
+
+class SetupError(Exception):
+    pass
+
+
+def child_env(sandbox: Path, api_key: str) -> dict:
+    """The whole environment of the child: nothing else leaks in from the caller's shell."""
+    python_path = [str(REPO_ROOT)]
+    extra = os.environ.get("REPLAY_CHILD_PYTHONPATH", "").strip()
+    if extra:
+        python_path.extend(p for p in extra.split(os.pathsep) if p)
+    env = dict(FIXED_CHILD_ENV)
+    temp = sandbox / "tmp"
+    temp.mkdir(parents=True, exist_ok=True)
+    env.update({
+        "PATH": os.environ.get("PATH", os.defpath),
+        "HOME": str(sandbox),
+        "TMPDIR": str(temp),
+        "PYTHONPATH": os.pathsep.join(python_path),
+        "OPENROUTER_API_KEY": api_key,
+    })
+    return env
+
+
+def _fresh_dir(path: Path) -> None:
+    if path.exists():
+        shutil.rmtree(path)
+    path.mkdir(parents=True)
+
+
+def _replace_dir(source: Path, target: Path) -> None:
+    if target.exists():
+        shutil.rmtree(target)
+    source.rename(target)
+
+
+def _resolve_entry(text: str) -> Path:
+    path = Path(text)
+    if not path.is_absolute():
+        path = REPO_ROOT / path
+    path = path.resolve()
+    if not path.is_file():
+        raise SetupError(f"entry script not found: {path}")
+    return path
+
+
+def _entry_label(path: Path) -> str:
+    try:
+        return path.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def _lore_source(choice: str, entry: Path) -> Optional[Path]:
+    if choice == "none":
+        return None
+    if choice == "auto":
+        configured = os.environ.get("REALITAS_RAG_STORAGE_DIR", "").strip()
+        base = Path(configured) if configured else REPO_ROOT / "simulation_data" / "worldbuilding_rag"
+        database = base / "worldbuilding" / "worldbuilding_database.json"
+        if database.is_file():
+            return database.resolve()
+        if entry.name == "redesigned_main.py":
+            raise SetupError(
+                f"no lore database at {database}. Build it first with "
+                "`python3 WORLD_BUILDER/realitas_lore.py`, or pass --lore DIR."
+            )
+        return None
+    path = Path(choice)
+    database = path / "worldbuilding" / "worldbuilding_database.json" if path.is_dir() else path
+    if not database.is_file():
+        raise SetupError(f"no lore database at {database}")
+    return database.resolve()
+
+
+def _api_key() -> str:
+    key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    env_file = REPO_ROOT / ".env"
+    if not key and env_file.is_file():
+        try:
+            from dotenv import dotenv_values
+        except ImportError:
+            dotenv_values = None
+        if dotenv_values is not None:
+            key = (dotenv_values(env_file).get("OPENROUTER_API_KEY") or "").strip()
+    if not key:
+        raise SetupError("OPENROUTER_API_KEY is not set; export it (or put it in .env) before recording")
+    return key
+
+
+def _copy_checked(source: Path, target: Path, scanner: SecretScanner) -> None:
+    data = source.read_bytes()
+    problem = scanner.find(data.decode("utf-8", "replace"))
+    if problem:
+        raise SetupError(f"refusing to copy {source.name} into the recording: it contains {problem}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+
+
+def _spawn(*, mode: str, entry: Path, sandbox: Path, out: Path, inputs: Path, seed: int,
+           api_key: str, recording: Optional[Path], realitas_paths: bool, quiet: bool) -> int:
+    command = [
+        sys.executable, "-m", "replay._child",
+        "--mode", mode, "--repo", str(REPO_ROOT), "--sandbox", str(sandbox), "--out", str(out),
+        "--entry", str(entry), "--inputs", str(inputs), "--seed", str(seed),
+    ]
+    if recording is not None:
+        command += ["--recording", str(recording)]
+    if realitas_paths:
+        command.append("--realitas-paths")
+    if quiet:
+        command.append("--quiet")
+    return subprocess.run(command, cwd=str(sandbox), env=child_env(sandbox, api_key)).returncode
+
+
+def cmd_record(args) -> int:
+    name = args.name
+    if not _NAME.match(name):
+        raise SetupError(f"recording name {name!r} may only use letters, digits, '.', '_' and '-'")
+    recordings = Path(args.recordings_dir).resolve()
+    runs = Path(args.runs_dir).resolve()
+    final = recordings / name
+    staging = recordings / f"{name}.partial"
+    rejected = recordings / f"{name}.rejected"
+    if final.exists() and not args.force:
+        raise SetupError(f"recording {final} already exists; pass --force to replace it")
+
+    entry = _resolve_entry(args.entry)
+    inputs = Path(args.inputs).resolve()
+    if not inputs.is_file():
+        raise SetupError(f"scripted inputs not found: {inputs}")
+    lore = _lore_source(args.lore, entry)
+    api_key = _api_key()
+    scanner = SecretScanner.from_environ(os.environ, extra=[api_key])
+
+    _fresh_dir(staging)
+    _copy_checked(inputs, staging / store.INPUTS, scanner)
+    sandbox = runs / f"{name}-record" / "sandbox"
+    _fresh_dir(sandbox)
+    lore_info = None
+    if lore is not None:
+        _copy_checked(lore, staging / store.LORE_SNAPSHOT, scanner)
+        _copy_checked(lore, sandbox / store.LORE_RELPATH, scanner)
+        lore_info = {"file": store.LORE_SNAPSHOT, "sha256": store.sha256_file(lore)}
+
+    realitas_paths = entry.name == "redesigned_main.py"
+    code = _spawn(mode="record", entry=entry, sandbox=sandbox, out=staging, inputs=staging / store.INPUTS,
+                  seed=args.seed, api_key=api_key, recording=None, realitas_paths=realitas_paths,
+                  quiet=args.quiet)
+    if code != EXIT_OK:
+        _replace_dir(staging, rejected)
+        reason = EXIT_MEANING.get(code, f"child exited with code {code}")
+        (rejected / "REJECTED.txt").write_text(f"exit code {code}: {reason}\n", encoding="utf-8")
+        print(f"replay: recording '{name}' was rejected ({reason}); partial files are in {rejected}",
+              file=sys.stderr)
+        return code
+
+    info = json.loads((staging / store.RUN_INFO).read_text(encoding="utf-8"))
+    (staging / store.RUN_INFO).unlink()
+    calls_file = store.finalize_calls_file(staging)
+    manifest = {
+        "format": store.FORMAT,
+        "name": name,
+        "status": "ok",
+        "entry": _entry_label(entry),
+        "realitas_paths": realitas_paths,
+        "calls": info["calls"],
+        "calls_file": calls_file,
+        "calls_sha256": store.sha256_file(staging / calls_file),
+        "inputs_file": store.INPUTS,
+        "inputs_total": info["inputs_total"],
+        "inputs_consumed": info["inputs_consumed"],
+        "outcome": info["outcome"],
+        "pins": info["pins"],
+        "pins_at_end": info["pins_at_end"],
+        "lore": lore_info,
+        "transcript_sha256": info["transcript_sha256"],
+        "final_state_sha256": info["final_state_sha256"],
+        "child_env": dict(FIXED_CHILD_ENV),
+        "versions": info["versions"],
+    }
+    text = store.dumps_pretty(manifest)
+    problem = scanner.find(text)
+    if problem:
+        _replace_dir(staging, rejected)
+        print(f"replay: refusing to write {store.MANIFEST}: it contains {problem}", file=sys.stderr)
+        return EXIT_SECRET
+    (staging / store.MANIFEST).write_text(text, encoding="utf-8")
+    _replace_dir(staging, final)
+    if rejected.exists():
+        shutil.rmtree(rejected)
+    print(f"replay: recording saved to {final} ({info['calls']} model calls)", file=sys.stderr)
+    return EXIT_OK
+
+
+def _recording_dir(name: str, recordings: Path) -> Path:
+    candidate = Path(name)
+    if candidate.is_dir() and (candidate / store.MANIFEST).exists():
+        return candidate.resolve()
+    return recordings / name
+
+
+def _next_run_dir(base: Path) -> Path:
+    number = 1
+    while (base / f"run-{number}").exists():
+        number += 1
+    return base / f"run-{number}"
+
+
+def cmd_replay(args) -> int:
+    recordings = Path(args.recordings_dir).resolve()
+    runs = Path(args.runs_dir).resolve()
+    directory = _recording_dir(args.name, recordings)
+    try:
+        recording = store.load_recording(directory)
+    except store.RecordingRejected as exc:
+        print(f"replay: {directory} cannot be replayed: {exc}", file=sys.stderr)
+        return EXIT_REJECTED
+    manifest = recording.manifest
+
+    entry = _resolve_entry(args.entry or manifest["entry"])
+    out = Path(args.out).resolve() if args.out else _next_run_dir(runs / directory.name)
+    if out.exists() and any(out.iterdir()):
+        raise SetupError(f"output folder {out} is not empty")
+    out.mkdir(parents=True, exist_ok=True)
+    sandbox = out / "sandbox"
+    sandbox.mkdir()
+    lore = manifest.get("lore")
+    if lore:
+        source = directory / lore["file"]
+        if not source.is_file() or store.sha256_file(source) != lore["sha256"]:
+            print(f"replay: the lore snapshot {source} is missing or damaged", file=sys.stderr)
+            return EXIT_REJECTED
+        target = sandbox / store.LORE_RELPATH
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+
+    code = _spawn(mode="replay", entry=entry, sandbox=sandbox, out=out, inputs=directory / store.INPUTS,
+                  seed=manifest["pins"]["seed"], api_key=REPLAY_PLACEHOLDER_KEY, recording=directory,
+                  realitas_paths=bool(manifest.get("realitas_paths")), quiet=args.quiet)
+    print(f"replay: {EXIT_MEANING.get(code, f'exit code {code}')}; outputs in {out}", file=sys.stderr)
+    return code
+
+
+def cmd_compare(args) -> int:
+    same = True
+    for name in (store.TRANSCRIPT, store.FINAL_STATE):
+        left, right = Path(args.run_a) / name, Path(args.run_b) / name
+        if not left.is_file() or not right.is_file():
+            print(f"{name}: missing in one of the runs")
+            same = False
+        elif left.read_bytes() == right.read_bytes():
+            print(f"{name}: identical")
+        else:
+            print(f"{name}: DIFFERENT")
+            same = False
+    return EXIT_OK if same else 1
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="python3 -m replay", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    record = commands.add_parser("record", help="run for real and save every model call")
+    record.add_argument("name", help="recording name; saved to replay/recordings/<name>/")
+    record.add_argument("--entry", default=DEFAULT_ENTRY, help=f"script to run (default {DEFAULT_ENTRY})")
+    record.add_argument("--inputs", default=str(DEFAULT_INPUTS), help="scripted inputs, one per line")
+    record.add_argument("--seed", type=int, default=DEFAULT_SEED, help=f"random seed (default {DEFAULT_SEED})")
+    record.add_argument("--lore", default="auto", help="lore database folder, 'auto' or 'none'")
+    record.add_argument("--recordings-dir", default=str(DEFAULT_RECORDINGS))
+    record.add_argument("--runs-dir", default=str(DEFAULT_RUNS), help="where the scratch sandbox goes")
+    record.add_argument("--force", action="store_true", help="replace an existing recording")
+    record.add_argument("--quiet", action="store_true", help="do not echo the run to the terminal")
+    record.set_defaults(handler=cmd_record)
+
+    play = commands.add_parser("replay", help="replay a recording offline")
+    play.add_argument("name", help="recording name, or a path to a recording folder")
+    play.add_argument("--entry", help="script to run instead of the recorded one (e.g. after a code change)")
+    play.add_argument("--recordings-dir", default=str(DEFAULT_RECORDINGS))
+    play.add_argument("--runs-dir", default=str(DEFAULT_RUNS))
+    play.add_argument("--out", help="output folder (default replay/runs/<name>/run-N)")
+    play.add_argument("--quiet", action="store_true", help="do not echo the run to the terminal")
+    play.set_defaults(handler=cmd_replay)
+
+    compare = commands.add_parser("compare", help="byte-compare two replay output folders")
+    compare.add_argument("run_a")
+    compare.add_argument("run_b")
+    compare.set_defaults(handler=cmd_compare)
+    return parser
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        return args.handler(args)
+    except SetupError as exc:
+        print(f"replay: {exc}", file=sys.stderr)
+        return EXIT_SETUP

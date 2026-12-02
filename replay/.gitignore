@@ -1,0 +1,4 @@
+# Scratch sandboxes and replay outputs; recordings under recordings/ are kept.
+runs/
+recordings/*.partial/
+recordings/*.rejected/
