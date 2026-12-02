@@ -18,7 +18,7 @@ replay stops at that call and tells you exactly where and what changed.
 From the repository root, with the project's Python environment:
 
 ```bash
-export OPENROUTER_API_KEY=...        # or put it in .env
+export REALITAS_AI_API_KEY=...       # or put it in .env
 python3 -m replay record market-walk
 ```
 
@@ -59,7 +59,8 @@ Before you record:
   call. Record it again.
 - **No secrets.** The API key is never written anywhere. Header-like fields
   (Authorization, api_key) are replaced by `[REDACTED]`. If a secret-looking
-  string (`sk-or-...`, `sk-ant-...`, a bearer token, or your key) shows up in
+  string (`sk-or-...`, `sk-ant-...`, a bearer token, or the value of
+  `REALITAS_AI_API_KEY` or any other `*KEY*`/`*TOKEN*`/`*SECRET*` variable) shows up in
   anything that would be saved, the recorder refuses to write it and stops.
 
 Use `--force` to replace an existing recording, `--inputs FILE` for a different
@@ -68,10 +69,8 @@ script, and `--seed N` for a different seed. The default seed is 1234.
 ### Calls the old code makes wrongly
 
 Some calls fail before they ever reach the provider, because the calling code
-itself is wrong. For example, `llm_agents/diegetic_momentum_tracker.py` calls
-`create()` without `model=`. openai then raises a `TypeError` locally, and the
-code falls back. That is what the build does today, so it does not reject the
-recording. It is saved as an accepted call with a `raised` entry instead of a
+itself is wrong. For example, a call to `create()` without `model=`. openai
+then raises a `TypeError` locally, and the code falls back. That is what the build does, so it does not reject the recording. It is saved as an accepted call with a `raised` entry instead of a
 `response`, and replay raises the same error with the same message.
 
 This applies only when all three hold:
@@ -167,6 +166,39 @@ Replay runs whatever code is in the working tree. Change the code, then run
 `python3 -m replay replay market-walk` again. If the code still sends exactly
 the recorded requests, the replay passes. If not, it stops at the first call
 that changed. To try a different entry script, pass `--entry PATH`.
+
+## Switching the AI
+
+Distortia uses one AI, chosen in one place: the three lines at the top of
+`openrouter_config.py`.
+
+```python
+AI_BASE_URL = "https://api.refuseless.com/v1"         # any OpenAI-compatible chat completions API
+AI_MODEL = "deepseek-v4.1-flash-abliterated-fast"     # the model every call uses
+AI_API_KEY_ENV = "REALITAS_AI_API_KEY"                # the environment variable holding the key
+```
+
+To switch:
+
+1. Edit those three lines (usually only `AI_MODEL`, sometimes `AI_BASE_URL`).
+2. Set the key in the variable named by `AI_API_KEY_ENV`:
+   `export REALITAS_AI_API_KEY=...` (or put it in `.env`).
+3. Re-record the market walk (real, paid model calls):
+
+   ```bash
+   python3 -m replay record market-walk --force
+   ```
+
+4. Replay it to confirm, with no network and no key:
+
+   ```bash
+   python3 -m replay replay market-walk
+   ```
+
+A model change makes replay of the old recording stop at call #1 with
+`first differing field: model`. That is by design: the recording holds the
+old model's answers. It passes again once the walk is re-recorded. The tests
+never call a model and do not depend on which model is chosen.
 
 ## Tests
 

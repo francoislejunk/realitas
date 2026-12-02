@@ -1,7 +1,7 @@
 {
-  "calls": 90,
+  "calls": 124,
   "calls_file": "calls.jsonl",
-  "calls_sha256": "c871452cc20c4cd7c8c2e7c83ee1ef38400f8a251f37c2cf121249886723f24f",
+  "calls_sha256": "e477b3c714cd8809e4296f277c511ebfb13839b53919330bde9633ce6ddd481f",
   "child_env": {
     "COLUMNS": "120",
     "LINES": "40",
@@ -19,7 +19,7 @@
     "VIS_VIEWER_OPEN_BROWSER": "0"
   },
   "entry": "MAIN/redesigned_main.py",
-  "final_state_sha256": "5b2c59eea4d90179e6db0d59c9ceab7cdce3af7a59fc3403a6d8f155b4f368c6",
+  "final_state_sha256": "3a0229241076de8f4f922cb6e997e542e1d4f10e11363d854a52e6bb762700be",
   "format": "realitas-replay/1",
   "inputs_consumed": 8,
   "inputs_file": "inputs.txt",
@@ -43,16 +43,16 @@
     "uuid": "uuid4/uuid1 drawn from a generator seeded with sha256(seed:'uuid')"
   },
   "pins_at_end": {
-    "clock_reads": 1057,
+    "clock_reads": 936,
     "derived_seeds": 2,
-    "random_state": "eae5d7f398649475",
+    "random_state": "988b16fa4d2484ab",
     "slept_ns": 0,
     "urandom_bytes": 0,
-    "uuids": 2
+    "uuids": 3
   },
   "realitas_paths": true,
   "status": "ok",
-  "transcript_sha256": "37871bfad8edff2af0e29f1589f47663a293aebeb34da0fa4c469eac91172af7",
+  "transcript_sha256": "26a1dc7626455a331525a89c687b1606a4e4a0d24ead9ee210f45bddacbc2fcf",
   "versions": {
     "openai": "2.37.0",
     "python": "3.11.15"

@@ -125,7 +125,9 @@ class DiegeticMomentumTracker:
         
         try:
             if self.client:
+                from openrouter_config import AI_MODEL
                 response = self.client.chat.completions.create(
+                    model=AI_MODEL,
                     messages=[{"role": "user", "content": prompt}],
                     max_tokens=10,
                     temperature=0.3
@@ -413,7 +415,9 @@ class DiegeticMomentumTracker:
             Respond with only a number between 0.0 and 1.0.
             """
             
+            from openrouter_config import AI_MODEL
             response = self.client.chat.completions.create(
+                model=AI_MODEL,
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.3,
                 max_tokens=10
@@ -474,7 +478,9 @@ class DiegeticMomentumTracker:
             Respond with only a number between 0.0 and 1.0.
             """
             
+            from openrouter_config import AI_MODEL
             response = self.client.chat.completions.create(
+                model=AI_MODEL,
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.3,
                 max_tokens=10

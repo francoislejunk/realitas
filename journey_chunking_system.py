@@ -24,7 +24,7 @@ from typing import List, Dict, Any, Optional
 from dataclasses import dataclass
 from enum import Enum
 import json
-from openrouter_config import create_role_client
+from openrouter_config import create_role_client, AI_MODEL
 
 
 class JourneyType(Enum):
@@ -280,7 +280,7 @@ Respond with ONLY a number (the estimated minutes). Examples:
 Estimated minutes:"""
 
         response = self.client.chat.completions.create(
-            model="deepseek/deepseek-r1",
+            model=AI_MODEL,
             messages=[{"role": "user", "content": prompt}],
             max_tokens=50,
             temperature=0.3
