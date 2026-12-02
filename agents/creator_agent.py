@@ -2010,12 +2010,11 @@ You are a character creator for an interactive simulation. Generate a compelling
 - Age: Character's age ({age_min}-{age_max} years old, appropriate for their background). MUST respect the AGE RANGE in the USER ACTOR GENERATION GUIDELINES.
 - Location: Prefer a known city from the WORLD CONTEXT above, but you MAY introduce a new plausible city for the era.
 -   - If you introduce a new city, it MUST be a single city name only (no year, no commas/parentheses).
--   - Do NOT invent modern/out-of-setting cities.
-- Occupation: MUST be chosen from, or be a direct specialization of, the OCCUPATION OPTIONS section above. Do NOT invent jobs not supported by the RAG context.
+- Occupation: MUST be EXACTLY one of the OCCUPATION OPTIONS above (copy the name exactly). Do NOT invent jobs that are not on the list.
 - Faction: MUST be chosen from AVAILABLE FACTIONS/CLANS above, or use "None".
 - Goals: Provide 1-3 goals as plain strings. Keep them grounded in the GOAL PATTERNS context above.
 -   - Goals should be specific, actionable, and fit the era/setting.
--   - Do NOT invent out-of-setting institutions or modern systems.
+-   - Do NOT invent out-of-setting institutions.
 - Skills: MINIMUM 5 skills with values 1-3, relevant to their background
 - Inventory: 2-4 starting items with descriptions
 - Skills (MODE B): Skill names MUST be EXACTLY copied from the SKILLS VOCAB (if provided).
@@ -2049,7 +2048,7 @@ Respond with ONLY a valid JSON object:
 {{
     "name": "Character Name",
     "age": 35,
-    "location": "Constantinople",
+    "location": "Chicago",
     "occupation": "Character Background",
     "faction": "Faction/Clan from AVAILABLE FACTIONS above, or 'None'",
     "simulation_year": <YEAR_FROM_TIME_PERIOD>,
@@ -3857,10 +3856,10 @@ Respond with ONLY a valid JSON object:
         4.  **Establish a source of conflict** - do NOT include transition bridges
 
         **Enhanced Example with Transition (SECOND PERSON):**
-        "After successfully bypassing the biometric checkpoint, you pocket the decrypted access token and step back into the Yield Zone transit corridor. The data you've extracted points toward a Signal Gap two sectors north, but as you move through the filtered air of the corridor, you notice a Compliance Auditor has broken from the standard patrol pattern and is now matching your pace. They seem particularly interested in your yield profile readout. When you divert into a maintenance sub-corridor to test your suspicions, they follow. It's clear they want what you're carrying, and this narrow passage offers little room to lose them."
+        "After finally getting the landlord to hand back your deposit, you pocket the envelope of cash and step back out onto the wet pavement. The text on your phone points you toward a cafe two streets away, but as you walk, you notice the man in the grey hoodie who was loitering outside the letting agency is now matching your pace. He seems very interested in the envelope sticking out of your jacket. When you cut down a side street to test your suspicion, he follows. It's clear he wants what you're carrying, and this narrow alley offers little room to lose him."
 
         **Example for First Scene style only — DO NOT copy this setting, use the actor's actual Location above:**
-        "The yield terminal on the wall is mid-cycle, running the morning compliance roster. Someone left a half-eaten ration block on the counter — the shift change was recent. You don't yet know if you're alone."
+        "The coffee machine behind the counter is still warm, and a radio in the back is reading out the morning traffic. Someone left a half-eaten sandwich on the counter — the shift change was recent. You don't yet know if you're alone."
 
         Based on this, generate the next scene as a JSON object.
         Respond with ONLY a valid JSON object using the following structure.
