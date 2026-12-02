@@ -1,0 +1,14 @@
+{
+  "about": "The one hand-kept price table for python3 -m replay live (see docs/live-timing.md). It is used only when an answer carries no usage.cost and the provider's own price list could not be read. Prices are US dollars per 1M tokens; an entry matches on base_url + model exactly as set in openrouter_config.py. A model with no entry here costs 'unknown', never 0.",
+  "prices": [
+    {
+      "base_url": "https://api.refuseless.com/v1",
+      "model": "deepseek-v4.1-flash-abliterated-fast",
+      "currency": "USD",
+      "input_per_m": 0.12,
+      "cached_input_per_m": 0.025,
+      "output_per_m": 0.45,
+      "source": "refuseless.com pricing as seen in public listings 2026-12-02, not yet confirmed by Carmack"
+    }
+  ]
+}

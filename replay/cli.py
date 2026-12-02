@@ -1,15 +1,18 @@
-"""Command line: record a run, replay it offline, compare two replays.
+"""Command line: record a run, replay it offline, compare two replays, time a live run.
 
     python3 -m replay record <name>            # real model calls; needs REALITAS_AI_API_KEY
     python3 -m replay replay <name>            # no network; answers come from the recording
     python3 -m replay compare <run-a> <run-b>  # byte-compare transcripts and final states
+    python3 -m replay live                     # real model calls; time and cost of every turn
+    python3 -m replay timings <run-folder>     # offline: rebuild a live run's summary
 
 The parent prepares an empty sandbox and a fixed environment, then runs
-``python -m replay._child`` there. See docs/replay.md.
+``python -m replay._child`` there. See docs/replay.md and docs/live-timing.md.
 """
 from __future__ import annotations
 
 import argparse
+import datetime as _dt
 import json
 import os
 import re
@@ -19,8 +22,8 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from . import EXIT_MEANING, EXIT_OK, EXIT_REJECTED, EXIT_SECRET, EXIT_SETUP
-from . import store
+from . import EXIT_INPUTS, EXIT_MEANING, EXIT_OK, EXIT_REJECTED, EXIT_SECRET, EXIT_SETUP, EXIT_TIMEOUT
+from . import live, store
 from .redact import SecretScanner
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -91,6 +94,19 @@ def key_env_name() -> str:
         os.environ.clear()
         os.environ.update(saved)
     return AI_API_KEY_ENV
+
+
+def ai_settings() -> dict:
+    """Provider address and model from openrouter_config, with the same care for .env as key_env_name."""
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    saved = dict(os.environ)
+    try:
+        from openrouter_config import AI_BASE_URL, AI_MODEL
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
+    return {"base_url": AI_BASE_URL, "model": AI_MODEL}
 
 
 def _fresh_dir(path: Path) -> None:
@@ -170,7 +186,8 @@ def _copy_checked(source: Path, target: Path, scanner: SecretScanner) -> None:
 
 
 def _spawn(*, mode: str, entry: Path, sandbox: Path, out: Path, inputs: Path, seed: int,
-           api_key: str, recording: Optional[Path], realitas_paths: bool, quiet: bool) -> int:
+           api_key: str, recording: Optional[Path], realitas_paths: bool, quiet: bool,
+           timeout: Optional[float] = None) -> int:
     command = [
         sys.executable, "-m", "replay._child",
         "--mode", mode, "--repo", str(REPO_ROOT), "--sandbox", str(sandbox), "--out", str(out),
@@ -182,7 +199,10 @@ def _spawn(*, mode: str, entry: Path, sandbox: Path, out: Path, inputs: Path, se
         command.append("--realitas-paths")
     if quiet:
         command.append("--quiet")
-    return subprocess.run(command, cwd=str(sandbox), env=child_env(sandbox, api_key)).returncode
+    try:
+        return subprocess.run(command, cwd=str(sandbox), env=child_env(sandbox, api_key), timeout=timeout).returncode
+    except subprocess.TimeoutExpired:  # subprocess.run has already killed the child
+        return EXIT_TIMEOUT
 
 
 def cmd_record(args) -> int:
@@ -329,6 +349,88 @@ def cmd_compare(args) -> int:
     return EXIT_OK if same else 1
 
 
+def cmd_live(args) -> int:
+    timings = Path(args.timings_dir).resolve()
+    recordings = DEFAULT_RECORDINGS.resolve()
+    if timings == recordings or recordings in timings.parents:
+        raise SetupError(f"--timings-dir {timings} is inside {recordings}; a live run never writes recordings")
+    if args.setup_inputs < 0:
+        raise SetupError("--setup-inputs cannot be negative")
+    if args.max_seconds <= 0 or args.target_seconds <= 0:
+        raise SetupError("--max-seconds and --target-seconds must be greater than 0")
+    entry = _resolve_entry(args.entry)
+    inputs = Path(args.inputs).resolve()
+    if not inputs.is_file():
+        raise SetupError(f"scripted inputs not found: {inputs}")
+    lore = _lore_source(args.lore, entry)
+    api_key = _api_key()
+    scanner = SecretScanner.from_environ(os.environ, extra=[api_key])
+    settings = ai_settings()
+
+    started = _dt.datetime.now(_dt.timezone.utc)
+    run_dir = live.new_run_dir(timings, started, settings["model"])
+    detail = run_dir / live.DETAIL
+    sandbox = detail / "sandbox"
+    sandbox.mkdir(parents=True)
+    _copy_checked(inputs, detail / store.INPUTS, scanner)
+    if lore is not None:
+        _copy_checked(lore, sandbox / store.LORE_RELPATH, scanner)
+
+    # Outside the child, so the network guard is not involved; a failed read only means
+    # the next price source is used.
+    if args.price_list == "fetch":
+        print(f"replay: reading the price list at {settings['base_url'].rstrip('/')}/models", file=sys.stderr)
+        price_list = live.fetch_price_list(settings["base_url"], api_key, settings["model"],
+                                           transport=live.PRICE_LIST_TRANSPORT, mask=scanner.mask)
+        print(f"replay: price list: {price_list['status']}"
+              + (f" ({price_list['error']})" if price_list.get("error") else ""), file=sys.stderr)
+    else:
+        price_list = {"status": "skipped", "base_url": settings["base_url"].rstrip("/"), "model": settings["model"],
+                      "url": None, "fetched_at": None, "pricing": None, "rates": None, "error": None}
+
+    meta = {
+        "format": live.FORMAT,
+        "started_at": started.replace(microsecond=0).isoformat(),
+        "walk": inputs.name,
+        "entry": _entry_label(entry),
+        "inputs": store.read_inputs(detail / store.INPUTS),
+        "setup_inputs": args.setup_inputs,
+        "seed": args.seed,
+        "target_seconds": args.target_seconds,
+        "max_seconds": args.max_seconds,
+        "ai": dict(settings, key_env=key_env_name()),
+        "price_list": price_list,
+        "child_env": dict(FIXED_CHILD_ENV),
+    }
+    live.write_meta(detail, meta, scanner)
+    print(f"replay: live run of {inputs.name} against {settings['model']} at {settings['base_url']} "
+          f"(paid model calls); results go to {run_dir}", file=sys.stderr)
+    code = _spawn(mode="live", entry=entry, sandbox=sandbox, out=detail, inputs=detail / store.INPUTS,
+                  seed=args.seed, api_key=api_key, recording=None,
+                  realitas_paths=entry.name == "redesigned_main.py", quiet=args.quiet, timeout=args.max_seconds)
+    meta["exit"] = {"code": code, "timed_out": code == EXIT_TIMEOUT, "finished_at": live.utc_now()}
+    live.write_meta(detail, meta, scanner)
+
+    result = live.build_result(run_dir, prices_path=Path(args.prices))
+    live.write_result(run_dir, result, scanner)
+    print(scanner.mask(live.format_summary(result)), end="")
+    print(f"replay: saved {run_dir / live.RESULT} and {run_dir / live.SUMMARY}", file=sys.stderr)
+    if code != EXIT_OK:
+        return code
+    return EXIT_OK if result["status"] == "complete" else EXIT_INPUTS
+
+
+def cmd_timings(args) -> int:
+    run_dir = Path(args.run_dir).resolve()
+    if not (run_dir / live.DETAIL / live.META).is_file():
+        raise SetupError(f"{run_dir} is not a live timing folder (it has no {live.DETAIL}/{live.META})")
+    result = live.build_result(run_dir, prices_path=Path(args.prices))
+    scanner = SecretScanner.from_environ(os.environ)
+    live.write_result(run_dir, result, scanner)
+    print(scanner.mask(live.format_summary(result)), end="")
+    return EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python3 -m replay", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -359,6 +461,31 @@ def build_parser() -> argparse.ArgumentParser:
     compare.add_argument("run_a")
     compare.add_argument("run_b")
     compare.set_defaults(handler=cmd_compare)
+
+    timed = commands.add_parser("live", help="play a walk against the real model and time every turn (paid calls)")
+    timed.add_argument("--entry", default=DEFAULT_ENTRY, help=f"script to run (default {DEFAULT_ENTRY})")
+    timed.add_argument("--inputs", default=str(DEFAULT_INPUTS), help="scripted inputs, one per line "
+                       "(default: the market walk); the last line ends the run")
+    timed.add_argument("--setup-inputs", type=int, default=1,
+                       help="scripted inputs before the first turn (default 1: the vessel choice)")
+    timed.add_argument("--seed", type=int, default=DEFAULT_SEED, help=f"random seed (default {DEFAULT_SEED})")
+    timed.add_argument("--lore", default="auto", help="lore database folder, 'auto' or 'none'")
+    timed.add_argument("--timings-dir", default=str(live.DEFAULT_TIMINGS),
+                       help="where the run folder goes (default replay/timings)")
+    timed.add_argument("--prices", default=str(live.PRICES_FILE), help="price table (default replay/prices.json)")
+    timed.add_argument("--price-list", choices=("fetch", "skip"), default="fetch",
+                       help="read the provider's price list before the run (default fetch)")
+    timed.add_argument("--target-seconds", type=float, default=live.TARGET_SECONDS,
+                       help=f"turns slower than this are marked (default {live.TARGET_SECONDS:g})")
+    timed.add_argument("--max-seconds", type=float, default=live.MAX_SECONDS,
+                       help=f"stop the whole run after this long; results so far are kept (default {live.MAX_SECONDS:g})")
+    timed.add_argument("--quiet", action="store_true", help="do not echo the run to the terminal")
+    timed.set_defaults(handler=cmd_live)
+
+    rebuild = commands.add_parser("timings", help="rebuild timings.json and summary.txt of a live run (offline)")
+    rebuild.add_argument("run_dir", help="the live run folder, e.g. replay/timings/<stamp>_<model>")
+    rebuild.add_argument("--prices", default=str(live.PRICES_FILE), help="price table (default replay/prices.json)")
+    rebuild.set_defaults(handler=cmd_timings)
     return parser
 
 

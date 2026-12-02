@@ -200,6 +200,11 @@ A model change makes replay of the old recording stop at call #1 with
 old model's answers. It passes again once the walk is re-recorded. The tests
 never call a model and do not depend on which model is chosen.
 
+## Timing a live run
+
+To measure the time and cost of every turn against the real model, without
+touching the recording, use `python3 -m replay live`; see `docs/live-timing.md`.
+
 ## Tests
 
 The tests use a small stand-in program (`tests/fixtures/replay/fake_sim.py`)

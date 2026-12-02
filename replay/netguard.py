@@ -6,6 +6,9 @@ calling line, so "replay made zero network calls" is enforced, not hoped for.
 RECORD: the network is allowed only inside the model-call door's real API call
 (``allowed()`` is true there). Any other connection rejects the recording,
 because a replay could not reproduce it.
+
+LIVE: as RECORD; any other connection stops the run, because its time and cost
+would not be measured.
 """
 from __future__ import annotations
 
@@ -30,6 +33,11 @@ def install(fatal: Callable[[int, str], None], callers: CallerFinder, *, mode: s
                 fatal(EXIT_NETWORK, (
                     f"REPLAY STOPPED: the code tried to use the network ({what}) from {caller}. "
                     "Replay must answer everything from the recording."
+                ))
+            elif mode == "live":
+                fatal(EXIT_NETWORK, (
+                    f"LIVE RUN STOPPED: the code used the network outside a model call ({what}) from {caller}. "
+                    "Its time and cost would not be measured."
                 ))
             else:
                 fatal(EXIT_NETWORK, (

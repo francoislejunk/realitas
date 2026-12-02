@@ -8,3 +8,4 @@ python -m pytest test_imports_quick.py test_world_exporter.py test_seed_dev_cont
 python -m pytest -p no:cacheprovider tests/test_replay*.py
 node tests/server-contract.test.js
 python -m pytest -p no:cacheprovider tests/test_safety_net_*.py
+python -m pytest -p no:cacheprovider tests/test_live_timing*.py
