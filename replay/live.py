@@ -16,6 +16,8 @@ Cost of a call, in this order:
   2. the provider's price list, read once before the run "provider price list"
   3. replay/prices.json, the one hand-kept price table   "price table"
   4. otherwise unknown; never 0
+A failed call, a call still waiting when the run stopped, and the earlier attempts
+of a call that was retried inside openai have no known cost.
 """
 from __future__ import annotations
 
@@ -53,6 +55,14 @@ SOURCE_TABLE = "price table"
 SOURCE_NOT_SENT = "not sent"
 UNKNOWN = "unknown"
 SOURCE_ORDER = [SOURCE_PROVIDER, SOURCE_PRICE_LIST, SOURCE_TABLE, UNKNOWN]
+# How the simulation's own outcome reads when it ended normally (see replay/_child.py).
+COMPLETE_OUTCOMES = ("returned", "SystemExit(None)", "SystemExit(0)")
+# Price fields: US dollars per 1M tokens (Refuseless-style, and the price table), or
+# US dollars per token as strings (OpenRouter-style); (input, cached input, output).
+PER_MILLION_FIELDS = ("input_per_m", "cached_input_per_m", "output_per_m")
+PER_TOKEN_FIELDS = ("prompt", "input_cache_read", "completion")
+FORMAT_PER_MILLION = "US dollars per 1M tokens"
+FORMAT_PER_TOKEN = "US dollars per token (OpenRouter style)"
 
 
 def utc_now() -> str:
@@ -102,16 +112,23 @@ class LiveLog:
         self.phase = index
         self._emit({"event": "give", "index": index, "text": text})
 
+    def call_start(self, *, seq: int, started: float, model: Optional[str], base_url: Optional[str],
+                   caller: Optional[dict]) -> None:
+        """Written before the call is sent, so a run stopped mid-call still shows that call."""
+        self._emit({"event": "call_start", "seq": seq, "phase": self.phase,
+                    "start": round(started - self._start, 6), "model": model, "base_url": base_url,
+                    "caller": caller}, at=started)
+
     def call(self, entry: Optional[dict], *, started: float, finished: float, api_seconds: Optional[float],
              http_attempts: int, retries: int = 0, retry_reason: Optional[str] = None,
-             base_url: Optional[str] = None) -> None:
+             base_url: Optional[str] = None, seq: Optional[int] = None) -> None:
         entry = entry or {}
         response = entry.get("response") if isinstance(entry.get("response"), dict) else {}
         error = entry.get("error") or None
         raised = entry.get("raised") or None
         self._emit({
             "event": "call",
-            "seq": entry.get("seq"),
+            "seq": entry.get("seq", seq),
             "phase": self.phase,
             "start": round(started - self._start, 6),
             "seconds": round(finished - started, 6),
@@ -157,19 +174,25 @@ def _number(value) -> Optional[float]:
 
 def parse_rates(pricing) -> Optional[dict]:
     """USD per 1M tokens from a price-list or price-table entry, or None if it cannot be used.
+
+    Reads input_per_m / cached_input_per_m / output_per_m (per 1M tokens), or else
+    OpenRouter's prompt / input_cache_read / completion (per token, often strings).
     A currency other than USD is unusable; no currency is read as USD."""
     if not isinstance(pricing, dict):
         return None
     currency = pricing.get("currency")
     if currency is not None and str(currency).strip().upper() != "USD":
         return None
-    rates = {
-        "input_per_m": _number(pricing.get("input_per_m")),
-        "cached_input_per_m": _number(pricing.get("cached_input_per_m")),
-        "output_per_m": _number(pricing.get("output_per_m")),
-    }
+    if any(pricing.get(field) is not None for field in PER_MILLION_FIELDS):
+        values, scale, form = [_number(pricing.get(field)) for field in PER_MILLION_FIELDS], 1, FORMAT_PER_MILLION
+    else:
+        values, scale, form = ([_number(pricing.get(field)) for field in PER_TOKEN_FIELDS],
+                               TOKENS_PER_PRICE_UNIT, FORMAT_PER_TOKEN)
+    rates = {field: None if value is None else round(value * scale, 9)
+             for field, value in zip(PER_MILLION_FIELDS, values)}
     if rates["input_per_m"] is None or rates["output_per_m"] is None:
         return None
+    rates["format"] = form
     return rates
 
 
@@ -328,19 +351,31 @@ def step_kind(index: int, setup_inputs: int, inputs_total: int) -> Tuple[str, Op
     return "turn", index - setup_inputs
 
 
+def unpriced_attempts(call: dict) -> int:
+    """HTTP attempts before the one that answered: the provider may have billed them, but
+    only the answer's usage is known."""
+    if not call.get("sent") or not call.get("ok"):
+        return 0
+    return max(0, int(call.get("http_attempts") or 0) - 1)
+
+
 def _new_totals() -> dict:
-    return {"calls": 0, "failed_calls": 0, "not_sent": 0, "retried_calls": 0, "http_attempts": 0,
-            "prompt_tokens": 0, "cached_tokens": 0, "completion_tokens": 0, "api_seconds": 0.0,
-            "tool_seconds": 0.0, "cost_usd": None, "cost_usd_known": 0.0, "unknown_cost_calls": 0}
+    return {"calls": 0, "failed_calls": 0, "unfinished_calls": 0, "not_sent": 0, "retried_calls": 0,
+            "http_attempts": 0, "prompt_tokens": 0, "cached_tokens": 0, "completion_tokens": 0,
+            "api_seconds": 0.0, "tool_seconds": 0.0, "cost_usd": None, "cost_usd_known": 0.0,
+            "unknown_cost_calls": 0}
 
 
 def _add_call(totals: dict, call: dict, cost: Optional[float]) -> None:
+    # Calls counts what reached the provider; failed and unfinished calls are among them.
     if call.get("sent"):
         totals["calls"] += 1
+        if call.get("in_flight"):
+            totals["unfinished_calls"] += 1
+        elif not call.get("ok"):
+            totals["failed_calls"] += 1
     else:
         totals["not_sent"] += 1
-    if not call.get("ok"):
-        totals["failed_calls"] += 1
     attempts = int(call.get("http_attempts") or 0)
     if call.get("retries") or call.get("internal_retry") or attempts > 1:
         totals["retried_calls"] += 1
@@ -353,16 +388,16 @@ def _add_call(totals: dict, call: dict, cost: Optional[float]) -> None:
     if api is not None:
         totals["api_seconds"] += api
         totals["tool_seconds"] += max(0.0, float(call.get("seconds") or 0) - api)
-    if cost is None:
-        totals["unknown_cost_calls"] += 1
-    else:
+    if cost is not None:
         totals["cost_usd_known"] += cost
+    if cost is None or unpriced_attempts(call):  # known part counted above; the rest is unknown
+        totals["unknown_cost_calls"] += 1
 
 
 def _merge(into: dict, other: dict) -> None:
-    for key in ("calls", "failed_calls", "not_sent", "retried_calls", "http_attempts", "prompt_tokens",
-                "cached_tokens", "completion_tokens", "api_seconds", "tool_seconds", "cost_usd_known",
-                "unknown_cost_calls"):
+    for key in ("calls", "failed_calls", "unfinished_calls", "not_sent", "retried_calls", "http_attempts",
+                "prompt_tokens", "cached_tokens", "completion_tokens", "api_seconds", "tool_seconds",
+                "cost_usd_known", "unknown_cost_calls"):
         into[key] += other[key]
 
 
@@ -380,7 +415,7 @@ def _caller_text(caller) -> str:
     return f"{caller.get('file')}:{caller.get('line')} in {caller.get('function')}"
 
 
-def _cost_headline(sources: Counter, pricing: Pricing, configured: dict) -> str:
+def _cost_headline(sources: Counter, pricing: Pricing, configured: dict, retried: int, unfinished: int) -> str:
     priced = [source for source in SOURCE_ORDER[:-1] if sources.get(source)]
     parts = []
     for source in priced:
@@ -395,6 +430,10 @@ def _cost_headline(sources: Counter, pricing: Pricing, configured: dict) -> str:
             parts.append(source)
     if sources.get(UNKNOWN):
         parts.append(f"{sources[UNKNOWN]} call(s) with unknown cost")
+    if unfinished:
+        parts.append(f"{unfinished} of them still waiting for the model when the run stopped")
+    if retried:
+        parts.append(f"{retried} call(s) answered only after a retry; the earlier attempts are not priced")
     return "; ".join(parts) if parts else "no model calls"
 
 
@@ -434,13 +473,24 @@ def build_result(run_dir: Path, prices_path: Path = PRICES_FILE) -> dict:
         by_index[index] = phase
 
     calls = [event for event in events if event.get("event") == "call"]
+    ended_calls = {call.get("seq") for call in calls}
+    for begun in events:
+        # Sent, but no answer was logged: the run stopped while it waited. Its cost is unknown.
+        if begun.get("event") == "call_start" and begun.get("seq") not in ended_calls:
+            calls.append({"seq": begun.get("seq"), "phase": begun.get("phase"), "start": begun.get("start"),
+                          "seconds": round(last_t - float(begun.get("start") or 0), 6), "api_seconds": None,
+                          "ok": False, "sent": True, "in_flight": True, "http_attempts": 1, "retries": 0,
+                          "model": begun.get("model"), "base_url": begun.get("base_url"),
+                          "caller": begun.get("caller"), "usage": None})
     sources = Counter()
+    retried_unpriced = 0
     models = {"base_urls": Counter(), "requested": Counter(), "served": Counter()}
     slow = []
     for call in calls:
         cost, source = call_cost(call, pricing)
-        call["_cost"] = cost
         if call.get("sent"):
+            if cost is not None and unpriced_attempts(call):
+                retried_unpriced += 1
             sources[source] += 1
             models["base_urls"][call.get("base_url") or "<unknown>"] += 1
             models["requested"][call.get("model") or "<unknown>"] += 1
@@ -452,7 +502,7 @@ def build_result(run_dir: Path, prices_path: Path = PRICES_FILE) -> dict:
         _add_call(phase["_totals"], call, cost)
         slow.append({"seq": call.get("seq"), "step": phase["label"], "seconds": round(float(call.get("seconds") or 0), 3),
                      "api_seconds": call.get("api_seconds"), "ok": call.get("ok"),
-                     "caller": _caller_text(call.get("caller"))})
+                     "in_flight": bool(call.get("in_flight")), "caller": _caller_text(call.get("caller"))})
 
     totals, turn_totals = _new_totals(), _new_totals()
     for phase in phases:
@@ -480,13 +530,18 @@ def build_result(run_dir: Path, prices_path: Path = PRICES_FILE) -> dict:
     exit_info = meta.get("exit") or {}
     if exit_info.get("timed_out"):
         reasons.append(f"stopped after --max-seconds {meta.get('max_seconds')}")
+    elif exit_info.get("interrupted"):
+        reasons.append("interrupted (Ctrl-C)")
     elif exit_info.get("code") not in (None, 0):
         code = exit_info["code"]
         reasons.append(f"exit code {code}: {EXIT_MEANING.get(code, 'the run stopped')}")
     if end is None:
         reasons.append("the run did not reach its end")
-    elif end.get("inputs_consumed") != end.get("inputs_total"):
-        reasons.append(f"used {end.get('inputs_consumed')} of {end.get('inputs_total')} scripted inputs")
+    else:
+        if end.get("inputs_consumed") != end.get("inputs_total"):
+            reasons.append(f"used {end.get('inputs_consumed')} of {end.get('inputs_total')} scripted inputs")
+        if end.get("outcome") not in COMPLETE_OUTCOMES:
+            reasons.append(f"the simulation ended with: {end.get('outcome')}")
     if "exit" not in meta:
         reasons.append("the run has not finished (no exit recorded)")
     error_file = detail / ERROR_FILE
@@ -512,7 +567,8 @@ def build_result(run_dir: Path, prices_path: Path = PRICES_FILE) -> dict:
         },
         "pricing": {
             "order": SOURCE_ORDER,
-            "headline": _cost_headline(sources, pricing, configured),
+            "headline": _cost_headline(sources, pricing, configured, retried_unpriced, totals["unfinished_calls"]),
+            "retried_calls_not_fully_priced": retried_unpriced,
             "calls_by_source": dict(sorted(sources.items())),
             "price_list": meta.get("price_list"),
             "price_table": {
@@ -520,7 +576,7 @@ def build_result(run_dir: Path, prices_path: Path = PRICES_FILE) -> dict:
                 "error": pricing.table.get("error"),
                 "entry": pricing.table_entry(configured.get("base_url"), configured.get("model")),
             },
-            "unit": "US dollars; prices are per 1M tokens",
+            "unit": "US dollars; rates are per 1M tokens (per-token price lists are converted)",
         },
         "steps": phases,
         "turns": turn_summary,
@@ -587,12 +643,18 @@ def format_summary(result: dict) -> str:
             + f"; turn cost {_money(turns['cost_usd'], turns['cost_usd_known'])} USD")
     else:
         lines.append("Turns: none were reached")
+    if totals["unfinished_calls"]:
+        lines.append(f"Calls still waiting for the model when the run stopped: {totals['unfinished_calls']} "
+                     "(counted as sent, cost unknown)")
+    if totals["not_sent"]:
+        lines.append(f"Calls refused by the calling code before anything was sent: {totals['not_sent']} "
+                     "(not in Calls; cost 0)")
     if totals["tool_seconds"]:
         lines.append(f"Time the measuring itself added around model calls: {totals['tool_seconds']:.2f} s")
     if result["slowest_calls"]:
         lines.append("Slowest calls:")
         for call in result["slowest_calls"]:
-            state = "" if call["ok"] else "  FAILED"
+            state = "" if call["ok"] else ("  STILL WAITING" if call.get("in_flight") else "  FAILED")
             lines.append(f"  #{call['seq']:<4} {call['step']:<10} {call['seconds']:>7.2f} s  {call['caller']}{state}")
     lines.append("Marks: * over the target; ~ unfinished (the run stopped in this step); "
                  "+? some calls in the row have no known cost (the known part is shown)")

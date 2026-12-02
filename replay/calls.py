@@ -323,8 +323,12 @@ class Door:
     def _live(self, number, caller, request, transport, pins, resource, original, args, kwargs):
         """A RECORD call that is also timed and reported to the live log, whatever its end."""
         started = self.live.clock()
+        base_url = _base_url(resource)
         self._local.entry = None
         self._local.api_seconds = None
+        # Logged before sending: if the run is stopped while waiting, the call still shows.
+        self.live.call_start(seq=number, started=started, model=request.get("model"), base_url=base_url,
+                             caller=caller)
         try:
             return self._record(number, caller, request, transport, pins, resource, original, args, kwargs)
         finally:
@@ -333,7 +337,7 @@ class Door:
             self.live.call(self._local.entry, started=started, finished=self.live.clock(),
                            api_seconds=self._local.api_seconds,
                            http_attempts=max(attempts, 1 + retries) if attempts else 0, retries=retries,
-                           retry_reason=getattr(self._local, "retried", None), base_url=_base_url(resource))
+                           retry_reason=getattr(self._local, "retried", None), base_url=base_url, seq=number)
 
     # -- RECORD -----------------------------------------------------------------------
 

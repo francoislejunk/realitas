@@ -46,17 +46,20 @@ for prices. `--quiet` hides the simulation's own output.
 
 ## What it costs, roughly
 
-**Estimate, until the first live run confirms it: about $0.054 per run.**
+**Dated estimate (2026-12-02), not a measurement: about five US cents per run.**
+The first live run replaces it.
 
 Carmack counted the tokens of the recorded market walk: 124 calls, 260,361
-prompt tokens (74,368 of them cached) and 65,258 completion tokens. At the
-prices in `replay/prices.json` (US dollars per 1M tokens: input 0.12, cached
-input 0.025, output 0.45):
+prompt tokens (74,368 of them cached) and 65,258 completion tokens. Priced with
+the rates that were in `replay/prices.json` on 2026-12-02, that came to about
+$0.054. The rates themselves live only in `replay/prices.json`; look there for
+the current ones. The formula is:
 
 ```
-cost = (prompt - cached) x input + cached x cached_input + completion x output, per 1M tokens
-     = (185,993 x 0.12 + 74,368 x 0.025 + 65,258 x 0.45) / 1,000,000  =  $0.0535, about $0.054
+cost = ((prompt - cached) x input + cached x cached_input + completion x output) / 1,000,000
 ```
+
+`input`, `cached_input` and `output` are US dollars per 1M tokens.
 
 A live run makes about as many calls as the recording, but the model answers
 differently every time, so the real figure will move a little.
@@ -96,13 +99,24 @@ How to read it:
   ends when the simulation asks for the next input. That is the time the
   player waits for the next prompt, including any retry pauses.
 - **Calls.** Every AI call that reached the provider is counted in the step
-  where it started. A retry by the simulation's own retry loop is a separate
-  call. A retry inside the openai library stays one call and is counted under
-  `Retried`. `Failed` counts calls that raised an error or came back unusable.
+  where it started.
+  - A retry by the simulation's own retry loop is a separate call.
+  - A retry inside the openai library stays one call and is counted under
+    `Retried`.
+  - `Failed` counts sent calls that raised an error or came back unusable, so
+    it is never more than `Calls`.
+  - A call that the calling code refused before anything was sent is not in
+    `Calls`; a line under the table counts those.
+  - A call still waiting for the model when the run stopped is in `Calls`. It
+    is listed as `STILL WAITING`, and a line under the table counts those.
 - **Cost USD.**
   - `unknown` means no price was known.
-  - `0.001900+?` means the row includes calls whose cost is unknown, such as a
-    failed call; only the known part is shown.
+  - `0.001900+?` means part of the row's cost is unknown; only the known part
+    is shown. These calls have an unknown part:
+    - a failed call;
+    - a call still waiting when the run stopped;
+    - a call that was answered only after openai retried it, because the
+      earlier attempts may have been billed but report no usage.
   - Cost is never shown as 0 just because it is unknown.
 - **Marks.** `*` marks a turn over the target. `~` marks the step the run was
   in when it stopped early.
@@ -126,11 +140,16 @@ folder is never reused.
 | `detail/meta.json`, `detail/transcript.txt`, `detail/sandbox/` | the settings, everything the run printed, its scratch folder | no |
 
 To rebuild `timings.json` and `summary.txt` from `detail/`, offline and without
-a key, run this. For example, you can do it after correcting a price:
+a key, run this:
 
 ```bash
 python3 -m replay timings replay/timings/<run-folder>
 ```
+
+Use it after correcting a price. It is also the **recovery path** when the
+tool itself was stopped before it could write the two files, for example by a
+second Ctrl-C or a closed terminal. `detail/` is written as the run goes, so
+nothing measured is lost.
 
 ## Where the cost comes from
 
@@ -140,19 +159,36 @@ For each call, the first of these that is available is used:
    sends it.
 2. **The provider's price list** ("provider price list"). Before the
    simulation starts, the tool reads `<AI_BASE_URL>/models` once with the same
-   key and takes `pricing` (`input_per_m`, `cached_input_per_m`,
-   `output_per_m`, `currency`) for `AI_MODEL`. The prices read and the time
-   they were read are saved in `timings.json`. If this read fails, the run goes
-   on.
+   key and takes `data[i].pricing` for `AI_MODEL`. The prices read, the format
+   they were read in, and the time they were read are saved in `timings.json`.
+   If this read fails, the run goes on. The read has a 15-second limit for each
+   stage of the request (connecting, sending, each wait for data), not for the
+   request as a whole.
 3. **`replay/prices.json`** ("price table"). This is the one hand-kept price
-   spot, keyed by base URL plus model. It ships with the Refuseless price for
-   `deepseek-v4.1-flash-abliterated-fast` as seen in public listings on
-   2026-12-02, **not yet confirmed by Carmack**.
+   spot, keyed by base URL plus model. Each entry says where its price came
+   from and when.
 4. Otherwise the cost is **unknown**.
 
+Two price formats are read, both in the provider's list and in the price table:
+
+- **Per 1M tokens:** `input_per_m`, `cached_input_per_m` and `output_per_m`,
+  with an optional `currency`. This is the format Refuseless shows in public
+  listings, and the format of `replay/prices.json`.
+- **Per token, OpenRouter style:** `prompt`, `input_cache_read` and
+  `completion` (US dollars per token, usually as strings), multiplied by
+  1,000,000.
+
+If an entry has any `*_per_m` field, that format is used. A currency other than
+USD, or a missing input or output price, makes the entry unusable. **Which
+format Refuseless's `/models` really returns is unconfirmed until the first
+live run.** `timings.json` shows what was received under
+`pricing.price_list.pricing` and how it was read under
+`pricing.price_list.rates.format`.
+
 Cached prompt tokens are charged at the cached price. If no cached price is
-given, they are charged at the full input price. A failed call has unknown cost.
-A call that the caller's own code refused before anything was sent costs 0.
+given, they are charged at the full input price. A failed call, or one still
+waiting when the run stopped, has unknown cost. A call that the caller's own
+code refused before anything was sent costs 0.
 
 **Changing the model or a price.** The model is still chosen only in
 `openrouter_config.py` (see `docs/replay.md`). If the provider lists its prices,
@@ -166,22 +202,32 @@ free.
   timeouts, error bodies and answers with no choices. The call is counted,
   timed and charged to its turn with unknown cost.
 - Slow calls are simply measured; the slowest five are listed.
-- `--max-seconds` stops the whole run if it hangs. Everything measured up to
-  that moment is kept. `timings.json` then says `"status": "incomplete"`, and
-  the step that was running is marked unfinished (`~`), with its seconds
-  counted up to the last thing measured.
+- `--max-seconds` stops the whole run if it hangs, and Ctrl-C stops it by
+  hand. Everything measured up to that moment is kept, and `timings.json` and
+  `summary.txt` are still written:
+  - `timings.json` says `"status": "incomplete"` with the reason;
+  - the step that was running is marked unfinished (`~`), with its seconds
+    counted up to the last thing measured;
+  - an AI call that was still waiting is counted as sent, with unknown cost.
 - Network use outside an AI call (for example images) stops the run, because
   its time and cost would not be measured. It is switched off in these runs.
+- A run is `complete` only when it used every scripted input and the
+  simulation ended normally: it returned, or exited with code 0 or no code.
+  Any other ending, such as a crash or a non-zero exit, is given as a reason in
+  `status_reasons`.
 
 Exit codes:
 
 | Code | Meaning |
 | --- | --- |
 | 0 | the walk ran to its end |
-| 7 | the run ended before all inputs were used |
+| 7 | the run ended before all inputs were used, or the simulation did not end normally |
 | 11 | stopped by `--max-seconds` |
+| 130 | interrupted with Ctrl-C |
 
-The other codes are as in `docs/replay.md`. Results are saved in every case.
+The other codes are as in `docs/replay.md`. Results are saved in every case. If
+they are not (the tool itself was killed), rebuild them with
+`python3 -m replay timings <folder>`.
 
 ## Tests
 

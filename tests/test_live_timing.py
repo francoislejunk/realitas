@@ -12,6 +12,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -25,7 +26,7 @@ REPO = Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
-from replay import EXIT_OK, EXIT_TIMEOUT, cli, live  # noqa: E402
+from replay import EXIT_INTERRUPTED, EXIT_OK, EXIT_TIMEOUT, cli, live  # noqa: E402
 from replay.redact import SecretScanner  # noqa: E402
 
 try:
@@ -169,9 +170,12 @@ def call_entry(seq, *, ok=True, usage=None, model=MODEL, served=None):
 
 
 def log_call(log, clock, seq, start, end, *, api=None, attempts=1, base=BASE, **kwargs):
+    """Like replay/calls.py: call_start before sending, the call itself when it ends."""
+    log.call_start(seq=seq, started=start, model=MODEL, base_url=base,
+                   caller={"file": "sim.py", "line": 7, "function": "ask"})
     clock.now = end
     log.call(call_entry(seq, **kwargs), started=start, finished=end, api_seconds=api,
-             http_attempts=attempts, retries=max(0, attempts - 1), base_url=base)
+             http_attempts=attempts, retries=max(0, attempts - 1), base_url=base, seq=seq)
 
 
 def write_meta(detail: Path, inputs, *, price_list=None, exit_info=None, target=10.0):
@@ -277,6 +281,8 @@ class PinnedClockTests(unittest.TestCase):
         log.ask(2)
         log.give(2, "I walk to the market.")
         log_call(log, clock, 1, 2.0, 9.0, api=6.9, usage={"prompt_tokens": 10, "completion_tokens": 5})
+        # Call 2 was sent and was still waiting for the model when the run was killed.
+        log.call_start(seq=2, started=9.5, model=MODEL, base_url=BASE, caller=None)
         with open(self.detail / live.EVENTS, "a", encoding="utf-8") as handle:
             handle.write('{"event": "ca')  # the line being written when the run was killed
         write_meta(self.detail, ["1", "I walk to the market.", "quit"],
@@ -290,15 +296,86 @@ class PinnedClockTests(unittest.TestCase):
         last = result["steps"][-1]
         self.assertEqual(last["label"], "turn 1")
         self.assertFalse(last["finished"])
-        self.assertEqual(last["seconds"], 7.0)  # at least this long: up to the last thing measured
-        self.assertEqual(last["calls"], 1)
-        self.assertIn("~", live.format_summary(result))
+        self.assertEqual(last["seconds"], 7.5)  # at least this long: up to the last thing measured
+        # The waiting call does not vanish: it is a sent call with unknown cost.
+        self.assertEqual((last["calls"], last["unfinished_calls"], last["failed_calls"]), (2, 1, 0))
+        self.assertIsNone(last["cost_usd"])
+        self.assertEqual(last["unknown_cost_calls"], 1)
+        self.assertAlmostEqual(last["cost_usd_known"], (10 * 1.0 + 5 * 2.0) / 1e6)
+        self.assertEqual(result["totals"]["unfinished_calls"], 1)
+        self.assertIsNone(result["totals"]["cost_usd"])
+        self.assertEqual(result["pricing"]["calls_by_source"], {live.SOURCE_TABLE: 1, live.UNKNOWN: 1})
+        text = live.format_summary(result)
+        self.assertIn("~", text)
+        self.assertIn("0.000020+?", text)
+        self.assertIn("STILL WAITING", text)
+        self.assertIn("Calls still waiting for the model when the run stopped: 1", text)
 
         # Rebuilding offline gives the same result, from the same saved files.
         live.write_result(self.run_dir, result)
         self.assertEqual(json.loads((self.run_dir / live.RESULT).read_text(encoding="utf-8")),
                          json.loads(json.dumps(live.build_result(self.run_dir, prices_path=self.prices))))
         self.assertTrue((self.run_dir / live.SUMMARY).is_file())
+
+    def quick_run(self, calls=(), outcome="returned"):
+        """A three-input walk ('1', one turn, 'quit'); ``calls`` are log_call options for turn 1."""
+        clock = FakeClock(0.0)
+        log = live.LiveLog(self.detail / live.EVENTS, clock)
+        log.start()
+        clock.now = 1.0
+        log.ask(1)
+        log.give(1, "1")
+        clock.now = 2.0
+        log.ask(2)
+        log.give(2, "I walk to the market.")
+        moment = 2.0
+        for seq, options in enumerate(calls, 1):
+            log_call(log, clock, seq, moment, moment + 1.0, **options)
+            moment += 1.0
+        clock.now = moment + 0.5
+        log.ask(3)
+        log.give(3, "quit")
+        clock.now = moment + 1.0
+        log.end(outcome=outcome, inputs_consumed=3, inputs_total=3)
+        write_meta(self.detail, ["1", "I walk to the market.", "quit"])
+        return live.build_result(self.run_dir, prices_path=self.prices)
+
+    def test_answer_after_more_than_one_attempt_is_known_plus_unknown(self):
+        usage = {"prompt_tokens": 1000, "completion_tokens": 100}
+        result = self.quick_run([dict(usage=usage, attempts=2)])
+        turn = result["steps"][2]
+        self.assertEqual((turn["calls"], turn["failed_calls"], turn["retried_calls"]), (1, 0, 1))
+        # The answer's tokens are priced; the earlier attempt may have been billed too.
+        self.assertIsNone(turn["cost_usd"])
+        self.assertAlmostEqual(turn["cost_usd_known"], (1000 * 1.0 + 100 * 2.0) / 1e6)
+        self.assertEqual(turn["unknown_cost_calls"], 1)
+        self.assertEqual(result["pricing"]["retried_calls_not_fully_priced"], 1)
+        self.assertIn("earlier attempts are not priced", result["pricing"]["headline"])
+        self.assertIn("0.001200+?", live.format_summary(result))
+        # One attempt only: fully known.
+        single = self.quick_run([dict(usage=usage)])["steps"][2]
+        self.assertAlmostEqual(single["cost_usd"], (1000 * 1.0 + 100 * 2.0) / 1e6)
+
+    def test_failed_never_exceeds_calls(self):
+        usage = {"prompt_tokens": 10, "completion_tokens": 10}
+        # Call 1 is refused by the calling code before anything is sent; call 2 is sent and fails.
+        result = self.quick_run([dict(ok=False, attempts=0), dict(ok=False), dict(usage=usage)])
+        turn = result["steps"][2]
+        self.assertEqual((turn["calls"], turn["failed_calls"], turn["not_sent"]), (2, 1, 1))
+        only_unsent = self.quick_run([dict(ok=False, attempts=0)])
+        for step in only_unsent["steps"] + [only_unsent["totals"]]:
+            self.assertLessEqual(step["failed_calls"], step["calls"])
+        self.assertEqual(only_unsent["totals"]["not_sent"], 1)
+        self.assertIn("refused by the calling code before anything was sent: 1", live.format_summary(only_unsent))
+
+    def test_complete_only_when_the_simulation_ended_normally(self):
+        for outcome in ("returned", "SystemExit(None)", "SystemExit(0)"):
+            result = self.quick_run(outcome=outcome)
+            self.assertEqual(result["status"], "complete", (outcome, result["status_reasons"]))
+        for outcome in ("SystemExit(1)", "SystemExit('bye')", "RuntimeError: boom"):
+            result = self.quick_run(outcome=outcome)
+            self.assertEqual(result["status"], "incomplete", outcome)
+            self.assertIn(f"the simulation ended with: {outcome}", result["status_reasons"])
 
     def test_run_folder_is_never_reused(self):
         import datetime
@@ -364,32 +441,58 @@ class CostSourceTests(unittest.TestCase):
         without = live.Pricing(None, self.table(input_per_m=1.0, output_per_m=2.0))
         self.assertAlmostEqual(live.call_cost(self.call(usage=usage), without)[0], 1000 * 1.0 / 1e6)
 
-    def test_shipped_price_table_gives_the_documented_market_walk_estimate(self):
-        table = live.load_price_table(live.PRICES_FILE)
-        self.assertIsNone(table["error"])
-        entry = live.Pricing(None, table).table_entry("https://api.refuseless.com/v1",
-                                                      "deepseek-v4.1-flash-abliterated-fast")
-        self.assertIsNotNone(entry)
-        self.assertIn("not yet confirmed by Carmack", entry["source"])
-        # Carmack's count of the recorded market walk: 124 calls.
-        call = {"sent": True, "ok": True, "base_url": "https://api.refuseless.com/v1",
-                "model": "deepseek-v4.1-flash-abliterated-fast",
+    def test_market_walk_cost_formula(self):
+        # The worked example in docs/live-timing.md: Carmack's count of the recorded market walk
+        # (124 calls) at the rates seen on 2026-12-02. The rates are constants here, not read from
+        # replay/prices.json, so confirming or changing a price there never breaks this test.
+        rates = {"input_per_m": 0.12, "cached_input_per_m": 0.025, "output_per_m": 0.45}
+        call = {"sent": True, "ok": True, "base_url": BASE, "model": MODEL,
                 "usage": {"prompt_tokens": 260361, "completion_tokens": 65258,
                           "prompt_tokens_details": {"cached_tokens": 74368}}}
-        cost, source = live.call_cost(call, live.Pricing(None, table))
+        cost, source = live.call_cost(call, live.Pricing(None, {"entries": [dict(rates, base_url=BASE, model=MODEL)]}))
         self.assertEqual(source, live.SOURCE_TABLE)
+        self.assertAlmostEqual(cost, (185993 * 0.12 + 74368 * 0.025 + 65258 * 0.45) / 1e6)
         self.assertEqual(round(cost, 3), 0.054)
-        self.assertIn("$0.054", (REPO / "docs" / "live-timing.md").read_text(encoding="utf-8"))
+
+    def test_shipped_price_table_is_readable(self):
+        table = live.load_price_table(live.PRICES_FILE)
+        self.assertIsNone(table["error"])
+        self.assertTrue(table["entries"])
+        for entry in table["entries"]:
+            self.assertTrue(entry.get("base_url") and entry.get("model"), entry)
+            self.assertIsNotNone(live.parse_rates(entry), entry)
+            self.assertTrue(entry.get("source"), entry)
 
     def test_prices_live_only_in_the_price_table(self):
-        table = json.loads(live.PRICES_FILE.read_text(encoding="utf-8"))
-        numbers = {repr(entry[key]) for entry in table["prices"]
-                   for key in ("input_per_m", "cached_input_per_m", "output_per_m") if entry.get(key) is not None}
-        self.assertTrue(numbers)
+        # No code file sets a rate to a number: the rates are read from prices.json or the provider.
+        literal = re.compile(r"""\b(input_per_m|cached_input_per_m|output_per_m|input_cache_read|prompt|completion)\b"""
+                             r"""["']?\s*[:=]\s*["']?\d""")
         for path in sorted((REPO / "replay").glob("*.py")):
-            source = path.read_text(encoding="utf-8")
-            for number in numbers:
-                self.assertNotIn(number, source, f"{path.name} holds a price ({number}); prices belong in prices.json")
+            found = literal.search(path.read_text(encoding="utf-8"))
+            self.assertIsNone(found, f"{path.name} holds a price ({found and found.group(0)}); "
+                                     "prices belong in replay/prices.json")
+
+    def test_both_price_formats_are_read(self):
+        per_million = live.parse_rates({"currency": "USD", "input_per_m": "0.2", "cached_input_per_m": 0.05,
+                                        "output_per_m": 0.8})
+        self.assertEqual(per_million, {"input_per_m": 0.2, "cached_input_per_m": 0.05, "output_per_m": 0.8,
+                                       "format": live.FORMAT_PER_MILLION})
+        # OpenRouter style: US dollars per token, as strings.
+        per_token = live.parse_rates({"prompt": "0.0000002", "completion": "0.0000008",
+                                      "input_cache_read": "0.00000005", "request": "0", "image": "0"})
+        self.assertEqual(per_token["format"], live.FORMAT_PER_TOKEN)
+        self.assertAlmostEqual(per_token["input_per_m"], 0.2)
+        self.assertAlmostEqual(per_token["cached_input_per_m"], 0.05)
+        self.assertAlmostEqual(per_token["output_per_m"], 0.8)
+        no_cache = live.parse_rates({"prompt": "0.0000002", "completion": "0.0000008"})
+        self.assertIsNone(no_cache["cached_input_per_m"])
+        # Both formats give the same dollars for the same call.
+        for rates in (per_million, per_token):
+            table = {"entries": [dict(rates, base_url=BASE, model=MODEL)]}
+            self.assertAlmostEqual(live.call_cost(self.call(), live.Pricing(None, table))[0],
+                                   (1000 * 0.2 + 100 * 0.8) / 1e6)
+        for unusable in ({"prompt": "-1", "completion": "-1"}, {"prompt": "0.0000002"}, {}, None):
+            self.assertIsNone(live.parse_rates(unusable), unusable)
 
 
 class PriceListTests(unittest.TestCase):
@@ -422,9 +525,21 @@ class PriceListTests(unittest.TestCase):
         result = self.fetch(handler)
         self.assertEqual(seen, [(BASE + "/models", "Bearer " + FAKE_KEY)])
         self.assertEqual(result["status"], "ok")
-        self.assertEqual(result["rates"], {"input_per_m": 0.2, "cached_input_per_m": 0.05, "output_per_m": 0.8})
+        self.assertEqual(result["rates"], {"input_per_m": 0.2, "cached_input_per_m": 0.05, "output_per_m": 0.8,
+                                           "format": live.FORMAT_PER_MILLION})
         self.assertTrue(result["fetched_at"])
         self.assertNotIn(FAKE_KEY, json.dumps(result))
+
+    def test_openrouter_style_price_list_is_read(self):
+        result = self.fetch(lambda request: self.httpx.Response(200, json={"data": [
+            {"id": MODEL, "pricing": {"prompt": "0.000003", "completion": "0.000006", "input_cache_read": "0.0000015"}},
+        ]}))
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["rates"]["format"], live.FORMAT_PER_TOKEN)
+        self.assertAlmostEqual(result["rates"]["input_per_m"], 3.0)
+        self.assertAlmostEqual(result["rates"]["cached_input_per_m"], 1.5)
+        self.assertAlmostEqual(result["rates"]["output_per_m"], 6.0)
+        self.assertEqual(result["pricing"]["prompt"], "0.000003")  # saved as the provider sent it
 
     def test_models_response_without_pricing_falls_back(self):
         result = self.fetch(lambda request: self.httpx.Response(200, json={"data": [{"id": MODEL}]}))
@@ -590,8 +705,10 @@ class LiveRunTests(unittest.TestCase):
         self.assertEqual((turn1["calls"], turn1["failed_calls"], turn1["retried_calls"], turn1["http_attempts"]),
                          (3, 1, 2, 5))
         self.assertIsNone(turn1["cost_usd"])
-        self.assertEqual(turn1["unknown_cost_calls"], 1)
+        # Unknown: the failed call, and the earlier attempt of the call that was retried and answered.
+        self.assertEqual(turn1["unknown_cost_calls"], 2)
         self.assertAlmostEqual(turn1["cost_usd_known"], 2 * (100 + 20) / 1e6)
+        self.assertEqual(result["pricing"]["retried_calls_not_fully_priced"], 1)
         self.assertIsNone(result["totals"]["cost_usd"])
         self.assertIn("+?", done.stdout)
         events, _ = live.read_events(run_dir / live.DETAIL / live.EVENTS)
@@ -600,6 +717,8 @@ class LiveRunTests(unittest.TestCase):
         self.assertIn("APITimeoutError", failed[0]["error"]["type"])
 
     def test_stopped_run_still_saves_partial_results(self):
+        # HTTP request 3 (the second call of turn 1) never answers in time: --max-seconds kills the run
+        # while that call is still waiting.
         sim = self.sim({3: {"sleep": 120}})
         done = self.run_cli(*self.args(sim, "--price-list", "skip", "--max-seconds", "8"))
         self.assertEqual(done.returncode, EXIT_TIMEOUT, done.stderr)
@@ -608,9 +727,54 @@ class LiveRunTests(unittest.TestCase):
         self.assertEqual(result["status"], "incomplete")
         self.assertTrue(any("--max-seconds 8.0" in reason for reason in result["status_reasons"]),
                         result["status_reasons"])
-        self.assertFalse(result["steps"][-1]["finished"])
+        last = result["steps"][-1]
+        self.assertFalse(last["finished"])
         self.assertTrue((run_dir / live.SUMMARY).is_file())
         self.assertIn("incomplete", done.stdout)
+        # The call in flight does not vanish: it counts as sent, with unknown cost.
+        self.assertEqual(last["label"], "turn 1")
+        self.assertEqual((last["calls"], last["unfinished_calls"], last["failed_calls"]), (2, 1, 0))
+        self.assertIsNone(last["cost_usd"])
+        self.assertAlmostEqual(last["cost_usd_known"], (100 + 20) / 1e6)
+        self.assertEqual(result["totals"]["unfinished_calls"], 1)
+        self.assertIsNone(result["totals"]["cost_usd"])
+        self.assertIn("+?", done.stdout)
+        self.assertIn("STILL WAITING", done.stdout)
+
+    def test_interrupted_run_still_saves_results_and_can_be_rebuilt(self):
+        def interrupted_spawn(**kwargs):
+            # The child had logged the setup step and one call that was still waiting; then Ctrl-C.
+            clock = FakeClock(0.0)
+            log = live.LiveLog(kwargs["out"] / live.EVENTS, clock)
+            log.start()
+            clock.now = 1.0
+            log.ask(1)
+            log.give(1, "1")
+            log.call_start(seq=1, started=1.5, model=MODEL, base_url=BASE, caller=None)
+            raise KeyboardInterrupt
+
+        with mock.patch.object(cli, "_spawn", side_effect=interrupted_spawn):
+            code, out = self.run_in_process(*self.args(self.sim(), "--price-list", "skip"))
+        self.assertEqual(code, EXIT_INTERRUPTED, out)
+        run_dir = self.only_run()
+        result = self.result(run_dir)
+        self.assertEqual(result["status"], "incomplete")
+        self.assertIn("interrupted (Ctrl-C)", result["status_reasons"])
+        meta = json.loads((run_dir / live.DETAIL / live.META).read_text(encoding="utf-8"))
+        self.assertEqual(meta["exit"]["code"], EXIT_INTERRUPTED)
+        self.assertTrue(meta["exit"]["interrupted"])
+        self.assertEqual(result["totals"]["unfinished_calls"], 1)
+        self.assertIsNone(result["totals"]["cost_usd"])
+        self.assertTrue((run_dir / live.SUMMARY).is_file())
+        self.assertIn("interrupted", out)
+
+        # The recovery path: rebuild both files from detail/, offline.
+        (run_dir / live.RESULT).unlink()
+        (run_dir / live.SUMMARY).unlink()
+        code, again = self.run_in_process("timings", str(run_dir), "--prices", str(self.prices))
+        self.assertEqual(code, EXIT_OK, again)
+        self.assertEqual(self.result(run_dir), result)
+        self.assertEqual((run_dir / live.SUMMARY).read_text(encoding="utf-8"), again)
 
     def test_provider_cost_and_provider_price_list_are_used_and_saved(self):
         seen = []

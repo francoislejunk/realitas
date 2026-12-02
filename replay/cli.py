@@ -22,7 +22,8 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from . import EXIT_INPUTS, EXIT_MEANING, EXIT_OK, EXIT_REJECTED, EXIT_SECRET, EXIT_SETUP, EXIT_TIMEOUT
+from . import (EXIT_INPUTS, EXIT_INTERRUPTED, EXIT_MEANING, EXIT_OK, EXIT_REJECTED, EXIT_SECRET, EXIT_SETUP,
+               EXIT_TIMEOUT)
 from . import live, store
 from .redact import SecretScanner
 
@@ -376,18 +377,9 @@ def cmd_live(args) -> int:
     if lore is not None:
         _copy_checked(lore, sandbox / store.LORE_RELPATH, scanner)
 
-    # Outside the child, so the network guard is not involved; a failed read only means
-    # the next price source is used.
-    if args.price_list == "fetch":
-        print(f"replay: reading the price list at {settings['base_url'].rstrip('/')}/models", file=sys.stderr)
-        price_list = live.fetch_price_list(settings["base_url"], api_key, settings["model"],
-                                           transport=live.PRICE_LIST_TRANSPORT, mask=scanner.mask)
-        print(f"replay: price list: {price_list['status']}"
-              + (f" ({price_list['error']})" if price_list.get("error") else ""), file=sys.stderr)
-    else:
-        price_list = {"status": "skipped", "base_url": settings["base_url"].rstrip("/"), "model": settings["model"],
-                      "url": None, "fetched_at": None, "pricing": None, "rates": None, "error": None}
-
+    price_list = {"status": "skipped" if args.price_list == "skip" else "not read",
+                  "base_url": settings["base_url"].rstrip("/"), "model": settings["model"],
+                  "url": None, "fetched_at": None, "pricing": None, "rates": None, "error": None}
     meta = {
         "format": live.FORMAT,
         "started_at": started.replace(microsecond=0).isoformat(),
@@ -403,18 +395,34 @@ def cmd_live(args) -> int:
         "child_env": dict(FIXED_CHILD_ENV),
     }
     live.write_meta(detail, meta, scanner)
-    print(f"replay: live run of {inputs.name} against {settings['model']} at {settings['base_url']} "
-          f"(paid model calls); results go to {run_dir}", file=sys.stderr)
-    code = _spawn(mode="live", entry=entry, sandbox=sandbox, out=detail, inputs=detail / store.INPUTS,
-                  seed=args.seed, api_key=api_key, recording=None,
-                  realitas_paths=entry.name == "redesigned_main.py", quiet=args.quiet, timeout=args.max_seconds)
-    meta["exit"] = {"code": code, "timed_out": code == EXIT_TIMEOUT, "finished_at": live.utc_now()}
+    interrupted = False
+    try:
+        # Outside the child, so the network guard is not involved; a failed read only means
+        # the next price source is used.
+        if args.price_list == "fetch":
+            print(f"replay: reading the price list at {settings['base_url'].rstrip('/')}/models", file=sys.stderr)
+            meta["price_list"] = live.fetch_price_list(settings["base_url"], api_key, settings["model"],
+                                                       transport=live.PRICE_LIST_TRANSPORT, mask=scanner.mask)
+            print(f"replay: price list: {meta['price_list']['status']}"
+                  + (f" ({meta['price_list']['error']})" if meta["price_list"].get("error") else ""), file=sys.stderr)
+            live.write_meta(detail, meta, scanner)
+        print(f"replay: live run of {inputs.name} against {settings['model']} at {settings['base_url']} "
+              f"(paid model calls); results go to {run_dir}", file=sys.stderr)
+        code = _spawn(mode="live", entry=entry, sandbox=sandbox, out=detail, inputs=detail / store.INPUTS,
+                      seed=args.seed, api_key=api_key, recording=None,
+                      realitas_paths=entry.name == "redesigned_main.py", quiet=args.quiet, timeout=args.max_seconds)
+    except KeyboardInterrupt:  # Ctrl-C: subprocess.run has stopped the child; keep what was measured
+        interrupted, code = True, EXIT_INTERRUPTED
+        print("\nreplay: interrupted; saving what was measured so far", file=sys.stderr)
+    meta["exit"] = {"code": code, "timed_out": code == EXIT_TIMEOUT, "interrupted": interrupted,
+                    "finished_at": live.utc_now()}
     live.write_meta(detail, meta, scanner)
 
     result = live.build_result(run_dir, prices_path=Path(args.prices))
     live.write_result(run_dir, result, scanner)
     print(scanner.mask(live.format_summary(result)), end="")
-    print(f"replay: saved {run_dir / live.RESULT} and {run_dir / live.SUMMARY}", file=sys.stderr)
+    print(f"replay: saved {run_dir / live.RESULT} and {run_dir / live.SUMMARY}; to rebuild them later: "
+          f"python3 -m replay timings {run_dir}", file=sys.stderr)
     if code != EXIT_OK:
         return code
     return EXIT_OK if result["status"] == "complete" else EXIT_INPUTS

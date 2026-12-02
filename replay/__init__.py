@@ -25,6 +25,7 @@ EXIT_REJECTED = 8
 EXIT_SECRET = 9
 EXIT_OUTCOME = 10
 EXIT_TIMEOUT = 11
+EXIT_INTERRUPTED = 130  # the shell's usual code for Ctrl-C
 
 EXIT_MEANING = {
     EXIT_OK: "ok",
@@ -38,4 +39,5 @@ EXIT_MEANING = {
     EXIT_SECRET: "refused to save a secret-looking string",
     EXIT_OUTCOME: "the run ended differently from the recorded run",
     EXIT_TIMEOUT: "the live run was stopped by --max-seconds",
+    EXIT_INTERRUPTED: "the live run was interrupted (Ctrl-C)",
 }
