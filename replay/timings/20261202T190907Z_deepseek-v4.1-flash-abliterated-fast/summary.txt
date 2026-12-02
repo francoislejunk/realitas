@@ -1,0 +1,27 @@
+Live timing of market_walk.txt, started 2026-12-02T19:09:07+00:00
+Status: complete
+Provider: https://api.refuseless.com/v1 (81)
+Model asked: deepseek-v4.1-flash-abliterated-fast (81); model that answered: deepseek-v4.1-flash-abliterated-fast (81)
+Cost source: provider price list (https://api.refuseless.com/v1/models, read 2026-12-02T19:09:07+00:00)
+
+Step        Seconds Calls Failed Retried Prompt tok   Cached Compl. tok     Cost USD   Input
+startup      458.75    33      0       0    112,946   64,512     37,246     0.024186   
+setup         69.13     8      0       0     17,092        0      6,337     0.004903   1
+turn 1        60.81    14      0       0     15,570        0      4,078     0.003704 * I leave the safehouse and walk to the busiest...
+turn 2         0.00     0      0       0          0        0          0     0.000000   people
+turn 3        39.80     4      0       0      7,116        0      1,133     0.001364 * I walk up to the closest vendor, greet them p...
+turn 4        36.66     8      0       0     11,872        0      1,797     0.002233 * I ask the vendor if they know anyone who is b...
+turn 5        62.25    10      0       0     21,552        0      2,546     0.003732 * I try to talk the vendor into giving me a bet...
+turn 6        20.79     4      0       0      7,128        0      1,521     0.001540 * I quietly try to slip a small item off the ve...
+shutdown       0.23     0      0       0          0        0          0     0.000000   quit
+TOTAL        748.42    81      0       0    193,276   64,512     54,658     0.041661   
+
+Turns: 6 of 6, 220.32 s in all, mean 36.72 s, slowest turn 5 (62.25 s); 5 over the 10 s target (turn 1, 3, 4, 5, 6); turn cost 0.012572 USD
+Time the measuring itself added around model calls: 0.46 s
+Slowest calls:
+  #22   startup      65.62 s  agents/creator_agent.py:2081 in <lambda>
+  #25   startup      39.08 s  agents/creator_agent.py:2081 in <lambda>
+  #19   startup      35.68 s  agents/creator_agent.py:2081 in <lambda>
+  #28   startup      33.89 s  agents/creator_agent.py:2081 in <lambda>
+  #34   setup        33.62 s  agents/internal_voice_creator_agent.py:2265 in create_initial_memories
+Marks: * over the target; ~ unfinished (the run stopped in this step); +? some calls in the row have no known cost (the known part is shown)
