@@ -3,19 +3,24 @@
 Every safety-net test runs fully offline:
 
 - No real model client: OpenRouterConfig.create_client is replaced by a
-  function that fails the test, and the AI key variables are removed. Model
-  answers come from FakeClient, either typed in the test or taken from the
-  recorded market walk (replay/recordings/market-walk), which is only read.
+  function that refuses, and the AI key variables are removed. Model answers
+  come from FakeClient, either typed in the test or taken from the recorded
+  market walk (replay/recordings/market-walk), which is only read. Every
+  refusal (a client requested, or more FakeClient calls than scripted) is
+  recorded in REFUSALS, and the test fails in its cleanup if any happened,
+  even when the simulation's own "except Exception" swallowed the error. A
+  test that expects refusals says so with expect_refusals(n).
 - No network: socket connect/send and name lookups raise OSError.
-- No chance: random is seeded, and dice are patched where a test needs them.
+- No chance: random is seeded (and its state restored afterwards), and dice
+  are patched where a test needs them.
 - No litter: each test runs in its own temporary working directory, because
   several modules write to simulation_data/ relative to the working directory.
 
 If a third-party package the simulation imports is not installed (for example
 openai on a bare python3), a small stand-in is used so the simulation's own
 logic can still be tested. The stand-in openai client refuses to be built.
-STAND_INS lists what was stood in for; with requirements.txt installed it is
-empty and the real packages are used.
+STAND_INS lists what was stood in for, and a warning names it; with
+requirements.txt installed it is empty and the real packages are used.
 """
 from __future__ import annotations
 
@@ -31,8 +36,10 @@ import socket
 import sys
 import tempfile
 import time
+import traceback
 import types
 import unittest
+import warnings
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Tuple
@@ -47,13 +54,25 @@ MARKET_WALK = REPO / "replay" / "recordings" / "market-walk"
 KEY_VARIABLES = ("REALITAS_AI_API_KEY", "OPENROUTER_API_KEY")
 SEED = 20261202
 STAND_INS: List[str] = []
+REFUSALS: List[str] = []
 
 
 class NoRealModel(AssertionError):
     """Something tried to build a real model client."""
 
 
+def _record_refusal(what: str) -> None:
+    """Remember a refused model call, with the first caller outside this helper and mock."""
+    here = os.path.abspath(__file__)
+    mock_file = os.path.join("unittest", "mock.py")
+    frames = [frame for frame in traceback.extract_stack()[:-1]
+              if os.path.abspath(frame.filename) != here and mock_file not in frame.filename]
+    where = f"{frames[-1].filename}:{frames[-1].lineno}" if frames else "an unknown caller"
+    REFUSALS.append(f"{what} (called from {where})")
+
+
 def refuse_client(*args, **kwargs):
+    _record_refusal("a real model client was requested")
     raise NoRealModel("safety net: a real model client was requested")
 
 
@@ -100,6 +119,12 @@ def _load_openrouter_config():
 
 
 _install_stand_ins()
+if STAND_INS:
+    warnings.warn(
+        f"safety net: stand-ins used for missing packages: {', '.join(STAND_INS)} "
+        "(install requirements.txt to test against the real ones)",
+        RuntimeWarning,
+    )
 oc = _load_openrouter_config()
 
 
@@ -113,6 +138,11 @@ class SafetyNetCase(unittest.TestCase):
     """Base class: offline, seeded, in a scratch working directory."""
 
     def setUp(self):
+        # Registered first, so it runs last, after everything else is undone.
+        self._refusals_seen = len(REFUSALS)
+        self._refusals_expected = 0
+        self.addCleanup(self._check_refusals)
+
         stack = contextlib.ExitStack()
         self.addCleanup(stack.close)
         stack.enter_context(mock.patch.dict(os.environ))
@@ -125,6 +155,7 @@ class SafetyNetCase(unittest.TestCase):
         for name in ("create_connection", "getaddrinfo", "gethostbyname", "gethostbyname_ex"):
             stack.enter_context(mock.patch.object(socket, name, _blocked(f"socket.{name}")))
         stack.enter_context(mock.patch.object(time, "sleep", lambda *args, **kwargs: None))
+        self.addCleanup(random.setstate, random.getstate())
         random.seed(SEED)
 
         self.scratch = Path(tempfile.mkdtemp(prefix="safety-net-"))
@@ -136,6 +167,16 @@ class SafetyNetCase(unittest.TestCase):
         from actor_sheet import ActorSheet
         ActorSheet.clear_registry()
         self.addCleanup(ActorSheet.clear_registry)
+
+    def expect_refusals(self, count: int) -> None:
+        """This test expects exactly `count` refused model calls."""
+        self._refusals_expected = count
+
+    def _check_refusals(self):
+        refused = REFUSALS[self._refusals_seen:]
+        if len(refused) != self._refusals_expected:
+            self.fail(f"safety net: expected {self._refusals_expected} refused model call(s), "
+                      f"got {len(refused)}:\n" + "\n".join(refused))
 
     def model_client(self, client):
         """Let code that calls OpenRouterConfig.create_client() get this fake instead."""
@@ -160,6 +201,7 @@ class FakeClient:
     def _create(self, **kwargs):
         self.requests.append(kwargs)
         if not self.answers:
+            _record_refusal("FakeClient: the code made more model calls than the test scripted")
             raise AssertionError("FakeClient: the code made more model calls than the test scripted")
         answer = self.answers.pop(0)
         if isinstance(answer, BaseException):

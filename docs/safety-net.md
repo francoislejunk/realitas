@@ -29,14 +29,17 @@ python3 -m pytest -p no:cacheprovider -q tests/test_safety_net_*.py
 ## How they stay offline and repeatable
 
 - **No real model.** `OpenRouterConfig.create_client` is replaced by a function
-  that fails the test, and the AI key variables are removed. Model answers come
-  from a small fake client: either typed in the test, or the real answers saved
-  in the recorded market walk (`replay/recordings/market-walk`, see
-  `docs/replay.md`), which is only read and is checksum-checked by the replay
-  tool's loader.
+  that refuses, and the AI key variables are removed. Model answers come from a
+  small fake client: either typed in the test, or the real answers saved in the
+  recorded market walk (`replay/recordings/market-walk`, see `docs/replay.md`),
+  which is only read and is checksum-checked by the replay tool's loader. Every
+  refusal (a real client asked for, or more fake-client calls than the test
+  scripted) is recorded, and the test fails at the end if any happened, even
+  when the simulation's own error handling swallowed the error. A test that
+  expects a refusal says so with `expect_refusals(n)`.
 - **No network.** Socket connections and name lookups raise an error.
-- **No chance.** `random` is seeded, and dice are patched wherever a test checks
-  a roll.
+- **No chance.** `random` is seeded (and its previous state put back after each
+  test), and dice are patched wherever a test checks a roll.
 - **No litter.** Each test runs in its own temporary folder, because several
   modules write to `simulation_data/` in the working folder.
 - **Live code, not copies.** The travel functions are read straight out of
@@ -44,8 +47,8 @@ python3 -m pytest -p no:cacheprovider -q tests/test_safety_net_*.py
   whole script is not imported). If one is renamed or moved, the test says so.
 - **Missing packages.** If `openai` or `python-dotenv` is not installed, a small
   stand-in is used so the simulation's own logic can still be tested; the
-  stand-in openai client refuses to be built. With `requirements.txt`
-  installed, the real packages are used.
+  stand-in openai client refuses to be built, and a warning names every
+  stand-in used. With `requirements.txt` installed, the real packages are used.
 
 ## "CURRENT BEHAVIOUR, suspected bug"
 

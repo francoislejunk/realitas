@@ -93,10 +93,12 @@ class EvaluationTests(GoalCase):
         self.assertEqual(evaluation.progress_increment, 0.02)
 
     def test_unreadable_answer_means_no_progress(self):
-        evaluation = self.evaluate("not json at all")
+        tracker = self.tracker("not json at all")
+        evaluation = tracker.evaluate_progress(self.goal(), 0.0, FLATTER, FLATTER_RESULT)
         self.assertFalse(evaluation.goal_advanced)
         self.assertEqual(evaluation.progress_increment, 0.0)
         self.assertTrue(evaluation.reasoning.startswith("Evaluation failed"))
+        self.assertEqual(len(tracker.client.requests), 1)
 
 
 class ProcessTests(GoalCase):

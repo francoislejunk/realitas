@@ -75,6 +75,7 @@ class DetectionTests(TheftCase):
             result = agent.detect_monetary_exchange(WALK_THEFT_INPUT, self.thief, "a stall")
         self.assertFalse(result["transaction_detected"])
         self.assertEqual(result["transaction_type"], "None")
+        self.assertEqual(len(agent.client.requests), 1)
 
     def test_fallible_action_fallback_is_missing(self):
         # CURRENT BEHAVIOUR, suspected bug: interpret_fallible_action falls back to

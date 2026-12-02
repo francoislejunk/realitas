@@ -114,22 +114,28 @@ class LocationMoveTests(LiveTravelCase):
 
     def test_in_room_object_is_not_a_move(self):
         # Recorded walk, transcript line 1281: "Target contains 'table' - treating as
-        # within-room movement". No model is asked.
+        # within-room movement". No model is asked; if 'table' left the in-room list
+        # (MAIN/redesigned_main.py, _detect_location_move) the model would be asked.
         dimensions = SimpleNamespace(location_name="Busiest Market Street", location_type="street", obstacles={})
         spatial = SimpleNamespace(get_current_context=lambda: SimpleNamespace(location_dimensions=dimensions))
-        with net.quiet():
+        fake = self.model_client(net.FakeClient())
+        with net.quiet() as out:
             self.assertIsNone(self.live._detect_location_move(WALK_THEFT_INPUT, "", spatial_manager=spatial))
+        self.assertEqual(fake.requests, [])
+        self.assertIn("[LOCATION] Target contains 'table' - treating as within-room movement", out.getvalue())
 
     def test_plain_true_false_answers(self):
-        self.model_client(net.FakeClient("false"))
+        fake = self.model_client(net.FakeClient("false"))
         with net.quiet():
             self.assertIsNone(self.live._detect_location_move("I go to the pier", ""))
+        self.assertEqual(len(fake.requests), 1)
         # CURRENT BEHAVIOUR, suspected bug: a bare "true" parses as JSON True, so the
         # plain-text fallback never runs; True.get(...) raises, is swallowed, and the
         # move is lost.
-        self.model_client(net.FakeClient("true"))
+        fake = self.model_client(net.FakeClient("true"))
         with net.quiet():
             self.assertIsNone(self.live._detect_location_move("I go to the pier", ""))
+        self.assertEqual(len(fake.requests), 1)
 
     def test_moves_of_3_minutes_or_less_are_instant_everywhere(self):
         # The live loop decides "instant move" versus "chunked journey" inline at
