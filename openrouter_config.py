@@ -1,9 +1,17 @@
 """
-OpenRouter Configuration Module
+AI Configuration Module
 
-This module provides configuration and client setup for OpenRouter API integration.
-OpenRouter provides access to multiple LLM providers through a unified OpenAI-compatible API.
+This module provides configuration and client setup for the AI that Distortia uses.
+The provider is any OpenAI-compatible chat completions API.
 """
+
+# ============================================================================
+# THE AI SETTINGS: the one place that chooses the AI for all of Distortia.
+# To switch, edit these three lines (see docs/replay.md, "Switching the AI").
+# ============================================================================
+AI_BASE_URL = "https://api.refuseless.com/v1"
+AI_MODEL = "deepseek-v4.1-flash-abliterated-fast"
+AI_API_KEY_ENV = "REALITAS_AI_API_KEY"
 
 import os
 import time
@@ -15,47 +23,46 @@ from dotenv import load_dotenv
 load_dotenv(override=True)
 
 class OpenRouterConfig:
-    """Configuration class for OpenRouter API settings with role-based model selection."""
+    """Configuration class for the AI API settings with role-based model selection."""
     
     # Role-based model configuration
-    # All roles use Gemini Flash 3 for speed
+    # All roles use the one model chosen in AI_MODEL
     ROLE_MODELS = {
-        "narration": "google/gemini-3-flash-preview",
-        "spark_generation": "google/gemini-3-flash-preview",
-        "decision_making": "google/gemini-3-flash-preview",
-        "scene_creation": "google/gemini-3-flash-preview",
-        "action_interpretation": "google/gemini-3-flash-preview",
-        "coordination": "google/gemini-3-flash-preview",
-        "data_management": "google/gemini-3-flash-preview",
-        "output_formatting": "google/gemini-3-flash-preview",
-        "memory_creation": "google/gemini-3-flash-preview",
-        "layout_generation": "google/gemini-3-flash-preview",
-        "default": "google/gemini-3-flash-preview"
+        "narration": AI_MODEL,
+        "spark_generation": AI_MODEL,
+        "decision_making": AI_MODEL,
+        "scene_creation": AI_MODEL,
+        "action_interpretation": AI_MODEL,
+        "coordination": AI_MODEL,
+        "data_management": AI_MODEL,
+        "output_formatting": AI_MODEL,
+        "memory_creation": AI_MODEL,
+        "layout_generation": AI_MODEL,
+        "default": AI_MODEL
     }
     
-    # OpenRouter API settings
-    BASE_URL = "https://openrouter.ai/api/v1"
+    # AI API settings
+    BASE_URL = AI_BASE_URL
     
     @classmethod
     def get_api_key(cls) -> Optional[str]:
-        """Get OpenRouter API key from environment variables."""
-        # 1. Try standard env var
-        key = os.getenv("OPENROUTER_API_KEY")
+        """Get the AI API key from the environment variable named by AI_API_KEY_ENV."""
+        key = os.getenv(AI_API_KEY_ENV)
         if key:
             return key.strip()
         return None
     
     @classmethod
     def create_client(cls) -> OpenAI:
-        """Create and return an OpenRouter client."""
+        """Create and return a client for the AI API."""
         api_key = cls.get_api_key()
         if not api_key:
             # Detailed error to help debug
             env_path = os.path.abspath(".env")
             raise ValueError(
-                "OPENROUTER_API_KEY environment variable is not set.\n"
+                f"{AI_API_KEY_ENV} environment variable is not set.\n"
                 f"Please check your .env file at: {env_path}\n"
-                "It should contain: OPENROUTER_API_KEY=sk-or-v1-..."
+                f"It should contain: {AI_API_KEY_ENV}=<your key>"
             )
         
         return OpenAI(

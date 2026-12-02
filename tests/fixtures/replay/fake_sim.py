@@ -30,6 +30,7 @@ try:
 except ImportError:  # plain openai releases use httpx
     import httpx as httpx2
 import openai
+from openrouter_config import AI_API_KEY_ENV
 
 PROMPT_PREFIX = "Describe"
 EXTRA_CALL = False
@@ -78,7 +79,7 @@ def _fake_model(request):
 
 def make_client():
     return openai.OpenAI(
-        api_key=os.environ["OPENROUTER_API_KEY"],
+        api_key=os.environ[AI_API_KEY_ENV],
         base_url="https://openrouter.invalid/api/v1",
         http_client=httpx2.Client(transport=httpx2.MockTransport(_fake_model)),
         max_retries=MAX_RETRIES,
@@ -176,7 +177,7 @@ def main():
     if EXTRA_CALL:
         print("4:", robust_call(client, [system, {"role": "user", "content": "One more thing."}], 0.2))
     if LEAK_KEY_IN_PROMPT:
-        robust_call(client, [system, {"role": "user", "content": "key=" + os.environ["OPENROUTER_API_KEY"]}], 0.1)
+        robust_call(client, [system, {"role": "user", "content": "key=" + os.environ[AI_API_KEY_ENV]}], 0.1)
     if TRY_NETWORK:
         import urllib.request
         try:

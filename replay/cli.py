@@ -1,6 +1,6 @@
 """Command line: record a run, replay it offline, compare two replays.
 
-    python3 -m replay record <name>            # real model calls; needs OPENROUTER_API_KEY
+    python3 -m replay record <name>            # real model calls; needs REALITAS_AI_API_KEY
     python3 -m replay replay <name>            # no network; answers come from the recording
     python3 -m replay compare <run-a> <run-b>  # byte-compare transcripts and final states
 
@@ -71,9 +71,26 @@ def child_env(sandbox: Path, api_key: str) -> dict:
         "HOME": str(sandbox),
         "TMPDIR": str(temp),
         "PYTHONPATH": os.pathsep.join(python_path),
-        "OPENROUTER_API_KEY": api_key,
+        key_env_name(): api_key,
     })
     return env
+
+
+def key_env_name() -> str:
+    """Name of the API key variable, from openrouter_config.AI_API_KEY_ENV (the one settings spot).
+
+    Importing openrouter_config runs load_dotenv(override=True); the environment is put back
+    exactly as it was, so .env never overrides what the caller exported.
+    """
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    saved = dict(os.environ)
+    try:
+        from openrouter_config import AI_API_KEY_ENV
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
+    return AI_API_KEY_ENV
 
 
 def _fresh_dir(path: Path) -> None:
@@ -128,7 +145,8 @@ def _lore_source(choice: str, entry: Path) -> Optional[Path]:
 
 
 def _api_key() -> str:
-    key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    name = key_env_name()
+    key = os.environ.get(name, "").strip()
     env_file = REPO_ROOT / ".env"
     if not key and env_file.is_file():
         try:
@@ -136,9 +154,9 @@ def _api_key() -> str:
         except ImportError:
             dotenv_values = None
         if dotenv_values is not None:
-            key = (dotenv_values(env_file).get("OPENROUTER_API_KEY") or "").strip()
+            key = (dotenv_values(env_file).get(name) or "").strip()
     if not key:
-        raise SetupError("OPENROUTER_API_KEY is not set; export it (or put it in .env) before recording")
+        raise SetupError(f"{name} is not set; export it (or put it in .env) before recording")
     return key
 
 

@@ -6,7 +6,7 @@ Tracks escalation patterns and maintains context between turns.
 from enum import Enum
 from typing import Dict, List, Optional
 import json
-from openrouter_config import create_openrouter_client
+from openrouter_config import create_openrouter_client, AI_MODEL
 
 
 class EscalationLevel(Enum):
@@ -89,7 +89,7 @@ Respond with ONLY the action type name: SOCIAL, THREATENING, PHYSICAL, DEFENSIVE
 
         try:
             response = self.client.chat.completions.create(
-                model="deepseek/deepseek-chat-v3-0324",
+                model=AI_MODEL,
                 messages=[{"role": "user", "content": classification_prompt}],
                 temperature=0.1
             )
@@ -150,7 +150,7 @@ Respond with ONLY the escalation level name: PEACEFUL, TENSE, HOSTILE, VIOLENT, 
 
         try:
             response = self.client.chat.completions.create(
-                model="deepseek/deepseek-chat-v3-0324",
+                model=AI_MODEL,
                 messages=[{"role": "user", "content": escalation_prompt}],
                 temperature=0.1
             )

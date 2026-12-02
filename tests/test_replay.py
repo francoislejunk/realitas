@@ -25,6 +25,7 @@ from replay import (  # noqa: E402
 )
 from replay import store  # noqa: E402
 from replay.calls import first_difference  # noqa: E402
+from replay.cli import key_env_name  # noqa: E402
 from replay.redact import REDACTED, SecretScanner, redact_sensitive_keys  # noqa: E402
 
 try:
@@ -42,7 +43,12 @@ FAKE_SIM = FIXTURES / "fake_sim.py"
 INPUTS = FIXTURES / "inputs.txt"
 TRAP_DIR = FIXTURES / "socket_trap"
 SCRATCH_ROOT = REPO / "replay" / "runs" / "_tests"
-FAKE_KEY = "sk-or-v1-" + "f4k3" * 12
+# Matches none of the scanner's built-in patterns: only its env-var name gets it stripped.
+FAKE_KEY = "rfl-" + "f4k3" * 12
+try:
+    KEY_ENV = key_env_name()
+except ImportError:  # openrouter_config needs openai; without it the end-to-end tests fail below
+    KEY_ENV = "REALITAS_AI_API_KEY"
 CREATE_LINE = next(
     number for number, line in enumerate(FAKE_SIM.read_text(encoding="utf-8").splitlines(), 1)
     if "client.chat.completions.create(" in line
@@ -55,8 +61,9 @@ def make_scratch() -> Path:
 
 
 def run_cli(*args, extra_env=None):
-    env = {k: v for k, v in os.environ.items() if k not in ("OPENROUTER_API_KEY", "REPLAY_CHILD_PYTHONPATH")}
-    env["OPENROUTER_API_KEY"] = FAKE_KEY
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("OPENROUTER_API_KEY", KEY_ENV, "REPLAY_CHILD_PYTHONPATH")}
+    env[KEY_ENV] = FAKE_KEY
     env["PYTHONPATH"] = str(REPO)
     env.update(extra_env or {})
     return subprocess.run([PYTHON, "-m", "replay", *args], cwd=str(REPO), env=env,
@@ -163,15 +170,24 @@ class UnitTests(unittest.TestCase):
         self.assertEqual(cleaned["extra_headers"]["X-Title"], "Realitas")
         self.assertEqual(cleaned["nested"][0]["api_key"], REDACTED)
 
+        or_key = "sk-or-v1-" + "f4k3" * 12
         scanner = SecretScanner(["my-very-own-secret-value"])
         self.assertIsNotNone(scanner.find("key sk-ant-api03-abcdefgh123"))
-        self.assertIsNotNone(scanner.find("key " + FAKE_KEY))
+        self.assertIsNotNone(scanner.find("key " + or_key))
         self.assertIsNotNone(scanner.find("x my-very-own-secret-value y"))
         self.assertIsNotNone(scanner.find("Authorization: Bearer abcdefghij0123456789xyz"))
-        self.assertNotIn(FAKE_KEY, scanner.find("key " + FAKE_KEY))
+        self.assertNotIn(or_key, scanner.find("key " + or_key))
         self.assertIsNone(scanner.find("It should contain: OPENROUTER_API_KEY=sk-or-v1-..."))
+        self.assertIsNone(scanner.find(f"It should contain: {KEY_ENV}=<your key>"))
         self.assertIsNone(scanner.find("The bearer of the parcel waits by the vendor's stall."))
-        self.assertEqual(scanner.mask("k=" + FAKE_KEY), "k=" + REDACTED)
+        self.assertEqual(scanner.mask("k=" + or_key), "k=" + REDACTED)
+
+        # The AI key is found by the name of its variable, whatever its format.
+        from_env = SecretScanner.from_environ({KEY_ENV: FAKE_KEY})
+        self.assertIsNone(SecretScanner().find("key " + FAKE_KEY))
+        self.assertIsNotNone(from_env.find("key " + FAKE_KEY))
+        self.assertNotIn(FAKE_KEY, from_env.find("key " + FAKE_KEY))
+        self.assertEqual(from_env.mask("k=" + FAKE_KEY), "k=" + REDACTED)
 
     def test_recording_with_failed_call_is_rejected(self):
         good = self.scratch / "good"
