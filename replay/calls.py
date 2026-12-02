@@ -8,6 +8,8 @@ directly, through ``robust_llm_call`` or through ``retry_with_backoff``.
 RECORD: call the real API, save request + full response, hand the answer back.
 REPLAY: compare the request with the recording; serve the recorded answer, or
 stop the process at once (os._exit) so no retry loop can swallow the mismatch.
+LIVE: like RECORD, but every call is also timed and reported to the live log
+(replay/live.py), and a failed or retried call is measured, not rejected.
 """
 from __future__ import annotations
 
@@ -179,6 +181,12 @@ def door_class():
     raise ImportError("cannot find openai's chat Completions class; is the openai package installed?")
 
 
+def _base_url(resource) -> Optional[str]:
+    """The provider address of the client that made the call."""
+    url = getattr(getattr(resource, "_client", None), "base_url", None)
+    return str(url).rstrip("/") if url is not None else None
+
+
 def _answer_text(dump: dict):
     try:
         return dump["choices"][0]["message"]["content"]
@@ -191,10 +199,11 @@ class Door:
 
     def __init__(self, *, mode: str, callers: CallerFinder, normalizer: Normalizer,
                  scanner: SecretScanner, pins, fatal: Callable[[int, str], None],
-                 calls_path: Optional[Path] = None, recorded: Optional[List[dict]] = None):
-        if mode not in ("record", "replay"):
+                 calls_path: Optional[Path] = None, recorded: Optional[List[dict]] = None, live=None):
+        if mode not in ("record", "replay", "live") or (mode == "live") != (live is not None):
             raise ValueError(mode)
         self.mode = mode
+        self.live = live
         self.callers = callers
         self.normalizer = normalizer
         self.scanner = scanner
@@ -221,7 +230,7 @@ class Door:
         from openai.types.chat import ChatCompletion
 
         self._completion_type = ChatCompletion
-        if self.mode == "record":
+        if self.mode in ("record", "live"):
             self._hook_retries()
             self._hook_http_attempts()
             if self.calls_path is not None:
@@ -242,7 +251,7 @@ class Door:
         door = self
         hooked = []
 
-        def watch(name: str, reason: str, only_when_true: bool):
+        def watch(name: str, reason: str, only_when_true: bool, is_retry: bool = False):
             original = getattr(client, name, None)
             if original is None:
                 return
@@ -251,15 +260,15 @@ class Door:
             def watched(*args, **kwargs):
                 result = original(*args, **kwargs)
                 if result or not only_when_true:
-                    door._note_retry(reason)
+                    door._note_retry(reason, is_retry=is_retry)
                 return result
 
             setattr(client, name, watched)
             hooked.append(name)
 
         watch("_should_retry", "openai judged the response retryable", only_when_true=True)
-        watch("_sleep_for_retry", "openai retried the request", only_when_true=False)
-        watch("_retry_request", "openai retried the request", only_when_true=False)
+        watch("_sleep_for_retry", "openai retried the request", only_when_true=False, is_retry=True)
+        watch("_retry_request", "openai retried the request", only_when_true=False, is_retry=True)
         if not any(name in hooked for name in ("_sleep_for_retry", "_retry_request")):
             raise ImportError("this openai version has no known retry method; cannot record safely")
 
@@ -284,8 +293,12 @@ class Door:
 
         setattr(client, name, counted)
 
-    def _note_retry(self, reason: str) -> None:
-        if getattr(self._local, "active", False) and not getattr(self._local, "retried", None):
+    def _note_retry(self, reason: str, is_retry: bool = False) -> None:
+        if not getattr(self._local, "active", False):
+            return
+        if is_retry:  # counted for the live timing; newer openai retries inside one request() call
+            self._local.retries = getattr(self._local, "retries", 0) + 1
+        if not getattr(self._local, "retried", None):
             self._local.retried = reason
 
     def handle(self, resource, original, args, kwargs):
@@ -299,21 +312,51 @@ class Door:
             kwargs["messages"] = list(kwargs["messages"])
         request, transport = capture_request(kwargs, self.normalizer)
         pins = self.pins.counters()
+        if self.mode == "live":
+            return self._live(number, caller, request, transport, pins, resource, original, args, kwargs)
         if self.mode == "record":
             return self._record(number, caller, request, transport, pins, resource, original, args, kwargs)
         return self._replay(number, caller, request, pins)
+
+    # -- LIVE -------------------------------------------------------------------------
+
+    def _live(self, number, caller, request, transport, pins, resource, original, args, kwargs):
+        """A RECORD call that is also timed and reported to the live log, whatever its end."""
+        started = self.live.clock()
+        base_url = _base_url(resource)
+        self._local.entry = None
+        self._local.api_seconds = None
+        # Logged before sending: if the run is stopped while waiting, the call still shows.
+        self.live.call_start(seq=number, started=started, model=request.get("model"), base_url=base_url,
+                             caller=caller)
+        try:
+            return self._record(number, caller, request, transport, pins, resource, original, args, kwargs)
+        finally:
+            attempts = getattr(self._local, "attempts", 0)
+            retries = getattr(self._local, "retries", 0)
+            self.live.call(self._local.entry, started=started, finished=self.live.clock(),
+                           api_seconds=self._local.api_seconds,
+                           http_attempts=max(attempts, 1 + retries) if attempts else 0, retries=retries,
+                           retry_reason=getattr(self._local, "retried", None), base_url=base_url, seq=number)
 
     # -- RECORD -----------------------------------------------------------------------
 
     def _record(self, number, caller, request, transport, pins, resource, original, args, kwargs):
         self.count = number
         entry = {"seq": number, "caller": caller, "request": request, "transport": transport, "pins": pins}
+        self._local.entry = entry
         self._local.active = True
         self._local.retried = None
+        self._local.retries = 0
         self._local.attempts = 0
+        sent_at = self.live.clock() if self.live is not None else None
         try:
             with transport_window():
-                response = original(resource, *args, **kwargs)
+                try:
+                    response = original(resource, *args, **kwargs)
+                finally:
+                    if sent_at is not None:
+                        self._local.api_seconds = self.live.clock() - sent_at
         except Exception as exc:
             if self._is_local_caller_bug(exc):
                 # The caller's own code is wrong (e.g. create() without model=): openai refuses
@@ -349,7 +392,11 @@ class Door:
                 except Exception as exc:
                     problem = ("invalid_response", f"the response does not validate: {exc}")
         if problem is None and self._local.retried:
-            problem = ("internal_retry", f"{self._local.retried}; a recording must be made of first-try answers")
+            if self.mode == "live":
+                # A live run measures the retry; only a recording needs first-try answers.
+                entry["internal_retry"] = self._local.retried
+            else:
+                problem = ("internal_retry", f"{self._local.retried}; a recording must be made of first-try answers")
         if problem is not None:
             if dump is not None:
                 entry["response"] = dump

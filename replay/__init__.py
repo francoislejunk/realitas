@@ -8,7 +8,10 @@ the code asks a model call that differs from the recording, replay stops at
 once and names the call number, the calling file:line and the first differing
 field.
 
-Usage is described in docs/replay.md. Entry point: ``python3 -m replay``.
+LIVE plays a walk against the real model and times every turn without saving
+a recording (replay/live.py).
+
+Usage is described in docs/replay.md and docs/live-timing.md. Entry point: ``python3 -m replay``.
 """
 
 EXIT_OK = 0
@@ -21,6 +24,8 @@ EXIT_INPUTS = 7
 EXIT_REJECTED = 8
 EXIT_SECRET = 9
 EXIT_OUTCOME = 10
+EXIT_TIMEOUT = 11
+EXIT_INTERRUPTED = 130  # the shell's usual code for Ctrl-C
 
 EXIT_MEANING = {
     EXIT_OK: "ok",
@@ -33,4 +38,6 @@ EXIT_MEANING = {
     EXIT_REJECTED: "the recording is rejected (a model call failed or the files are invalid)",
     EXIT_SECRET: "refused to save a secret-looking string",
     EXIT_OUTCOME: "the run ended differently from the recorded run",
+    EXIT_TIMEOUT: "the live run was stopped by --max-seconds",
+    EXIT_INTERRUPTED: "the live run was interrupted (Ctrl-C)",
 }

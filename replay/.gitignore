@@ -2,3 +2,5 @@
 runs/
 recordings/*.partial/
 recordings/*.rejected/
+# Live timing runs: timings.json and summary.txt are kept; the bulky detail is not.
+timings/*/detail/

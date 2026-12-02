@@ -112,15 +112,21 @@ class Run:
 
 
 class ScriptedInput:
-    """Replaces input(): answers prompts from the script, echoing like a terminal."""
+    """Replaces input(): answers prompts from the script, echoing like a terminal.
 
-    def __init__(self, lines, run: Run, callers):
+    In a live run each input() call is also a turn boundary in the live log: asking
+    ends the current step, handing over the next line starts the next one."""
+
+    def __init__(self, lines, run: Run, callers, live=None):
         self.lines = list(lines)
         self.used = 0
         self.run = run
         self.callers = callers
+        self.live = live
 
     def __call__(self, prompt=""):
+        if self.live is not None:
+            self.live.ask(self.used + 1)
         out = sys.stdout
         if prompt:
             out.write(str(prompt))
@@ -140,6 +146,8 @@ class ScriptedInput:
             out.flush()
         except Exception:
             pass
+        if self.live is not None:
+            self.live.give(self.used, line)
         return line
 
 
@@ -160,7 +168,7 @@ def _neutralise_dotenv() -> None:
 
 def _parse(argv):
     parser = argparse.ArgumentParser(prog="python3 -m replay._child")
-    parser.add_argument("--mode", choices=("record", "replay"), required=True)
+    parser.add_argument("--mode", choices=("record", "replay", "live"), required=True)
     parser.add_argument("--repo", required=True)
     parser.add_argument("--sandbox", required=True)
     parser.add_argument("--out", required=True)
@@ -218,19 +226,24 @@ def main(argv=None) -> None:
             run.fatal(EXIT_REJECTED, f"REPLAY REFUSED: {exc}")
 
     pins = pinmod.install_all(seed=args.seed, repo_root=repo, own_dir=OWN_DIR,
-                              really_sleep=args.mode == "record")
+                              really_sleep=args.mode != "replay")
+    live_log = None
+    if args.mode == "live":
+        from .live import EVENTS, LiveLog
+
+        live_log = LiveLog(out / EVENTS, clock=pinmod.real_perf_counter, scanner=scanner)
     callers = CallerFinder(repo, OWN_DIR)
-    feeder = ScriptedInput(store.read_inputs(Path(args.inputs)), run, callers)
+    feeder = ScriptedInput(store.read_inputs(Path(args.inputs)), run, callers, live=live_log)
     door = Door(mode=args.mode, callers=callers, normalizer=normalizer, scanner=scanner, pins=pins,
-                fatal=run.fatal, calls_path=out / store.CALLS_FILE if args.mode == "record" else None,
-                recorded=recording.calls if recording else None)
+                fatal=run.fatal, calls_path=out / store.CALLS_FILE if args.mode != "replay" else None,
+                recorded=recording.calls if recording else None, live=live_log)
     try:
         door.install()
     except ImportError as exc:
         run.fatal(EXIT_SETUP, f"STOPPED: {exc}")
-    # Replay: no network at all. Record: only inside the real API call.
+    # Replay: no network at all. Record and live: only inside the real API call.
     netguard.install(run.fatal, callers, mode=args.mode,
-                     allowed=pinmod.in_transport if args.mode == "record" else None)
+                     allowed=pinmod.in_transport if args.mode != "replay" else None)
     if args.realitas_paths:
         pinmod.pin_realitas_paths(sandbox)
 
@@ -240,6 +253,8 @@ def main(argv=None) -> None:
     sys.argv = [str(entry)]
 
     outcome = "returned"
+    if live_log is not None:
+        live_log.start()
     try:
         runpy.run_path(str(entry), run_name="__main__")
     except SystemExit as exc:
@@ -248,8 +263,17 @@ def main(argv=None) -> None:
         outcome = f"{type(exc).__name__}: {exc}"
         traceback.print_exc(file=run.stderr)
     outcome = normalizer.text(outcome)
+    if live_log is not None:
+        live_log.end(outcome=outcome, inputs_consumed=feeder.used, inputs_total=len(feeder.lines))
     sys.stdout, sys.stderr = run.real_stdout, run.real_stderr
     run.stdout.echo = run.stderr.echo = False
+
+    if args.mode == "live":
+        # No final-state snapshot and no rejection: a live run is measured, not recorded.
+        run.write_text(store.TRANSCRIPT, run.transcript())
+        run.say(f"replay: live run made {door.count} model calls ({len(door.failed)} failed); "
+                f"it used {feeder.used} of {len(feeder.lines)} scripted inputs and ended with: {outcome}")
+        _finish(EXIT_OK)
 
     transcript = run.transcript()
     final_state = store.dumps_pretty(store.snapshot_tree(sandbox, normalizer, pinmod.real_sqlite_connect))

@@ -58,6 +58,8 @@ _real_listdir = os.listdir
 _real_scandir = os.scandir
 _real_urandom = os.urandom
 real_sqlite_connect = sqlite3.connect
+# The real clock, for the live timing (replay/live.py); the simulation keeps the pinned one.
+real_perf_counter = time.perf_counter
 
 CLOCK_START = "2026-01-01T09:00:00+00:00"
 CLOCK_STEP_NS = 1_000_000
