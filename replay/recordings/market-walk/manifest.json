@@ -1,0 +1,60 @@
+{
+  "calls": 90,
+  "calls_file": "calls.jsonl",
+  "calls_sha256": "c871452cc20c4cd7c8c2e7c83ee1ef38400f8a251f37c2cf121249886723f24f",
+  "child_env": {
+    "COLUMNS": "120",
+    "LINES": "40",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONHASHSEED": "0",
+    "PYTHONIOENCODING": "utf-8",
+    "PYTHONUTF8": "1",
+    "SDL_AUDIODRIVER": "dummy",
+    "SDL_VIDEODRIVER": "dummy",
+    "TERM": "dumb",
+    "TZ": "UTC",
+    "VIS_IMAGE_ENABLED": "0",
+    "VIS_VIDEO_ENABLED": "0",
+    "VIS_VIEWER_ENABLED": "0",
+    "VIS_VIEWER_OPEN_BROWSER": "0"
+  },
+  "entry": "MAIN/redesigned_main.py",
+  "final_state_sha256": "5b2c59eea4d90179e6db0d59c9ceab7cdce3af7a59fc3403a6d8f155b4f368c6",
+  "format": "realitas-replay/1",
+  "inputs_consumed": 8,
+  "inputs_file": "inputs.txt",
+  "inputs_total": 8,
+  "lore": {
+    "file": "seed/lore/worldbuilding_database.json",
+    "sha256": "73c2af7ffec4657ec71f891bd2dc639173c95853db1dbbe3c804440a5ca36bc9"
+  },
+  "name": "market-walk",
+  "outcome": "returned",
+  "pins": {
+    "clock": {
+      "start": "2026-01-01T09:00:00+00:00",
+      "step_ns": 1000000,
+      "tz": "UTC"
+    },
+    "numpy": true,
+    "pythonhashseed": "0",
+    "seed": 1234,
+    "urandom": "os.urandom/secrets drawn from generators seeded with sha256(seed:'urandom'/'secrets')",
+    "uuid": "uuid4/uuid1 drawn from a generator seeded with sha256(seed:'uuid')"
+  },
+  "pins_at_end": {
+    "clock_reads": 1057,
+    "derived_seeds": 2,
+    "random_state": "eae5d7f398649475",
+    "slept_ns": 0,
+    "urandom_bytes": 0,
+    "uuids": 2
+  },
+  "realitas_paths": true,
+  "status": "ok",
+  "transcript_sha256": "37871bfad8edff2af0e29f1589f47663a293aebeb34da0fa4c469eac91172af7",
+  "versions": {
+    "openai": "2.37.0",
+    "python": "3.11.15"
+  }
+}

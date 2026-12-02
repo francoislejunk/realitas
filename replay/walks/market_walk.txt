@@ -1,0 +1,8 @@
+1
+I leave the safehouse and walk to the busiest market street nearby, where people are trading.
+people
+I walk up to the closest vendor, greet them politely and ask how business is today.
+I ask the vendor if they know anyone who is buying or selling information.
+I try to talk the vendor into giving me a better price by flattering their goods.
+I quietly try to slip a small item off the vendor's table while they are distracted.
+quit

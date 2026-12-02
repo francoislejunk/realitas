@@ -5,4 +5,5 @@ export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-dummy}"
 export SDL_AUDIODRIVER="${SDL_AUDIODRIVER:-dummy}"
 
 python -m pytest test_imports_quick.py test_world_exporter.py test_seed_dev_context.py
+python -m pytest -p no:cacheprovider tests/test_replay*.py
 node tests/server-contract.test.js

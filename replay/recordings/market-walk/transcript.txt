@@ -1,0 +1,1606 @@
+[WARNING] Pygame not installed. Run: pip install pygame
+🖼️ VIS: env image_enabled=False image_autogen=True image_debug=False video_enabled=False model= has_fal_key=False
+🖼️ VIS: dotenv path='<REPO>/.env' exists=False loaded=False err='' raw_VIS_IMAGE_DEBUG=None raw_FAL_IMAGE_MODEL=None
+SYSTEM: UTAS simulation started with redesigned exploration system.
+
+=== UTAS Session Manager ===
+Available Sessions:
+No existing sessions found.
+Starting new session...
+📝 Initialized Concrete Details Tracker
+🔒 Initializing Intent Availability System...
+💭 Initializing Intent-Based Memory Creation...
+📈 Initializing Progression System...
+🎯 Initializing Goal Progress Tracker...
+🔄 Initializing Failure Tracker...
+✓ Immersion systems ready (Intent Availability + Memory Creation + Concrete Details + Progression + Goal Tracking + Failure Awareness)
+📚 Initializing Enhanced Worldbuilding RAG System...
+✓ Loaded 48 lore documents from worldbuilding database
+Worldbuilding RAG storage: simulation_data/worldbuilding_rag
+📅 Simulation year range detected: 2025-2025. Canonical year will be set during vessel creation.
+💭 Initializing Key Memories System...
+✓ Key Memories System ready
+📍 Initializing Mention System...
+✓ Mention System ready
+🎨 Initializing CreatorAgent with RAG integration...
+✓ CreatorAgent ready with worldbuilding context
+📖 Initializing NarratorAgent with RAG integration...
+✓ NarratorAgent ready with worldbuilding context
+🎭 Initializing ConductorAgent with RAG integration...
+Interpreter Agent initialized with Rule of 3's system and Goal/Task Interpreter.
+Coordinating Conductor initialized with specialized agents.
+✓ ConductorAgent ready with worldbuilding context
+
+🎭 Generating character options...
+
+SYSTEM: Generating new UserActor...
+SYSTEM: DEBUG: Raw UserActor API response: {
+    "name": "Kaelen the Un-personed",
+    "age": 29,
+    "location": "San Francisco",
+    "occupation": "Profiler EmpCog",
+    "faction": "The Bio-Engineers Guild",
+    "simulation_year": 2025,
+    "goals": [
+        "Track a compromised route in a data-slum processing hub without losing your last trusted witness.",
+        "Secure a safehouse inside a Signal Gap safehouse before the next inquisitorial purge."
+    ],
+    "endowments": {
+        "Thaumatechnology .": 1
+    },
+    "skill_ids": [
+        {"id": 3, "level": 3},
+        {"id": 2, "level": 3},
+        {"id": 1, "level": 2},
+        {"id": 5, "level": 1},
+        {"id": 19, "level": 1}
+    ],
+    "skills": {
+        "Stealth": 3,
+        "Perception": 3,
+        "Investigation": 2,
+        "Endurance": 1,
+        "Scalpel": 1
+    },
+    "inventory_ids": [
+        {"id": 4, "description": "A thermal-baffling weave used to bypass Harmony Pillar sensors in the Mission District.", "supplement_bonus": 2},
+        {"id": 3, "description": "A monomolecular edge tool used for physical systemic sabotage and self-defense.", "supplement_bonus": 1},
+        {"id": 2, "description": "High-tensile fiber for navigating the BART tunnel Signal Gaps.", "supplement_bonus": 1},
+        {"id": 19, "level": 1, "description": "A specialized surgical blade for maintaining internal thaumatechnological grafts.", "supplement_bonus": 1}
+    ],
+    "inventory": [
+        {"name": "Cloak", "description": "A thermal-baffling weave used to bypass Harmony Pillar sensors in the Mission District.", "supplement_bonus": 2},
+        {"name": "Dagger", "description": "A monomolecular edge tool used for physical systemic sabotage and self-defense.", "supplement_bonus": 1},
+        {"name": "Rope", "description": "High-tensile fiber for navigating the BART tunnel Signal Gaps.", "supplement_bonus": 1},
+        {"name": "Scalpel", "description": "A specialized surgical blade for maintaining internal thaumatechnological grafts.", "supplement_bonus": 1}
+    ]
+}
+SYSTEM: Generated UserActor profile: Kaelen the Un-personed with 5 skills
+SYSTEM: Personality traits missing or incomplete for Kaelen the Un-personed. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {
+  "internal": "Hypersensitive Empathic-Static",
+  "external": "Clinical Ghost"
+}
+SYSTEM: Generated personality for UserActor Kaelen the Un-personed: {'internal': 'Hypersensitive Empathic-Static', 'external': 'Clinical Ghost'}
+SYSTEM: S-Factors missing or invalid for Kaelen the Un-personed. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {
+  "swiftness": 3,
+  "sociability": 1,
+  "sturdiness": 2,
+  "smarts": 4,
+  "shadow": 5
+}
+SYSTEM: Generated S-Factors for UserActor Kaelen the Un-personed: {'swiftness': 3, 'sociability': 1, 'sturdiness': 2, 'smarts': 4, 'shadow': 5}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Cloak', 'description': 'A thermal-baffling weave used to bypass Harmony Pillar sensors in the Mission District.', 'supplement_bonus': 2}, {'name': 'Dagger', 'description': 'A monomolecular edge tool used for physical systemic sabotage and self-defense.', 'supplement_bonus': 1}, {'name': 'Rope', 'description': 'High-tensile fiber for navigating the BART tunnel Signal Gaps.', 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 2
+SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Rope' with supplement_bonus: 1
+SYSTEM: DEBUG: Has supplement items: True
+SYSTEM: DEBUG: Final inventory: [('Cloak', 2), ('Dagger', 1), ('Rope', 1)]
+SYSTEM: UA simulation year: 2025
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Cloak', 2), ('Dagger', 1), ('Rope', 1)]
+SYSTEM: DEBUG: ActorSheet created with 3 items: [('Cloak', 2), ('Dagger', 1), ('Rope', 1)]
+SYSTEM: DEBUG: ActorSheet has 3 supplement items: [('Cloak', 2), ('Dagger', 1), ('Rope', 1)]
+SYSTEM: Successfully generated UserActor: Kaelen the Un-personed (Year: 2025)
+SYSTEM: Generating new UserActor...
+SYSTEM: DEBUG: Raw UserActor API response: {
+    "name": "Elias the Silent",
+    "age": 29,
+    "location": "San Francisco",
+    "occupation": "\"Netzo\" Media EmpCog",
+    "faction": "The Bio-Engineers Guild",
+    "simulation_year": 2025,
+    "goals": [
+        "Track a compromised route in the dead hours of the compliance cycle without losing your last trusted witness.",
+        "Rescue a conspiracy beneath a surveillance blackout sector under constant surveillance."
+    ],
+    "endowments": {
+        "Thaumatechnology .": 1
+    },
+    "skill_ids": [
+        {"id": 3, "level": 3},
+        {"id": 2, "level": 3},
+        {"id": 1, "level": 2},
+        {"id": 5, "level": 1},
+        {"id": 19, "level": 1}
+    ],
+    "skills": {
+        "Stealth": 3,
+        "Perception": 3,
+        "Investigation": 2,
+        "Endurance": 1,
+        "Scalpel": 1
+    },
+    "inventory_ids": [
+        {"id": 4, "description": "A heavy, dark-fiber weave garment that disrupts thermal signatures in the fog.", "supplement_bonus": 2},
+        {"id": 3, "description": "A serrated blade used for cutting through geofence wiring and self-defense.", "supplement_bonus": 1},
+        {"id": 8, "description": "Encrypted data-exhaust fragments recovered from a Ghost-CEO's server.", "supplement_bonus": 1},
+        {"id": 19, "description": "A precision surgical tool used for field maintenance on bio-grafts.", "supplement_bonus": 1}
+    ],
+    "inventory": [
+        {"name": "Cloak", "description": "A heavy, dark-fiber weave garment that disrupts thermal signatures in the fog.", "supplement_bonus": 2},
+        {"name": "Dagger", "description": "A serrated blade used for cutting through geofence wiring and self-defense.", "supplement_bonus": 1},
+        {"name": "Scroll", "description": "Encrypted data-exhaust fragments recovered from a Ghost-CEO's server.", "supplement_bonus": 1},
+        {"name": "Scalpel", "description": "A precision surgical tool used for field maintenance on bio-grafts.", "supplement_bonus": 1}
+    ]
+}
+SYSTEM: Generated UserActor profile: Elias the Silent with 5 skills
+SYSTEM: Personality traits missing or incomplete for Elias the Silent. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {
+  "internal": "Obsessive Pattern-Seeker",
+  "external": "Ghostly Professional"
+}
+SYSTEM: Generated personality for UserActor Elias the Silent: {'internal': 'Obsessive Pattern-Seeker', 'external': 'Ghostly Professional'}
+SYSTEM: S-Factors missing or invalid for Elias the Silent. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {
+  "swiftness": 3,
+  "sociability": 1,
+  "sturdiness": 2,
+  "smarts": 4,
+  "shadow": 5
+}
+SYSTEM: Generated S-Factors for UserActor Elias the Silent: {'swiftness': 3, 'sociability': 1, 'sturdiness': 2, 'smarts': 4, 'shadow': 5}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Cloak', 'description': 'A heavy, dark-fiber weave garment that disrupts thermal signatures in the fog.', 'supplement_bonus': 2}, {'name': 'Dagger', 'description': 'A serrated blade used for cutting through geofence wiring and self-defense.', 'supplement_bonus': 1}, {'name': 'Small wooden cross', 'description': "Encrypted data-exhaust fragments recovered from a Ghost-CEO's server.", 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 2
+SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Small wooden cross' with supplement_bonus: 1
+SYSTEM: DEBUG: Has supplement items: True
+SYSTEM: DEBUG: Final inventory: [('Cloak', 2), ('Dagger', 1), ('Small wooden cross', 1)]
+SYSTEM: UA simulation year: 2025
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Cloak', 2), ('Dagger', 1), ('Small wooden cross', 1)]
+SYSTEM: DEBUG: ActorSheet created with 3 items: [('Cloak', 2), ('Dagger', 1), ('Small wooden cross', 1)]
+SYSTEM: DEBUG: ActorSheet has 3 supplement items: [('Cloak', 2), ('Dagger', 1), ('Small wooden cross', 1)]
+SYSTEM: Successfully generated UserActor: Elias the Silent (Year: 2025)
+SYSTEM: Generating new UserActor...
+SYSTEM: DEBUG: Raw UserActor API response: {
+    "name": "Elias the Un-Linked",
+    "age": 32,
+    "location": "San Francisco",
+    "occupation": "\"Jailbroken\" EmpCog",
+    "faction": "The Bio-Engineers Guild",
+    "simulation_year": 2025,
+    "goals": [
+        "Infiltrate a kidnapped ally beneath a surveillance blackout sector despite scarce supplies.",
+        "Track a compromised route in a data-slum processing hub without drawing a rival cell."
+    ],
+    "endowments": {
+        "Thaumatechnology .": 1
+    },
+    "skill_ids": [
+        {
+            "id": 3,
+            "level": 3
+        },
+        {
+            "id": 2,
+            "level": 3
+        },
+        {
+            "id": 1,
+            "level": 2
+        },
+        {
+            "id": 5,
+            "level": 2
+        },
+        {
+            "id": 19,
+            "level": 1
+        }
+    ],
+    "skills": {
+        "Stealth": 3,
+        "Perception": 3,
+        "Investigation": 2,
+        "Endurance": 2,
+        "Scalpel": 1
+    },
+    "inventory_ids": [
+        {
+            "id": 4,
+            "description": "A heavy, dark-fiber weave hooded garment designed to dampen thermal signatures and break up the silhouette in grey zones.",
+            "supplement_bonus": 2
+        },
+        {
+            "id": 3,
+            "description": "A ceramic-coated blade that does not trigger magnetic resonance scanners, used for silent extraction of biometric tags.",
+            "supplement_bonus": 1
+        },
+        {
+            "id": 2,
+            "description": "High-tensile synthetic cord used for scaling the vertical architecture of the Financial District or securing gear in BART signal gaps.",
+            "supplement_bonus": 1
+        },
+        {
+            "id": 19,
+            "description": "An ornate container holding stabilized neuro-active cultures used by the Guild to maintain cognitive sovereignty.",
+            "supplement_bonus": 1
+        }
+    ],
+    "inventory": [
+        {
+            "name": "Cloak",
+            "description": "A heavy, dark-fiber weave hooded garment designed to dampen thermal signatures and break up the silhouette in grey zones.",
+            "supplement_bonus": 2
+        },
+        {
+            "name": "Dagger",
+            "description": "A ceramic-coated blade that does not trigger magnetic resonance scanners, used for silent extraction of biometric tags.",
+            "supplement_bonus": 1
+        },
+        {
+            "name": "Rope",
+            "description": "High-tensile synthetic cord used for scaling the vertical architecture of the Financial District or securing gear in BART signal gaps.",
+            "supplement_bonus": 1
+        },
+        {
+            "name": "Jeweled box",
+            "description": "An ornate container holding stabilized neuro-active cultures used by the Guild to maintain cognitive sovereignty.",
+            "supplement_bonus": 1
+        }
+    ]
+}
+SYSTEM: Generated UserActor profile: Elias the Un-Linked with 5 skills
+SYSTEM: Personality traits missing or incomplete for Elias the Un-Linked. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {
+  "internal": "Hypersensitive Echo-Chamber",
+  "external": "Clinical Ghost"
+}
+SYSTEM: Generated personality for UserActor Elias the Un-Linked: {'internal': 'Hypersensitive Echo-Chamber', 'external': 'Clinical Ghost'}
+SYSTEM: S-Factors missing or invalid for Elias the Un-Linked. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {
+  "swiftness": 3,
+  "sociability": 1,
+  "sturdiness": 2,
+  "smarts": 4,
+  "shadow": 5
+}
+SYSTEM: Generated S-Factors for UserActor Elias the Un-Linked: {'swiftness': 3, 'sociability': 1, 'sturdiness': 2, 'smarts': 4, 'shadow': 5}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Cloak', 'description': 'A heavy, dark-fiber weave hooded garment designed to dampen thermal signatures and break up the silhouette in grey zones.', 'supplement_bonus': 2}, {'name': 'Dagger', 'description': 'A ceramic-coated blade that does not trigger magnetic resonance scanners, used for silent extraction of biometric tags.', 'supplement_bonus': 1}, {'name': 'Rope', 'description': 'High-tensile synthetic cord used for scaling the vertical architecture of the Financial District or securing gear in BART signal gaps.', 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 2
+SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Rope' with supplement_bonus: 1
+SYSTEM: DEBUG: Has supplement items: True
+SYSTEM: DEBUG: Final inventory: [('Cloak', 2), ('Dagger', 1), ('Rope', 1)]
+SYSTEM: UA simulation year: 2025
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Cloak', 2), ('Dagger', 1), ('Rope', 1)]
+SYSTEM: DEBUG: ActorSheet created with 3 items: [('Cloak', 2), ('Dagger', 1), ('Rope', 1)]
+SYSTEM: DEBUG: ActorSheet has 3 supplement items: [('Cloak', 2), ('Dagger', 1), ('Rope', 1)]
+SYSTEM: Successfully generated UserActor: Elias the Un-Linked (Year: 2025)
+SYSTEM: Generating new UserActor...
+SYSTEM: DEBUG: Raw UserActor API response: {
+    "name": "Elias the Unlinked",
+    "age": 29,
+    "location": "San Francisco",
+    "occupation": "\"Jailbroken\" EmpCog",
+    "faction": "The Bio-Engineers Guild",
+    "simulation_year": 2025,
+    "goals": [
+        "Secure a safehouse inside a Signal Gap safehouse before the next inquisitorial purge.",
+        "Track a compromised route in a data-slum processing hub without losing your last trusted witness."
+    ],
+    "endowments": {
+        "Thaumatechnology .": 1
+    },
+    "skill_ids": [
+        {"id": 3, "level": 3},
+        {"id": 1, "level": 3},
+        {"id": 2, "level": 2},
+        {"id": 5, "level": 1},
+        {"id": 21, "level": 1}
+    ],
+    "skills": {
+        "Stealth": 3,
+        "Investigation": 3,
+        "Perception": 2,
+        "Endurance": 1,
+        "Scalpel": 1
+    },
+    "inventory_ids": [
+        {"id": 4, "description": "A heavy, dark-fiber weave hooded garment designed to break thermal signatures in the Fog.", "supplement_bonus": 2},
+        {"id": 3, "description": "A weighted ceramic blade that does not trigger magnetic geofencing sensors.", "supplement_bonus": 1},
+        {"id": 7, "description": "A physical scroll containing decrypted BRIC Harmony Pillar frequency offsets.", "supplement_bonus": 1},
+        {"id": 2, "description": "Reinforced fiber line used for navigating the BART tunnel signal gaps.", "supplement_bonus": 1}
+    ],
+    "inventory": [
+        {"name": "Cloak", "description": "A heavy, dark-fiber weave hooded garment designed to break thermal signatures in the Fog.", "supplement_bonus": 2},
+        {"name": "Dagger", "description": "A weighted ceramic blade that does not trigger magnetic geofencing sensors.", "supplement_bonus": 1},
+        {"name": "Scroll", "description": "A physical scroll containing decrypted BRIC Harmony Pillar frequency offsets.", "supplement_bonus": 1},
+        {"name": "Rope", "description": "Reinforced fiber line used for navigating the BART tunnel signal gaps.", "supplement_bonus": 1}
+    ]
+}
+SYSTEM: Generated UserActor profile: Elias the Unlinked with 5 skills
+SYSTEM: Personality traits missing or incomplete for Elias the Unlinked. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {
+  "internal": "Hypersensitive Empathic-Static",
+  "external": "Methodical Ghost"
+}
+SYSTEM: Generated personality for UserActor Elias the Unlinked: {'internal': 'Hypersensitive Empathic-Static', 'external': 'Methodical Ghost'}
+SYSTEM: S-Factors missing or invalid for Elias the Unlinked. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {
+  "swiftness": 3,
+  "sociability": 2,
+  "sturdiness": 2,
+  "smarts": 4,
+  "shadow": 4
+}
+SYSTEM: Generated S-Factors for UserActor Elias the Unlinked: {'swiftness': 3, 'sociability': 2, 'sturdiness': 2, 'smarts': 4, 'shadow': 4}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Cloak', 'description': 'A heavy, dark-fiber weave hooded garment designed to break thermal signatures in the Fog.', 'supplement_bonus': 2}, {'name': 'Dagger', 'description': 'A weighted ceramic blade that does not trigger magnetic geofencing sensors.', 'supplement_bonus': 1}, {'name': 'Scroll', 'description': 'A physical scroll containing decrypted BRIC Harmony Pillar frequency offsets.', 'supplement_bonus': 1}, {'name': 'Rope', 'description': 'Reinforced fiber line used for navigating the BART tunnel signal gaps.', 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 2
+SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Scroll' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Rope' with supplement_bonus: 1
+SYSTEM: DEBUG: Has supplement items: True
+SYSTEM: DEBUG: Final inventory: [('Cloak', 2), ('Dagger', 1), ('Scroll', 1), ('Rope', 1)]
+SYSTEM: UA simulation year: 2025
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Cloak', 2), ('Dagger', 1), ('Scroll', 1), ('Rope', 1)]
+SYSTEM: DEBUG: ActorSheet created with 4 items: [('Cloak', 2), ('Dagger', 1), ('Scroll', 1), ('Rope', 1)]
+SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Cloak', 2), ('Dagger', 1), ('Scroll', 1), ('Rope', 1)]
+SYSTEM: Successfully generated UserActor: Elias the Unlinked (Year: 2025)
+SYSTEM: Generating new UserActor...
+SYSTEM: DEBUG: Raw UserActor API response: {
+    "name": "Elias the Shadow-Stalker",
+    "age": 28,
+    "location": "San Francisco",
+    "occupation": "Profiler EmpCog",
+    "faction": "The Bio-Engineers Guild",
+    "simulation_year": 2025,
+    "goals": [
+        "Infiltrate a kidnapped ally beneath a surveillance blackout sector without losing your last trusted witness.",
+        "Track a compromised route in a data-slum processing hub without drawing a rival cell.",
+        "Secure a safehouse inside a Signal Gap safehouse before the next inquisitorial purge."
+    ],
+    "endowments": {
+        "Thaumatechnology .": 1
+    },
+    "skill_ids": [
+        {"id": 3, "level": 3},
+        {"id": 2, "level": 3},
+        {"id": 1, "level": 2},
+        {"id": 5, "level": 2},
+        {"id": 6, "level": 1}
+    ],
+    "skills": {
+        "Stealth": 3,
+        "Perception": 3,
+        "Investigation": 2,
+        "Endurance": 2,
+        "Melee": 1
+    },
+    "inventory_ids": [
+        {"id": 4, "description": "A heavy, dark-weave garment treated with light-absorbing polymers to defeat Harmony Pillar sensors.", "supplement_bonus": 2},
+        {"id": 3, "description": "A high-carbon blade used for silent tactical removals in Signal Gaps.", "supplement_bonus": 1},
+        {"id": 2, "description": "High-tensile fiber line used for accessing sub-level BART tunnels and avoiding geofenced gates.", "supplement_bonus": 1},
+        {"id": 19, "description": "A precision tool used to adjust the internal Bio-Engineer grafts keeping his senses sharpened.", "supplement_bonus": 1}
+    ],
+    "inventory": [
+        {"name": "Cloak", "description": "A heavy, dark-weave garment treated with light-absorbing polymers to defeat Harmony Pillar sensors.", "supplement_bonus": 2},
+        {"name": "Dagger", "description": "A high-carbon blade used for silent tactical removals in Signal Gaps.", "supplement_bonus": 1},
+        {"name": "Rope", "description": "High-tensile fiber line used for accessing sub-level BART tunnels and avoiding geofenced gates.", "supplement_bonus": 1},
+        {"name": "Scalpel", "description": "A precision tool used to adjust the internal Bio-Engineer grafts keeping his senses sharpened.", "supplement_bonus": 1}
+    ]
+}
+SYSTEM: Generated UserActor profile: Elias the Shadow-Stalker with 5 skills
+SYSTEM: Personality traits missing or incomplete for Elias the Shadow-Stalker. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {
+  "internal": "Hypersensitive Empathic Overload",
+  "external": "Clinical Ghost"
+}
+SYSTEM: Generated personality for UserActor Elias the Shadow-Stalker: {'internal': 'Hypersensitive Empathic Overload', 'external': 'Clinical Ghost'}
+SYSTEM: S-Factors missing or invalid for Elias the Shadow-Stalker. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {
+  "swiftness": 3,
+  "sociability": 1,
+  "sturdiness": 2,
+  "smarts": 4,
+  "shadow": 5
+}
+SYSTEM: Generated S-Factors for UserActor Elias the Shadow-Stalker: {'swiftness': 3, 'sociability': 1, 'sturdiness': 2, 'smarts': 4, 'shadow': 5}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Cloak', 'description': 'A heavy, dark-weave garment treated with light-absorbing polymers to defeat Harmony Pillar sensors.', 'supplement_bonus': 2}, {'name': 'Dagger', 'description': 'A high-carbon blade used for silent tactical removals in Signal Gaps.', 'supplement_bonus': 1}, {'name': 'Rope', 'description': 'High-tensile fiber line used for accessing sub-level BART tunnels and avoiding geofenced gates.', 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 2
+SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Rope' with supplement_bonus: 1
+SYSTEM: DEBUG: Has supplement items: True
+SYSTEM: DEBUG: Final inventory: [('Cloak', 2), ('Dagger', 1), ('Rope', 1)]
+SYSTEM: UA simulation year: 2025
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Cloak', 2), ('Dagger', 1), ('Rope', 1)]
+SYSTEM: DEBUG: ActorSheet created with 3 items: [('Cloak', 2), ('Dagger', 1), ('Rope', 1)]
+SYSTEM: DEBUG: ActorSheet has 3 supplement items: [('Cloak', 2), ('Dagger', 1), ('Rope', 1)]
+SYSTEM: Successfully generated UserActor: Elias the Shadow-Stalker (Year: 2025)
+SYSTEM: Generating new UserActor...
+SYSTEM: DEBUG: Raw UserActor API response: {
+    "name": "Mateo the Witness",
+    "age": 34,
+    "location": "Caracas",
+    "occupation": "\"Netzo\" Media EmpCog",
+    "faction": "The Vigil",
+    "simulation_year": 2025,
+    "goals": [
+        "Recover a witness along a Yield Zone transit corridor before the next inquisitorial purge.",
+        "Secure a safehouse inside a Signal Gap safehouse while the war of princes escalates.",
+        "Track a compromised route in a data-slum processing hub without losing your last trusted witness."
+    ],
+    "endowments": {},
+    "skill_ids": [
+        {"id": 4, "level": 3},
+        {"id": 2, "level": 3},
+        {"id": 1, "level": 2},
+        {"id": 5, "level": 2},
+        {"id": 3, "level": 1}
+    ],
+    "skills": {
+        "Barter": 3,
+        "Perception": 3,
+        "Investigation": 2,
+        "Endurance": 2,
+        "Stealth": 1
+    },
+    "inventory_ids": [
+        {"id": 8, "description": "A heavy weather-worn cloak used to hide from biometric scanners in the barrios.", "supplement_bonus": 1},
+        {"id": 15, "description": "A small wooden cross worn to signify the Vigil and maintain spirit during the Crash.", "supplement_bonus": 1},
+        {"id": 13, "description": "Encrypted letters containing raw data-exhaust and rumor market leads.", "supplement_bonus": 1},
+        {"id": 3, "description": "A concealed steel dagger for protection in the signal-jammed alleys.", "supplement_bonus": 1}
+    ],
+    "inventory": [
+        {"name": "Cloak", "description": "A heavy weather-worn cloak used to hide from biometric scanners in the barrios.", "supplement_bonus": 1},
+        {"name": "Small wooden cross", "description": "A small wooden cross worn to signify the Vigil and maintain spirit during the Crash.", "supplement_bonus": 1},
+        {"name": "Letters", "description": "Encrypted letters containing raw data-exhaust and rumor market leads.", "supplement_bonus": 1},
+        {"name": "Dagger", "description": "A concealed steel dagger for protection in the signal-jammed alleys.", "supplement_bonus": 1}
+    ],
+    "status": {
+        "stamina": 4,
+        "spirit": 4,
+        "supply": 2,
+        "sociability": 5,
+        "shadow": 1
+    }
+}
+SYSTEM: Generated UserActor profile: Mateo the Witness with 5 skills
+SYSTEM: Personality traits missing or incomplete for Mateo the Witness. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {
+  "internal": "Desperately empathetic; haunted by the sensory imprints of the victims he documents, leading to a crushing sense of responsibility for every soul he fails to save.",
+  "external": "Clinical and detached; maintains a facade of professional neutrality and cold efficiency to survive the scrutiny of inquisitors and the brutality of the Yield Zone."
+}
+SYSTEM: Generated personality for UserActor Mateo the Witness: {'internal': 'Desperately empathetic; haunted by the sensory imprints of the victims he documents, leading to a crushing sense of responsibility for every soul he fails to save.', 'external': 'Clinical and detached; maintains a facade of professional neutrality and cold efficiency to survive the scrutiny of inquisitors and the brutality of the Yield Zone.'}
+SYSTEM: S-Factors missing or invalid for Mateo the Witness. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {
+  "swiftness": 2,
+  "sociability": 3,
+  "sturdiness": 3,
+  "smarts": 4,
+  "shadow": 3
+}
+SYSTEM: Generated S-Factors for UserActor Mateo the Witness: {'swiftness': 2, 'sociability': 3, 'sturdiness': 3, 'smarts': 4, 'shadow': 3}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Small wooden cross', 'description': 'A heavy weather-worn cloak used to hide from biometric scanners in the barrios.', 'supplement_bonus': 1}, {'name': 'Woad', 'description': 'A small wooden cross worn to signify the Vigil and maintain spirit during the Crash.', 'supplement_bonus': 1}, {'name': 'Farming tools', 'description': 'Encrypted letters containing raw data-exhaust and rumor market leads.', 'supplement_bonus': 1}, {'name': 'Dagger', 'description': 'A concealed steel dagger for protection in the signal-jammed alleys.', 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Small wooden cross' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Woad' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Farming tools' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 1
+SYSTEM: DEBUG: Has supplement items: True
+SYSTEM: DEBUG: Final inventory: [('Small wooden cross', 1), ('Woad', 1), ('Farming tools', 1), ('Dagger', 1)]
+SYSTEM: UA simulation year: 2025
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Small wooden cross', 1), ('Woad', 1), ('Farming tools', 1), ('Dagger', 1)]
+SYSTEM: UA had no endowment — force-assigned from RAG: Optimizations
+SYSTEM: DEBUG: ActorSheet created with 4 items: [('Small wooden cross', 1), ('Woad', 1), ('Farming tools', 1), ('Dagger', 1)]
+SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Small wooden cross', 1), ('Woad', 1), ('Farming tools', 1), ('Dagger', 1)]
+SYSTEM: Successfully generated UserActor: Mateo the Witness (Year: 2025)
+SYSTEM: Generating new UserActor...
+SYSTEM: DEBUG: Raw UserActor API response: {
+    "name": "Mateo the Voice of the Barrio",
+    "age": 32,
+    "location": "Caracas",
+    "occupation": "\"Netzo\" Media EmpCog",
+    "faction": "The Vigil",
+    "simulation_year": 2025,
+    "goals": [
+        "Recover a witness along a Yield Zone transit corridor before the next inquisitorial purge.",
+        "Expose a relic in a flooded sub-basement server room without exposing the Vigil.",
+        "Secure a safehouse inside a Signal Gap safehouse while the war of princes escalates."
+    ],
+    "endowments": {},
+    "skill_ids": [
+        {"id": 4, "level": 3},
+        {"id": 2, "level": 3},
+        {"id": 1, "level": 2},
+        {"id": 3, "level": 1},
+        {"id": 5, "level": 1}
+    ],
+    "skills": {
+        "Barter": 3,
+        "Perception": 3,
+        "Investigation": 2,
+        "Stealth": 1,
+        "Endurance": 1
+    },
+    "inventory_ids": [
+        {"id": 8, "description": "A worn, encrypted tablet containing fragments of truth-leak data.", "supplement_bonus": 1},
+        {"id": 9, "description": "Used for spiritual grounding in the Extraction Wards.", "supplement_bonus": 1},
+        {"id": 4, "description": "A heavy, dark garment to blend into the shadows of the Sistema Avila.", "supplement_bonus": 1},
+        {"id": 7, "description": "Handwritten correspondence detailing the movement of ARC Auditors.", "supplement_bonus": 1}
+    ],
+    "inventory": [
+        {"name": "Scroll", "description": "A worn, encrypted tablet containing fragments of truth-leak data.", "supplement_bonus": 1},
+        {"name": "Small wooden cross", "description": "Used for spiritual grounding in the Extraction Wards.", "supplement_bonus": 1},
+        {"name": "Cloak", "description": "A heavy, dark garment to blend into the shadows of the Sistema Avila.", "supplement_bonus": 1},
+        {"name": "Letters", "description": "Handwritten correspondence detailing the movement of ARC Auditors.", "supplement_bonus": 1}
+    ]
+}
+SYSTEM: Generated UserActor profile: Mateo the Voice of the Barrio with 5 skills
+SYSTEM: Personality traits missing or incomplete for Mateo the Voice of the Barrio. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {
+  "internal": "Hypersensitive to the 'noise' of suffering, feeling a crushing moral debt to every untold story he uncovers.",
+  "external": "A sharp-tongued, transactional pragmatist who masks his empathy behind the cold detachment of a professional data-broker."
+}
+SYSTEM: Generated personality for UserActor Mateo the Voice of the Barrio: {'internal': "Hypersensitive to the 'noise' of suffering, feeling a crushing moral debt to every untold story he uncovers.", 'external': 'A sharp-tongued, transactional pragmatist who masks his empathy behind the cold detachment of a professional data-broker.'}
+SYSTEM: S-Factors missing or invalid for Mateo the Voice of the Barrio. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {
+  "swiftness": 2,
+  "sociability": 4,
+  "sturdiness": 2,
+  "smarts": 4,
+  "shadow": 3
+}
+SYSTEM: Generated S-Factors for UserActor Mateo the Voice of the Barrio: {'swiftness': 2, 'sociability': 4, 'sturdiness': 2, 'smarts': 4, 'shadow': 3}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Small wooden cross', 'description': 'A worn, encrypted tablet containing fragments of truth-leak data.', 'supplement_bonus': 1}, {'name': 'Longbows', 'description': 'Used for spiritual grounding in the Extraction Wards.', 'supplement_bonus': 1}, {'name': 'Cloak', 'description': 'A heavy, dark garment to blend into the shadows of the Sistema Avila.', 'supplement_bonus': 1}, {'name': 'Scroll', 'description': 'Handwritten correspondence detailing the movement of ARC Auditors.', 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Small wooden cross' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Longbows' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Scroll' with supplement_bonus: 1
+SYSTEM: DEBUG: Has supplement items: True
+SYSTEM: DEBUG: Final inventory: [('Small wooden cross', 1), ('Longbows', 1), ('Cloak', 1), ('Scroll', 1)]
+SYSTEM: UA simulation year: 2025
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Small wooden cross', 1), ('Longbows', 1), ('Cloak', 1), ('Scroll', 1)]
+SYSTEM: UA had no endowment — force-assigned from RAG: Optimizations
+SYSTEM: DEBUG: ActorSheet created with 4 items: [('Small wooden cross', 1), ('Longbows', 1), ('Cloak', 1), ('Scroll', 1)]
+SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Small wooden cross', 1), ('Longbows', 1), ('Cloak', 1), ('Scroll', 1)]
+SYSTEM: Successfully generated UserActor: Mateo the Voice of the Barrio (Year: 2025)
+SYSTEM: Generating new UserActor...
+SYSTEM: DEBUG: Raw UserActor API response: {
+    "name": "Sister Elena the Persuader",
+    "age": 34,
+    "location": "Caracas",
+    "occupation": "\"Netzo\" Media EmpCog",
+    "faction": "The Vigil",
+    "simulation_year": 2025,
+    "goals": [
+        "Recover a witness along a Yield Zone transit corridor before the next inquisitorial purge.",
+        "Secure a safehouse inside a Signal Gap safehouse while hiding evidence from the herd.",
+        "Expose a relic in a flooded sub-basement server room without exposing the Vigil."
+    ],
+    "endowments": {},
+    "skill_ids": [
+        {"id": 4, "level": 3},
+        {"id": 2, "level": 3},
+        {"id": 1, "level": 2},
+        {"id": 5, "level": 1},
+        {"id": 3, "level": 1}
+    ],
+    "skills": {
+        "Barter": 3,
+        "Perception": 3,
+        "Investigation": 2,
+        "Endurance": 1,
+        "Stealth": 1
+    },
+    "inventory_ids": [
+        {"id": 8, "description": "A small wooden cross containing a hidden mesh-net transmitter for Network Zero frequencies.", "supplement_bonus": 2},
+        {"id": 13, "description": "Encrypted letters detailing the movement of ARC Workforcetic Auditors.", "supplement_bonus": 1},
+        {"id": 4, "description": "A heavy, dark cloak used to bypass biometric scanners in the barrios.", "supplement_bonus": 1},
+        {"id": 3, "description": "A serrated dagger for self-defense in Signal Gaps.", "supplement_bonus": 1}
+    ],
+    "inventory": [
+        {"name": "Small wooden cross", "description": "A small wooden cross containing a hidden mesh-net transmitter for Network Zero frequencies.", "supplement_bonus": 2},
+        {"name": "Letters", "description": "Encrypted letters detailing the movement of ARC Workforcetic Auditors.", "supplement_bonus": 1},
+        {"name": "Cloak", "description": "A heavy, dark cloak used to bypass biometric scanners in the barrios.", "supplement_bonus": 1},
+        {"name": "Dagger", "description": "A serrated dagger for self-defense in Signal Gaps.", "supplement_bonus": 1}
+    ]
+}
+SYSTEM: Generated UserActor profile: Sister Elena the Persuader with 5 skills
+SYSTEM: Personality traits missing or incomplete for Sister Elena the Persuader. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {
+  "internal": "A zealot of the 'Netzo' algorithm who believes every interaction is a calculated data point, leaving her feeling like a cold observer rather than a human being.",
+  "external": "A charismatic, empathetic media figure who weaponizes warmth to disarm her targets and blend into the 'herd'."
+}
+SYSTEM: Generated personality for UserActor Sister Elena the Persuader: {'internal': "A zealot of the 'Netzo' algorithm who believes every interaction is a calculated data point, leaving her feeling like a cold observer rather than a human being.", 'external': "A charismatic, empathetic media figure who weaponizes warmth to disarm her targets and blend into the 'herd'."}
+SYSTEM: S-Factors missing or invalid for Sister Elena the Persuader. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {
+  "swiftness": 2,
+  "sociability": 5,
+  "sturdiness": 2,
+  "smarts": 4,
+  "shadow": 2
+}
+SYSTEM: Generated S-Factors for UserActor Sister Elena the Persuader: {'swiftness': 2, 'sociability': 5, 'sturdiness': 2, 'smarts': 4, 'shadow': 2}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Small wooden cross', 'description': 'A small wooden cross containing a hidden mesh-net transmitter for Network Zero frequencies.', 'supplement_bonus': 2}, {'name': 'Farming tools', 'description': 'Encrypted letters detailing the movement of ARC Workforcetic Auditors.', 'supplement_bonus': 1}, {'name': 'Cloak', 'description': 'A heavy, dark cloak used to bypass biometric scanners in the barrios.', 'supplement_bonus': 1}, {'name': 'Dagger', 'description': 'A serrated dagger for self-defense in Signal Gaps.', 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Small wooden cross' with supplement_bonus: 2
+SYSTEM: DEBUG: Created item 'Farming tools' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 1
+SYSTEM: DEBUG: Has supplement items: True
+SYSTEM: DEBUG: Final inventory: [('Small wooden cross', 2), ('Farming tools', 1), ('Cloak', 1), ('Dagger', 1)]
+SYSTEM: UA simulation year: 2025
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Small wooden cross', 2), ('Farming tools', 1), ('Cloak', 1), ('Dagger', 1)]
+SYSTEM: UA had no endowment — force-assigned from RAG: Optimizations
+SYSTEM: DEBUG: ActorSheet created with 4 items: [('Small wooden cross', 2), ('Farming tools', 1), ('Cloak', 1), ('Dagger', 1)]
+SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Small wooden cross', 2), ('Farming tools', 1), ('Cloak', 1), ('Dagger', 1)]
+SYSTEM: Successfully generated UserActor: Sister Elena the Persuader (Year: 2025)
+SYSTEM: Generating new UserActor...
+SYSTEM: DEBUG: Raw UserActor API response: {
+    "name": "Sister Elena the Persuader",
+    "age": 32,
+    "location": "Caracas",
+    "occupation": "\"Netzo\" Media EmpCog",
+    "faction": "The Vigil",
+    "simulation_year": 2025,
+    "goals": [
+        "Recover a witness along a Yield Zone transit corridor before the next inquisitorial purge.",
+        "Expose a relic in a flooded sub-basement server room without exposing the Vigil.",
+        "Secure a safehouse inside a Signal Gap safehouse while the war of princes escalates."
+    ],
+    "endowments": {},
+    "skill_ids": [
+        {"id": 4, "level": 3},
+        {"id": 2, "level": 3},
+        {"id": 1, "level": 2},
+        {"id": 3, "level": 1},
+        {"id": 5, "level": 1}
+    ],
+    "skills": {
+        "Barter": 3,
+        "Perception": 3,
+        "Investigation": 2,
+        "Stealth": 1,
+        "Endurance": 1
+    },
+    "inventory_ids": [
+        {"id": 8, "description": "Encoded mesh-net dispatches hidden within religious parchment.", "supplement_bonus": 2},
+        {"id": 11, "description": "A symbol of the Vigil used to identify fellow believers in the Signal Gaps.", "supplement_bonus": 1},
+        {"id": 4, "description": "A heavy weather-worn garment used to blend into the Data-Slum crowds.", "supplement_bonus": 1},
+        {"id": 3, "description": "A concealed blade for defense against Augmented debt-collectors.", "supplement_bonus": 1}
+    ],
+    "inventory": [
+        {"name": "Letters", "description": "Encoded mesh-net dispatches hidden within religious parchment.", "supplement_bonus": 2},
+        {"name": "Small wooden cross", "description": "A symbol of the Vigil used to identify fellow believers in the Signal Gaps.", "supplement_bonus": 1},
+        {"name": "Cloak", "description": "A heavy weather-worn garment used to blend into the Data-Slum crowds.", "supplement_bonus": 1},
+        {"name": "Dagger", "description": "A concealed blade for defense against Augmented debt-collectors.", "supplement_bonus": 1}
+    ]
+}
+SYSTEM: Generated UserActor profile: Sister Elena the Persuader with 5 skills
+SYSTEM: Personality traits missing or incomplete for Sister Elena the Persuader. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {
+  "internal": "Desperate for absolution through data-recovery",
+  "external": "Radiant and empathetic mediator"
+}
+SYSTEM: Generated personality for UserActor Sister Elena the Persuader: {'internal': 'Desperate for absolution through data-recovery', 'external': 'Radiant and empathetic mediator'}
+SYSTEM: S-Factors missing or invalid for Sister Elena the Persuader. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {
+  "swiftness": 2,
+  "sociability": 5,
+  "sturdiness": 2,
+  "smarts": 4,
+  "shadow": 2
+}
+SYSTEM: Generated S-Factors for UserActor Sister Elena the Persuader: {'swiftness': 2, 'sociability': 5, 'sturdiness': 2, 'smarts': 4, 'shadow': 2}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Small wooden cross', 'description': 'Encoded mesh-net dispatches hidden within religious parchment.', 'supplement_bonus': 2}, {'name': 'Slings', 'description': 'A symbol of the Vigil used to identify fellow believers in the Signal Gaps.', 'supplement_bonus': 1}, {'name': 'Cloak', 'description': 'A heavy weather-worn garment used to blend into the Data-Slum crowds.', 'supplement_bonus': 1}, {'name': 'Dagger', 'description': 'A concealed blade for defense against Augmented debt-collectors.', 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Small wooden cross' with supplement_bonus: 2
+SYSTEM: DEBUG: Created item 'Slings' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 1
+SYSTEM: DEBUG: Has supplement items: True
+SYSTEM: DEBUG: Final inventory: [('Small wooden cross', 2), ('Slings', 1), ('Cloak', 1), ('Dagger', 1)]
+SYSTEM: UA simulation year: 2025
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Small wooden cross', 2), ('Slings', 1), ('Cloak', 1), ('Dagger', 1)]
+SYSTEM: UA had no endowment — force-assigned from RAG: Optimizations
+SYSTEM: DEBUG: ActorSheet created with 4 items: [('Small wooden cross', 2), ('Slings', 1), ('Cloak', 1), ('Dagger', 1)]
+SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Small wooden cross', 2), ('Slings', 1), ('Cloak', 1), ('Dagger', 1)]
+SYSTEM: Successfully generated UserActor: Sister Elena the Persuader (Year: 2025)
+SYSTEM: Generating new UserActor...
+SYSTEM: DEBUG: Raw UserActor API response: {
+    "name": "Sister Elena the Compassionate",
+    "age": 32,
+    "location": "Caracas",
+    "occupation": "\"Netzo\" Media EmpCog",
+    "faction": "The Vigil",
+    "simulation_year": 2025,
+    "goals": [
+        "Infiltrate a kidnapped ally under compliance grid monitoring without losing your last trusted witness.",
+        "Expose a relic along a Yield Zone transit corridor without exposing the Vigil.",
+        "Recover a witness in a flooded sub-basement server room before the next inquisitorial purge."
+    ],
+    "endowments": {},
+    "skill_ids": [
+        {"id": 4, "level": 3},
+        {"id": 2, "level": 3},
+        {"id": 1, "level": 2},
+        {"id": 3, "level": 2},
+        {"id": 5, "level": 1}
+    ],
+    "skills": {
+        "Barter": 3,
+        "Perception": 3,
+        "Investigation": 2,
+        "Stealth": 2,
+        "Endurance": 1
+    },
+    "inventory_ids": [
+        {"id": 8, "description": "A hidden record of corporate sins and truth-leaks.", "supplement_bonus": 1},
+        {"id": 11, "description": "A symbol of faith used to anchor the Dampened during cognitive friction.", "supplement_bonus": 1},
+        {"id": 5, "description": "Lined with signal-dampening mesh for dead-zone transit.", "supplement_bonus": 1},
+        {"id": 3, "description": "A concealed ceramic blade for self-defense in extraction wards.", "supplement_bonus": 1}
+    ],
+    "inventory": [
+        {"name": "Letters", "description": "A hidden record of corporate sins and truth-leaks.", "supplement_bonus": 1},
+        {"name": "Small wooden cross", "description": "A symbol of faith used to anchor the Dampened during cognitive friction.", "supplement_bonus": 1},
+        {"name": "Cloak", "description": "Lined with signal-dampening mesh for dead-zone transit.", "supplement_bonus": 1},
+        {"name": "Dagger", "description": "A concealed ceramic blade for self-defense in extraction wards.", "supplement_bonus": 1}
+    ]
+}
+SYSTEM: Generated UserActor profile: Sister Elena the Compassionate with 5 skills
+SYSTEM: Personality traits missing or incomplete for Sister Elena the Compassionate. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {
+  "internal": "Desensitized Voyeur",
+  "external": "Devout Pacifist"
+}
+SYSTEM: Generated personality for UserActor Sister Elena the Compassionate: {'internal': 'Desensitized Voyeur', 'external': 'Devout Pacifist'}
+SYSTEM: S-Factors missing or invalid for Sister Elena the Compassionate. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {
+  "swiftness": 2,
+  "sociability": 4,
+  "sturdiness": 2,
+  "smarts": 4,
+  "shadow": 3
+}
+SYSTEM: Generated S-Factors for UserActor Sister Elena the Compassionate: {'swiftness': 2, 'sociability': 4, 'sturdiness': 2, 'smarts': 4, 'shadow': 3}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Small wooden cross', 'description': 'A hidden record of corporate sins and truth-leaks.', 'supplement_bonus': 1}, {'name': 'Slings', 'description': 'A symbol of faith used to anchor the Dampened during cognitive friction.', 'supplement_bonus': 1}, {'name': 'Waterskin', 'description': 'Lined with signal-dampening mesh for dead-zone transit.', 'supplement_bonus': 1}, {'name': 'Dagger', 'description': 'A concealed ceramic blade for self-defense in extraction wards.', 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Small wooden cross' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Slings' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Waterskin' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 1
+SYSTEM: DEBUG: Has supplement items: True
+SYSTEM: DEBUG: Final inventory: [('Small wooden cross', 1), ('Slings', 1), ('Waterskin', 1), ('Dagger', 1)]
+SYSTEM: UA simulation year: 2025
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Small wooden cross', 1), ('Slings', 1), ('Waterskin', 1), ('Dagger', 1)]
+SYSTEM: UA had no endowment — force-assigned from RAG: Optimizations
+SYSTEM: DEBUG: ActorSheet created with 4 items: [('Small wooden cross', 1), ('Slings', 1), ('Waterskin', 1), ('Dagger', 1)]
+SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Small wooden cross', 1), ('Slings', 1), ('Waterskin', 1), ('Dagger', 1)]
+SYSTEM: Successfully generated UserActor: Sister Elena the Compassionate (Year: 2025)
+SYSTEM: Generating new UserActor...
+SYSTEM: DEBUG: Raw UserActor API response: {
+    "name": "Vance the Sentinel",
+    "age": 42,
+    "location": "San Francisco",
+    "occupation": "Profiler EmpCog",
+    "faction": "Ashwood Abbey",
+    "simulation_year": 2025,
+    "goals": [
+        "Secure a safehouse inside a Signal Gap safehouse before the next inquisitorial purge.",
+        "Track a compromised route in a data-slum processing hub without drawing a rival cell.",
+        "Expose a relic along a Yield Zone transit corridor without exposing the Vigil."
+    ],
+    "endowments": {
+        "Relics (Ancient": 1
+    },
+    "skill_ids": [
+        {"id": 5, "level": 3},
+        {"id": 1, "level": 3},
+        {"id": 2, "level": 2},
+        {"id": 6, "level": 2},
+        {"id": 3, "level": 1}
+    ],
+    "skills": {
+        "Endurance": 3,
+        "Investigation": 3,
+        "Perception": 2,
+        "Melee": 2,
+        "Stealth": 1
+    },
+    "inventory_ids": [
+        {"id": 3, "description": "A weighted combat blade used for tactical liquidations in the Tenderloin.", "supplement_bonus": 1},
+        {"id": 4, "description": "A heavy, reinforced outer layer designed to dampen thermal signatures.", "supplement_bonus": 2},
+        {"id": 7, "description": "Tools used for bypassing biometric locks in corporate extraction wards.", "supplement_bonus": 1},
+        {"id": 11, "description": "Physical correspondence containing the 'Inside Track' on a regional Architect.", "supplement_bonus": 1}
+    ],
+    "inventory": [
+        {"name": "Dagger", "description": "A weighted combat blade used for tactical liquidations in the Tenderloin.", "supplement_bonus": 1},
+        {"name": "Cloak", "description": "A heavy, reinforced outer layer designed to dampen thermal signatures.", "supplement_bonus": 2},
+        {"name": "Crafting", "description": "Tools used for bypassing biometric locks in corporate extraction wards.", "supplement_bonus": 1},
+        {"name": "Letters", "description": "Physical correspondence containing the 'Inside Track' on a regional Architect.", "supplement_bonus": 1}
+    ]
+}
+SYSTEM: Generated UserActor profile: Vance the Sentinel with 5 skills
+SYSTEM: Personality traits missing or incomplete for Vance the Sentinel. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {
+  "internal": "Hyper-vigilant and haunted by the emotional 'echoes' of those he profiles, leading to a profound fear of losing his own identity to the collective trauma of the slums.",
+  "external": "Methodical and stoically detached, maintaining a clinical professional distance that borders on coldness to mask his sensory overload."
+}
+SYSTEM: Generated personality for UserActor Vance the Sentinel: {'internal': "Hyper-vigilant and haunted by the emotional 'echoes' of those he profiles, leading to a profound fear of losing his own identity to the collective trauma of the slums.", 'external': 'Methodical and stoically detached, maintaining a clinical professional distance that borders on coldness to mask his sensory overload.'}
+SYSTEM: S-Factors missing or invalid for Vance the Sentinel. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {
+  "swiftness": 2,
+  "sociability": 1,
+  "sturdiness": 4,
+  "smarts": 5,
+  "shadow": 3
+}
+SYSTEM: Generated S-Factors for UserActor Vance the Sentinel: {'swiftness': 2, 'sociability': 1, 'sturdiness': 4, 'smarts': 5, 'shadow': 3}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Dagger', 'description': 'A weighted combat blade used for tactical liquidations in the Tenderloin.', 'supplement_bonus': 1}, {'name': 'Cloak', 'description': 'A heavy, reinforced outer layer designed to dampen thermal signatures.', 'supplement_bonus': 2}, {'name': 'Scroll', 'description': 'Tools used for bypassing biometric locks in corporate extraction wards.', 'supplement_bonus': 1}, {'name': 'Slings', 'description': "Physical correspondence containing the 'Inside Track' on a regional Architect.", 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 2
+SYSTEM: DEBUG: Created item 'Scroll' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Slings' with supplement_bonus: 1
+SYSTEM: DEBUG: Has supplement items: True
+SYSTEM: DEBUG: Final inventory: [('Dagger', 1), ('Cloak', 2), ('Scroll', 1), ('Slings', 1)]
+SYSTEM: UA simulation year: 2025
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Dagger', 1), ('Cloak', 2), ('Scroll', 1), ('Slings', 1)]
+SYSTEM: DEBUG: ActorSheet created with 4 items: [('Dagger', 1), ('Cloak', 2), ('Scroll', 1), ('Slings', 1)]
+SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Dagger', 1), ('Cloak', 2), ('Scroll', 1), ('Slings', 1)]
+SYSTEM: Successfully generated UserActor: Vance the Sentinel (Year: 2025)
+SYSTEM: Generating new UserActor...
+SYSTEM: DEBUG: Raw UserActor API response: {
+    "name": "Marcus the Warden",
+    "age": 42,
+    "location": "San Francisco",
+    "occupation": "Profiler EmpCog",
+    "faction": "Ashwood Abbey",
+    "simulation_year": 2025,
+    "goals": [
+        "Secure a safehouse inside a Signal Gap safehouse before the next inquisitorial purge.",
+        "Track a compromised route in a data-slum processing hub without losing your last trusted witness."
+    ],
+    "endowments": {
+        "Relics (Ancient": 1
+    },
+    "skill_ids": [
+        {"id": 1, "level": 3},
+        {"id": 2, "level": 3},
+        {"id": 5, "level": 2},
+        {"id": 4, "level": 1},
+        {"id": 3, "level": 1}
+    ],
+    "skills": {
+        "Investigation": 3,
+        "Perception": 3,
+        "Endurance": 2,
+        "Barter": 1,
+        "Stealth": 1
+    },
+    "inventory_ids": [
+        {"id": 11, "description": "A heavy wool protection against the damp fog of the Echo Front.", "supplement_bonus": 1},
+        {"id": 3, "description": "A serrated blade used for extracting data chips from the fallen.", "supplement_bonus": 2},
+        {"id": 7, "description": "An encrypted physical storage device disguised as a common scroll.", "supplement_bonus": 1},
+        {"id": 9, "description": "A small wooden cross that acts as a low-frequency signal jammer.", "supplement_bonus": 1}
+    ],
+    "inventory": [
+        {"name": "Cloak", "description": "A heavy wool protection against the damp fog of the Echo Front.", "supplement_bonus": 1},
+        {"name": "Dagger", "description": "A serrated blade used for extracting data chips from the fallen.", "supplement_bonus": 2},
+        {"name": "Scroll", "description": "An encrypted physical storage device disguised as a common scroll.", "supplement_bonus": 1},
+        {"name": "Small wooden cross", "description": "A small wooden cross that acts as a low-frequency signal jammer.", "supplement_bonus": 1}
+    ]
+}
+SYSTEM: Generated UserActor profile: Marcus the Warden with 5 skills
+SYSTEM: Personality traits missing or incomplete for Marcus the Warden. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {
+  "internal": "Hyper-vigilant and haunted by the emotional residue of the minds he profiles.",
+  "external": "Methodical, clinical, and detached to the point of appearing cold."
+}
+SYSTEM: Generated personality for UserActor Marcus the Warden: {'internal': 'Hyper-vigilant and haunted by the emotional residue of the minds he profiles.', 'external': 'Methodical, clinical, and detached to the point of appearing cold.'}
+SYSTEM: S-Factors missing or invalid for Marcus the Warden. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {
+  "swiftness": 2,
+  "sociability": 1,
+  "sturdiness": 3,
+  "smarts": 5,
+  "shadow": 4
+}
+SYSTEM: Generated S-Factors for UserActor Marcus the Warden: {'swiftness': 2, 'sociability': 1, 'sturdiness': 3, 'smarts': 5, 'shadow': 4}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Slings', 'description': 'A heavy wool protection against the damp fog of the Echo Front.', 'supplement_bonus': 1}, {'name': 'Dagger', 'description': 'A serrated blade used for extracting data chips from the fallen.', 'supplement_bonus': 2}, {'name': 'Scroll', 'description': 'An encrypted physical storage device disguised as a common scroll.', 'supplement_bonus': 1}, {'name': 'Longbows', 'description': 'A small wooden cross that acts as a low-frequency signal jammer.', 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Slings' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 2
+SYSTEM: DEBUG: Created item 'Scroll' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Longbows' with supplement_bonus: 1
+SYSTEM: DEBUG: Has supplement items: True
+SYSTEM: DEBUG: Final inventory: [('Slings', 1), ('Dagger', 2), ('Scroll', 1), ('Longbows', 1)]
+SYSTEM: UA simulation year: 2025
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Slings', 1), ('Dagger', 2), ('Scroll', 1), ('Longbows', 1)]
+SYSTEM: DEBUG: ActorSheet created with 4 items: [('Slings', 1), ('Dagger', 2), ('Scroll', 1), ('Longbows', 1)]
+SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Slings', 1), ('Dagger', 2), ('Scroll', 1), ('Longbows', 1)]
+SYSTEM: Successfully generated UserActor: Marcus the Warden (Year: 2025)
+SYSTEM: Generating new UserActor...
+SYSTEM: DEBUG: Raw UserActor API response: {
+    "name": "Marcus the Warden",
+    "age": 42,
+    "location": "San Francisco",
+    "occupation": "Profiler EmpCog",
+    "faction": "Ashwood Abbey",
+    "simulation_year": 2025,
+    "goals": [
+        "Track a compromised route in a data-slum processing hub without drawing a rival cell.",
+        "Secure a safehouse inside a Signal Gap safehouse before the next inquisitorial purge.",
+        "Expose a relic along a Yield Zone transit corridor without exposing the Vigil."
+    ],
+    "endowments": {
+        "Relics (Ancient": 1
+    },
+    "skill_ids": [
+        {"id": 1, "level": 3},
+        {"id": 2, "level": 3},
+        {"id": 5, "level": 2},
+        {"id": 3, "level": 1},
+        {"id": 4, "level": 1}
+    ],
+    "skills": {
+        "Investigation": 3,
+        "Perception": 3,
+        "Endurance": 2,
+        "Stealth": 1,
+        "Barter": 1
+    },
+    "inventory_ids": [
+        {"id": 3, "description": "A blackened tactical blade for silent wet-work in the Tenderloin.", "supplement_bonus": 1},
+        {"id": 4, "description": "A heavy, hooded weave designed to break up thermal signatures.", "supplement_bonus": 2},
+        {"id": 7, "description": "Encrypted physical correspondence detailing the movement of a Ghost CEO.", "supplement_bonus": 1},
+        {"id": 10, "description": "A simple wooden cross, a relic of the Old World to focus the Spirit.", "supplement_bonus": 1}
+    ],
+    "inventory": [
+        {"name": "Dagger", "description": "A blackened tactical blade for silent wet-work in the Tenderloin.", "supplement_bonus": 1},
+        {"name": "Cloak", "description": "A heavy, hooded weave designed to break up thermal signatures.", "supplement_bonus": 2},
+        {"name": "Letters", "description": "Encrypted physical correspondence detailing the movement of a Ghost CEO.", "supplement_bonus": 1},
+        {"name": "Small wooden cross", "description": "A simple wooden cross, a relic of the Old World to focus the Spirit.", "supplement_bonus": 1}
+    ]
+}
+SYSTEM: Generated UserActor profile: Marcus the Warden with 5 skills
+SYSTEM: Personality traits missing or incomplete for Marcus the Warden. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {
+  "internal": "Hypersensitive Moralist",
+  "external": "Pragmatic Ghost"
+}
+SYSTEM: Generated personality for UserActor Marcus the Warden: {'internal': 'Hypersensitive Moralist', 'external': 'Pragmatic Ghost'}
+SYSTEM: S-Factors missing or invalid for Marcus the Warden. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {
+  "swiftness": 2,
+  "sociability": 1,
+  "sturdiness": 3,
+  "smarts": 5,
+  "shadow": 4
+}
+SYSTEM: Generated S-Factors for UserActor Marcus the Warden: {'swiftness': 2, 'sociability': 1, 'sturdiness': 3, 'smarts': 5, 'shadow': 4}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Dagger', 'description': 'A blackened tactical blade for silent wet-work in the Tenderloin.', 'supplement_bonus': 1}, {'name': 'Cloak', 'description': 'A heavy, hooded weave designed to break up thermal signatures.', 'supplement_bonus': 2}, {'name': 'Scroll', 'description': 'Encrypted physical correspondence detailing the movement of a Ghost CEO.', 'supplement_bonus': 1}, {'name': 'Crossbows', 'description': 'A simple wooden cross, a relic of the Old World to focus the Spirit.', 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 2
+SYSTEM: DEBUG: Created item 'Scroll' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Crossbows' with supplement_bonus: 1
+SYSTEM: DEBUG: Has supplement items: True
+SYSTEM: DEBUG: Final inventory: [('Dagger', 1), ('Cloak', 2), ('Scroll', 1), ('Crossbows', 1)]
+SYSTEM: UA simulation year: 2025
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Dagger', 1), ('Cloak', 2), ('Scroll', 1), ('Crossbows', 1)]
+SYSTEM: DEBUG: ActorSheet created with 4 items: [('Dagger', 1), ('Cloak', 2), ('Scroll', 1), ('Crossbows', 1)]
+SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Dagger', 1), ('Cloak', 2), ('Scroll', 1), ('Crossbows', 1)]
+SYSTEM: Successfully generated UserActor: Marcus the Warden (Year: 2025)
+SYSTEM: Generating new UserActor...
+SYSTEM: DEBUG: Raw UserActor API response: {
+    "name": "Vance the Sentinel",
+    "age": 42,
+    "location": "Caracas",
+    "occupation": "Profiler EmpCog",
+    "faction": "Ashwood Abbey",
+    "simulation_year": 2025,
+    "goals": [
+        "Infiltrate a kidnapped ally beneath a surveillance blackout sector despite scarce supplies.",
+        "Track a compromised route in a data-slum processing hub without drawing a rival cell.",
+        "Secure a safehouse inside a Signal Gap safehouse before the next inquisitorial purge."
+    ],
+    "endowments": {
+        "Relics (Ancient": 1
+    },
+    "skill_ids": [
+        {"id": 1, "level": 3},
+        {"id": 2, "level": 3},
+        {"id": 5, "level": 2},
+        {"id": 6, "level": 2},
+        {"id": 3, "level": 1}
+    ],
+    "skills": {
+        "Investigation": 3,
+        "Perception": 3,
+        "Endurance": 2,
+        "Melee": 2,
+        "Stealth": 1
+    },
+    "inventory_ids": [
+        {"id": 3, "description": "A weighted combat blade used for silent removals in the barrios.", "supplement_bonus": 2},
+        {"id": 4, "description": "A heavy, reinforced outer layer that dampens thermal signatures.", "supplement_bonus": 1},
+        {"id": 7, "description": "Hand-written logs of high-fidelity profiling data on ARC targets.", "supplement_bonus": 1},
+        {"id": 11, "description": "A medical-grade tool repurposed for extracting tracking chips.", "supplement_bonus": 1}
+    ],
+    "inventory": [
+        {"name": "Dagger", "description": "A weighted combat blade used for silent removals in the barrios.", "supplement_bonus": 2},
+        {"name": "Cloak", "description": "A heavy, reinforced outer layer that dampens thermal signatures.", "supplement_bonus": 1},
+        {"name": "Letters", "description": "Hand-written logs of high-fidelity profiling data on ARC targets.", "supplement_bonus": 1},
+        {"name": "Scalpel", "description": "A medical-grade tool repurposed for extracting tracking chips.", "supplement_bonus": 1}
+    ]
+}
+SYSTEM: Generated UserActor profile: Vance the Sentinel with 5 skills
+SYSTEM: Personality traits missing or incomplete for Vance the Sentinel. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {
+  "internal": "Hyper-vigilant and emotionally over-stimulated by the psychic residue of others.",
+  "external": "A cold, clinical professional who treats every interaction as a data-mining exercise."
+}
+SYSTEM: Generated personality for UserActor Vance the Sentinel: {'internal': 'Hyper-vigilant and emotionally over-stimulated by the psychic residue of others.', 'external': 'A cold, clinical professional who treats every interaction as a data-mining exercise.'}
+SYSTEM: S-Factors missing or invalid for Vance the Sentinel. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {
+  "swiftness": 2,
+  "sociability": 2,
+  "sturdiness": 3,
+  "smarts": 5,
+  "shadow": 3
+}
+SYSTEM: Generated S-Factors for UserActor Vance the Sentinel: {'swiftness': 2, 'sociability': 2, 'sturdiness': 3, 'smarts': 5, 'shadow': 3}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Dagger', 'description': 'A weighted combat blade used for silent removals in the barrios.', 'supplement_bonus': 2}, {'name': 'Cloak', 'description': 'A heavy, reinforced outer layer that dampens thermal signatures.', 'supplement_bonus': 1}, {'name': 'Scroll', 'description': 'Hand-written logs of high-fidelity profiling data on ARC targets.', 'supplement_bonus': 1}, {'name': 'Slings', 'description': 'A medical-grade tool repurposed for extracting tracking chips.', 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 2
+SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Scroll' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Slings' with supplement_bonus: 1
+SYSTEM: DEBUG: Has supplement items: True
+SYSTEM: DEBUG: Final inventory: [('Dagger', 2), ('Cloak', 1), ('Scroll', 1), ('Slings', 1)]
+SYSTEM: UA simulation year: 2025
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Dagger', 2), ('Cloak', 1), ('Scroll', 1), ('Slings', 1)]
+SYSTEM: DEBUG: ActorSheet created with 4 items: [('Dagger', 2), ('Cloak', 1), ('Scroll', 1), ('Slings', 1)]
+SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Dagger', 2), ('Cloak', 1), ('Scroll', 1), ('Slings', 1)]
+SYSTEM: Successfully generated UserActor: Vance the Sentinel (Year: 2025)
+SYSTEM: Generating new UserActor...
+SYSTEM: DEBUG: Raw UserActor API response: {
+    "name": "Vance the Auditor",
+    "age": 42,
+    "location": "Caracas",
+    "occupation": "Profiler EmpCog",
+    "faction": "Ashwood Abbey",
+    "simulation_year": 2025,
+    "goals": [
+        "Track a compromised route in a data-slum processing hub without losing your last trusted witness.",
+        "Secure a safehouse at an Enclave biometric checkpoint before the next inquisitorial purge."
+    ],
+    "endowments": {
+        "Relics (Ancient": 1
+    },
+    "skill_ids": [
+        {"id": 1, "level": 3},
+        {"id": 2, "level": 3},
+        {"id": 5, "level": 2},
+        {"id": 3, "level": 1},
+        {"id": 4, "level": 1}
+    ],
+    "skills": {
+        "Investigation": 3,
+        "Perception": 3,
+        "Endurance": 2,
+        "Stealth": 1,
+        "Barter": 1
+    },
+    "inventory_ids": [
+        {"id": 3, "description": "A heavy, serrated blade used for close-quarters extraction defense.", "supplement_bonus": 2},
+        {"id": 4, "description": "A heavy, reinforced weave cloak that disrupts thermal tracking sensors.", "supplement_bonus": 1},
+        {"id": 7, "description": "A heavy industrial-grade coil for scaling the vertical architecture of the barrios.", "supplement_bonus": 1},
+        {"id": 9, "description": "A physical manifest containing the only un-linked records of the cell's identities.", "supplement_bonus": 1}
+    ],
+    "inventory": [
+        {"name": "Dagger", "description": "A heavy, serrated blade used for close-quarters extraction defense.", "supplement_bonus": 2},
+        {"name": "Cloak", "description": "A heavy, reinforced weave cloak that disrupts thermal tracking sensors.", "supplement_bonus": 1},
+        {"name": "Rope", "description": "A heavy industrial-grade coil for scaling the vertical architecture of the barrios.", "supplement_bonus": 1},
+        {"name": "Letters", "description": "A physical manifest containing the only un-linked records of the cell's identities.", "supplement_bonus": 1}
+    ]
+}
+SYSTEM: Generated UserActor profile: Vance the Auditor with 5 skills
+SYSTEM: Personality traits missing or incomplete for Vance the Auditor. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {
+  "internal": "Hypersensitive to emotional contagion",
+  "external": "Clinical and detached"
+}
+SYSTEM: Generated personality for UserActor Vance the Auditor: {'internal': 'Hypersensitive to emotional contagion', 'external': 'Clinical and detached'}
+SYSTEM: S-Factors missing or invalid for Vance the Auditor. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {
+  "swiftness": 2,
+  "sociability": 2,
+  "sturdiness": 3,
+  "smarts": 5,
+  "shadow": 3
+}
+SYSTEM: Generated S-Factors for UserActor Vance the Auditor: {'swiftness': 2, 'sociability': 2, 'sturdiness': 3, 'smarts': 5, 'shadow': 3}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Dagger', 'description': 'A heavy, serrated blade used for close-quarters extraction defense.', 'supplement_bonus': 2}, {'name': 'Cloak', 'description': 'A heavy, reinforced weave cloak that disrupts thermal tracking sensors.', 'supplement_bonus': 1}, {'name': 'Scroll', 'description': 'A heavy industrial-grade coil for scaling the vertical architecture of the barrios.', 'supplement_bonus': 1}, {'name': 'Longbows', 'description': "A physical manifest containing the only un-linked records of the cell's identities.", 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 2
+SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Scroll' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Longbows' with supplement_bonus: 1
+SYSTEM: DEBUG: Has supplement items: True
+SYSTEM: DEBUG: Final inventory: [('Dagger', 2), ('Cloak', 1), ('Scroll', 1), ('Longbows', 1)]
+SYSTEM: UA simulation year: 2025
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Dagger', 2), ('Cloak', 1), ('Scroll', 1), ('Longbows', 1)]
+SYSTEM: DEBUG: ActorSheet created with 4 items: [('Dagger', 2), ('Cloak', 1), ('Scroll', 1), ('Longbows', 1)]
+SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Dagger', 2), ('Cloak', 1), ('Scroll', 1), ('Longbows', 1)]
+SYSTEM: Successfully generated UserActor: Vance the Auditor (Year: 2025)
+
+════════════════════════════════════════════════════════════════════════════════
+                    🎭 VESSEL SELECTION 🎭
+════════════════════════════════════════════════════════════════════════════════
+
+3 Vessels have been found.
+Choose which vessel to embody.
+
+────────────────────────────────────────────────────────────────────────────────
+[1] ELIAS THE SHADOW-STALKER
+────────────────────────────────────────────────────────────────────────────────
+
+Age: 28 • Location: San Francisco, 2025
+Occupation: Profiler EmpCog
+Faction: The Bio-Engineers Guild
+Personality: Hypersensitive Empathic Overload / Clinical Ghost
+
+S-Factors:
+  Swiftness    [███░░] 3 (Average)
+  Sociability  [█░░░░] 1 (Minimal)
+  Sturdiness   [██░░░] 2 (Subpar)
+  Smarts       [████░] 4 (Extraordinary)
+  Shadow       [█████] 5 (Superb)
+
+Key Skills:
+  Stealth              [███░░] 3 (Average)
+  Perception           [███░░] 3 (Average)
+  Investigation        [██░░░] 2 (Subpar)
+  Endurance            [██░░░] 2 (Subpar)
+  Melee                [█░░░░] 1 (Minimal)
+
+────────────────────────────────────────────────────────────────────────────────
+[2] SISTER ELENA THE COMPASSIONATE
+────────────────────────────────────────────────────────────────────────────────
+
+Age: 32 • Location: Caracas, 2025
+Occupation: "Netzo" Media EmpCog
+Faction: The Vigil
+Personality: Desensitized Voyeur / Devout Pacifist
+
+S-Factors:
+  Swiftness    [██░░░] 2 (Subpar)
+  Sociability  [████░] 4 (Extraordinary)
+  Sturdiness   [██░░░] 2 (Subpar)
+  Smarts       [████░] 4 (Extraordinary)
+  Shadow       [███░░] 3 (Average)
+
+Key Skills:
+  Barter               [███░░] 3 (Average)
+  Perception           [███░░] 3 (Average)
+  Investigation        [██░░░] 2 (Subpar)
+  Stealth              [██░░░] 2 (Subpar)
+  Endurance            [█░░░░] 1 (Minimal)
+
+────────────────────────────────────────────────────────────────────────────────
+[3] VANCE THE AUDITOR
+────────────────────────────────────────────────────────────────────────────────
+
+Age: 42 • Location: Caracas, 2025
+Occupation: Profiler EmpCog
+Faction: Ashwood Abbey
+Personality: Hypersensitive to emotional contagion / Clinical and detached
+
+S-Factors:
+  Swiftness    [██░░░] 2 (Subpar)
+  Sociability  [██░░░] 2 (Subpar)
+  Sturdiness   [███░░] 3 (Average)
+  Smarts       [█████] 5 (Superb)
+  Shadow       [███░░] 3 (Average)
+
+Key Skills:
+  Investigation        [███░░] 3 (Average)
+  Perception           [███░░] 3 (Average)
+  Endurance            [██░░░] 2 (Subpar)
+  Stealth              [█░░░░] 1 (Minimal)
+  Barter               [█░░░░] 1 (Minimal)
+
+════════════════════════════════════════════════════════════════════════════════
+
+Select your character [1-3]: 1
+
+You have selected: Elias the Shadow-Stalker
+Occupation: Profiler EmpCog
+
+📅 Simulation year set to 2025
+✓ Your vessel awakens: Elias the Shadow-Stalker
+✓ New session 'Elias the Shadow-Stalker - Profiler EmpCog' created
+
+🧠 Generating initial memories for Elias the Shadow-Stalker...
+✓ Created 30 memories across 15 categories
+  Sample (family): "Watching my father navigate the predatory logistics of the S..."
+[NOTABLE] Memory Saved: Family: Watching my father navigate the predatory... [notable]
+[NOTABLE] Memory Saved: Family: The day my sister was taken by the Architects for... [notable]
+[NOTABLE] Memory Saved: Job: Profiling a mid-level logistics manager in a... [notable]
+[NOTABLE] Memory Saved: Job: Successfully predicting the movement of a rival... [notable]
+[NOTABLE] Memory Saved: Friends: Sharing a contraband bottle of synthetic spirits... [notable]
+[NOTABLE] Memory Saved: Friends: Watching Sarah perform precision work on a... [notable]
+[NOTABLE] Memory Saved: Trauma: The first time I experienced a total EmpCog... [notable]
+[NOTABLE] Memory Saved: Trauma: Hiding under the floorboards of a clandestine... [notable]
+[NOTABLE] Memory Saved: Achievement: Infiltrating the Archival Server without... [notable]
+[NOTABLE] Memory Saved: Achievement: Securing a new safehouse in a derelict logistics... [notable]
+[NOTABLE] Memory Saved: Relationship: Lying in the dark with Elara, our thoughts... [notable]
+[NOTABLE] Memory Saved: Relationship: The lingering scent of ozone and sterile metal on... [notable]
+[NOTABLE] Memory Saved: Location: A hidden garden on the edge of the data-slums... [notable]
+[NOTABLE] Memory Saved: Location: The rusted remains of the Golden Gate bridge, now... [notable]
+[NOTABLE] Memory Saved: Childhood: Playing with a broken 'Stack' in the dirt, trying... [notable]
+[NOTABLE] Memory Saved: Childhood: Learning to distinguish the sound of a sword... [notable]
+[NOTABLE] Memory Saved: Education: The grueling training to become an EmpCog, where... [notable]
+[NOTABLE] Memory Saved: Education: Studying the ancient blood-ties and the history... [notable]
+[NOTABLE] Memory Saved: Loss: The moment my last trusted witness was... [notable]
+[NOTABLE] Memory Saved: Loss: Accepting that my original home in the Mission... [notable]
+[NOTABLE] Memory Saved: Hobbies: Spending hours performing weapon maintenance on... [notable]
+[NOTABLE] Memory Saved: Hobbies: Collecting fragments of 'jailbroken tech' and... [notable]
+[NOTABLE] Memory Saved: Beliefs: Realizing during a purge that the Architects... [notable]
+[NOTABLE] Memory Saved: Beliefs: Questioning if the 'Glitch' I seek is actually a... [notable]
+[NOTABLE] Memory Saved: Secrets: I have been siphoning small amounts of High-Yield... [notable]
+[NOTABLE] Memory Saved: Secrets: Sometimes I purposefully trigger a minor empathic... [notable]
+[NOTABLE] Memory Saved: Fears: The dread of the next inquisitorial purge,... [notable]
+[NOTABLE] Memory Saved: Fears: Being trapped in a surveillance blackout sector... [notable]
+[NOTABLE] Memory Saved: Dreams: To find a way to stabilize the EmpCog connection... [notable]
+[NOTABLE] Memory Saved: Dreams: I will find the kidnapped ally beneath the... [notable]
+✓ Saved 30 memories to key memory system
+✓ Ready to begin
+
+[CONTEXT] Creating new context
+[CONTEXT] Persistent Context Manager initialized
+[CONTEXT] Session ID: b8b9c53f-72d7-4444-a8c4-a5061b3af871
+[CONTEXT] Storage: simulation_data/context/context_b8b9c53f-72d7-4444-a8c4-a5061b3af871.json
+
+Starting new session with fresh context
+[PMAP] Pygame not available: import of pygame halted; None in sys.modules
+[PMAP] Install with: pip install pygame
+🧠 Initializing NUA Memory System...
+✓ NUA Memory System ready (session-scoped)
+✨ Initializing Automatic Memory Creator...
+✓ Automatic Memory Creator ready
+[SPATIAL] Spatial context manager initialized for session: b8b9c53f-72d7-4444-a8c4-a5061b3af871
+💾 Save Coordinator initialized - All save operations centralized
+🌍 Initializing Background Simulation System...
+🌐 Initializing World Persistence System...
+✓ World Persistence ready (aftermath, situations, reputation, schedules, objects)
+🧠 Initializing Internal Voice System...
+✓ Internal Voice Interpreter & Creator ready
+📖 Initializing Storyteller Agent...
+✓ Storyteller Agent ready
+🏆 Initializing Reputation System...
+✓ Reputation System ready
+✓ Legacy NarratorAgent internal voice disabled
+🎭 Initializing Additional Immersion Systems...
+✓ Immersion systems ready: Witness Reactions, Stranger Descriptions, Dialogue Context, Personality/Mood, NUA Life Tracker, Clue Tracker, Tactical Awareness, Failure Narratives, Sympathy Modifier, Object Registry
+👥 Initializing Population Manager...
+========================================
+  Welcome to the UTAS Interactive Demo
+  🔄 Redesigned Exploration System
+========================================
+SYSTEM: Generating start scene...
+Creator Agent initialized.
+SYSTEM: Generating scene, attempt 1/3...
+SYSTEM: DEBUG: Raw API response: '```json\n{\n    "scene_elements": {\n        "setting": "Your eyes snap open as you instantly scan the perimeter for biometric heat signatures. You see the faint, rhythmic pulse of a Signal Jammer’s LED reflecting off the damp concrete walls of this Analog Safehouse. You hear the muffled, low-frequency hum of a nearby server farm vibrating through the floorboards, and you smell the ozone-heavy scent of industrial coolant leaking from a ventilation duct. You press your back against the cold stone, remaining motionless while your pupils dilate to track the shifting shadows of the Data-Slum exterior through a cracked window. A stack of discarded, un-indexed physical drives sits on a crate nearby, their metallic casings cold to your touch.",\n        "ua_goal": "Secure a safehouse inside a Signal Gap safehouse before the next inquisitorial purge.",\n        "exploration_opportunities": [\n            "Examine the Signal Jammer to determine its remaining battery life and effective radius.",\n            "Investigate the stack of un-indexed physical drives for \'Ghost-Logic\' fragments.",\n            "Peer through the cracked window to map the patrol patterns in the Data-Slum processing hub.",\n            "Inspect the ventilation duct to see if the coolant leak provides a viable, unmonitored exit path."\n        ]\n    },\n    "nua": null,\n    "inua": [\n        {\n            "name": "Signal Jammer",\n            "type": "Active Defense System",\n            "description": "A portable device emitting a 6G dead-zone field to prevent digital indexing by the state\'s Harmony Enforcement."\n        },\n        {\n            "name": "Offline Data-Vault Drives",\n            "type": "Energy & Power Systems",\n            "description": "Physical storage units containing un-indexed financial records, currently disconnected from the grid."\n        }\n    ],\n    "end_conditions": {\n        "exploration_complete": "The actor has thoroughly investigated the area and discovered key information or opportunities.",\n        "new_direction": "The actor chooses to move to a different location or pursue a different approach."\n    }\n}\n```'
+SYSTEM: POPULATION CHECK: 0 NPC(s), 2 Interactable(s) (valid)
+SYSTEM: Successfully generated and parsed new scene.
+🎭 Starting in EXPLORATION mode (no opponents)
+💾 WORLD SAVED: simulation_data/sessions/session_b8b9c53f-72d7-4444-a8c4-a5061b3af871.json
+[CONTEXT] Updating scene description (688 chars)
+[CONTEXT] ✓ Scene description saved
+[SPATIAL] Analyzing initial location: Analog Safehouse
+[SPATIAL] Created location: Analog Safehouse (18.0x15.0 units)
+[SPATIAL] Setting current location: Analog Safehouse (18.0x15.0)
+[SPATIAL] Current location: Analog Safehouse
+[SPATIAL] Adding UA: Elias the Shadow-Stalker
+[SPATIAL] Added Elias the Shadow-Stalker at (9.0, 2.2)
+[SPATIAL] Added new UA to spatial system
+[SPATIAL] Added zone: Observation Point
+[SPATIAL] Added zone: Storage Corner
+[SPATIAL] Added zone: Server Interface
+[SPATIAL] Added obstacle: Concrete Walls
+[SPATIAL] Added obstacle: Drive Crate
+[SPATIAL] Added obstacle: Signal Jammer Unit
+[SPATIAL] Added obstacle: Ventilation Duct
+[SPATIAL] ✓ Location 'Analog Safehouse' created (18x15 interior) with UA at center
+[SPATIAL] Reasoning: The description suggests a cramped, clandestine 'Analog Safehouse' with concrete walls and a single window, characteristic of a small room or converted basement office.
+🔧 Narrative Framing — Mode: roam | Tone: calm | Intent: None
+🕘 Time: Day 1, 9:00 AM - Morning
+
+🎬 SCENE DESCRIPTION:
+Your eyes snap open as you instantly scan the perimeter for biometric heat signatures. You see the faint, rhythmic pulse of a Signal Jammer’s LED reflecting off the damp concrete walls of this Analog Safehouse. You hear the muffled, low-frequency hum of a nearby server farm vibrating through the floorboards, and you smell the ozone-heavy scent of industrial coolant leaking from a ventilation duct. You press your back against the cold stone, remaining motionless while your pupils dilate to track the shifting shadows of the Data-Slum exterior through a cracked window. A stack of discarded, un-indexed physical drives sits on a crate nearby, their metallic casings cold to your touch.
+
+Inner Voice:
+The Signal Jammer is eating your comms, but that ventilation duct at the far end is leaking coolant—it's a massive thermal and acoustic blind spot. You should stay low, use the vibration from the server farm to mask your footsteps, and slip into that vent before whatever is hunting you catches your scent.
+
+🌤️ The sky is clear.
+
+--- Solo Exploration Mode ---
+📊 Time: Day 1, 9:00 AM
+[MENTION] Initial sync of UA context...
+[CONTEXT SYNC] Restored location from spatial system: Analog Safehouse
+[CONTEXT SYNC] ✓ Context synchronized and saved
+
+📊 Status: ROAM mode | Time: Day 1, 9:00 AM
+
+Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (rich), '/pmap' (pygame), '/dist', 'worldmap', '/travel <loc>', '/nearby'
+
+(What do you want to do?): I leave the safehouse and walk to the busiest market street nearby, where people are trading.
+
+🔍 DEBUG: Analyzing input: 'I leave the safehouse and walk to the busiest market street nearby, where people are trading.'
+SYSTEM: Extracted INTENTION mention: Elias the Shadow-Stalker intends to go to the
+🔍 DEBUG: Calling LLM for inquiry detection...
+🔍 DEBUG: LLM response: {'input_type': 'given_action', 'fallible_subtype': None, 'explicit_movement': True, 'movement_target': 'busiest market street', 'addressed_to': None, 'addressed_type': None, 'confidence': 'high', 'reasoning': "The user is moving from the safehouse to a new location (market street). While the destination contains people trading, the input itself is a movement command without an explicit social interaction, transaction, or contested intent yet. Since the Exit is 3 units away and the market is 'nearby' (implying a distance >5 units from the current coordinates), movement is required."}
+
+═══ Continuity Check ═══
+Judgment: Possible
+Reason: Elias is a human actor capable of bipedal movement. The worldbuilding context explicitly lists 'street' and 'market' as common place types that are assumed to exist within the Echodrome civilization. Walking from a current location (the safehouse) to a nearby public area (the market) is a standard physical action that does not violate the laws of physics or require any non-existent supernatural abilities.
+✓ Action is possible - proceeding
+[MOVEMENT CHECK] Explicit movement: True
+[MOVEMENT CHECK] Type: llm_detected, Target: busiest market street
+[ACTION TYPE] Quick check: given_action
+[DIEGETIC] Initializing transition system...
+[DIEGETIC] Transition system initialized
+[DIEGETIC] Analyzing intent scope for: 'I leave the safehouse and walk to the busiest market street nearby, where people are trading.'
+[DIEGETIC] Analysis complete:
+  Scope: atomic
+  Reasoning: The user is performing a single movement from an interior location to an adjacent exterior location (the nearby street). This fits the defined 3-minute atomic criteria for 'Moving from inside to outside' and 'Walking to a nearby location'.
+  Estimated Steps: 1
+  Needs Breakdown: False
+[TRAVEL] Inferred common destination from intent: Street (San Francisco)
+[DIEGETIC] Travel intent detected - deferring to Journey system
+[INPUT ANALYSIS] Using interpreter classification
+[AVAILABILITY SKIP] In-scene action targeting present object/person (matched: ['safehouse', 'nearby,'])
+[AVAILABILITY SKIP] Travel/Departure action detected - deferring to Journey System
+
+═══ Intent Availability Check ═══
+Availability: exist
+Reason: In-scene action targeting present object/person
+✓ Intent is available - proceeding with action
+[TRAVEL DEBUG] Getter: None (Context ID: <BIGINT>)
+
+═══ Action Classification ═══
+Type: GIVEN ACTION
+Reasoning: The user is moving from the safehouse to a new location (market street). While the destination contains people trading, the input itself is a movement command without an explicit social interaction, transaction, or contested intent yet. Since the Exit is 3 units away and the market is 'nearby' (implying a distance >5 units from the current coordinates), movement is required.
+[TRAVEL DEBUG] Getter: None (Context ID: <BIGINT>)
+[TRAVEL TIME] Analog Safehouse → Market Street: 10 minutes (Exiting an interior safehouse and walking to a major thoroughfare like Market Street typically involves navigating side streets or alleys within the same neighborhood.)
+DEBUG: JOURNEY STARTING to Market Street (10m)
+[TRAVEL DEBUG] Setter: {'destination': 'Market Street', 'origin': 'Analog Safehouse', 'total_segments': 3, 'current_segment': 0, 'segment_duration': 3, 'total_minutes': 10, 'intermediate_locations': ['Northwest Side Street', 'Northwest Alley', 'Market Street'], 'current_location': 'Analog Safehouse', 'direction': 'NW', 'world_distance': 500, 'is_outdoor': True} (Context ID: <BIGINT>)
+[WORLD] Market Street is NW of Analog Safehouse (~500 units)
+[TRAVEL] Journey to Market Street will take 10 minutes (3 segments)
+[RAG] Retrieved 3348 chars of worldbuilding context
+
+You snatch a cold physical drive from the crate and slide toward the exit, your boots silent against the vibrating floorboards. The heavy steel door groans as you heave it open, letting a flood of harsh morning light and the sharp, metallic tang of the Data-Slum air wash over you. Squinting against the brightness, you step onto the cracked pavement and begin the ten-minute trek toward the jagged skyline of Market Street.
+
+💾 WORLD SAVED: simulation_data/sessions/session_b8b9c53f-72d7-4444-a8c4-a5061b3af871.json
+
+Inner Voice:
+That Signal Jammer is still pulsing—at least something in this dump is actually working. Market Street’s going to be a loud mess compared to this, but you might as well get moving while the morning's still fresh.
+[WORLD MAP] Discovered new location: Market
+[WORLD MAP] Discovered new location: Analog Safehouse
+[WORLD MAP] Recorded route: Analog Safehouse → Market (9.0 min walking)
+[WORLD MAP] Discovered new location: Street
+[WORLD MAP] Recorded route: Analog Safehouse → Street (9.0 min walking)
+Describe your first action as you begin traveling...
+[SPATIAL] Moved Elias the Shadow-Stalker: (9.0, 2.2) → (9.0, 4.9) | Trail: 2.6m | Speed: 0.0m/s
+🚶 JOURNEY START: (9,2) → (9,5) [AT EXIT]
+[JOURNEY] Attempting pygame map sync...
+[JOURNEY] Map instance exists: False, running: N/A
+
+📊 Status: ROAM mode | Time: Day 1, 9:00 AM
+
+Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (rich), '/pmap' (pygame), '/dist', 'worldmap', '/travel <loc>', '/nearby'
+
+(What do you want to do?): people
+No one else is currently nearby.
+
+📊 Status: ROAM mode | Time: Day 1, 9:00 AM
+
+Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (rich), '/pmap' (pygame), '/dist', 'worldmap', '/travel <loc>', '/nearby'
+
+(What do you want to do?): I walk up to the closest vendor, greet them politely and ask how business is today.
+
+🔍 DEBUG: Analyzing input: 'I walk up to the closest vendor, greet them politely and ask how business is today.'
+🔍 DEBUG: Calling LLM for inquiry detection...
+🔍 DEBUG: LLM response: {'input_type': 'contested_action', 'fallible_subtype': None, 'explicit_movement': True, 'movement_target': 'closest vendor', 'addressed_to': 'closest vendor', 'addressed_type': 'nua', 'confidence': 'high', 'reasoning': "The input involves a social interaction with transactional stakes ('how is business') and social pressure (greeting/engaging), classifying it as a contested_action. Movement is required because the character is currently at the exit of the safehouse and must travel to Market Street to find a vendor."}
+
+═══ Continuity Check ═══
+Judgment: Possible
+Reason: The action involves walking and speaking, which are basic physical and social capabilities of a human actor (Elite Operator) in the Echodrome setting. The narrative context establishes that the actor is moving toward Market Street, a commercial area where vendors would logically be present. There are no physical or worldbuilding constraints preventing the actor from attempting to locate a vendor and initiate a conversation.
+✓ Action is possible - proceeding
+[MOVEMENT CHECK] Explicit movement: True
+[MOVEMENT CHECK] Type: llm_detected, Target: closest vendor
+[ACTION TYPE] Quick check: contested_action
+[DIEGETIC] Contested action detected - skipping diegetic analysis
+[INPUT ANALYSIS] Using interpreter classification
+[TRAVEL DEBUG] Getter: {'destination': 'Market Street', 'origin': 'Analog Safehouse', 'total_segments': 3, 'current_segment': 0, 'segment_duration': 3, 'total_minutes': 10, 'intermediate_locations': ['Northwest Side Street', 'Northwest Alley', 'Market Street'], 'current_location': 'Analog Safehouse', 'direction': 'NW', 'world_distance': 500, 'is_outdoor': True} (Context ID: <BIGINT>)
+[TRAVEL DEBUG] Getter: {'destination': 'Market Street', 'origin': 'Analog Safehouse', 'total_segments': 3, 'current_segment': 0, 'segment_duration': 3, 'total_minutes': 10, 'intermediate_locations': ['Northwest Side Street', 'Northwest Alley', 'Market Street'], 'current_location': 'Analog Safehouse', 'direction': 'NW', 'world_distance': 500, 'is_outdoor': True} (Context ID: <BIGINT>)
+[TRAVEL DEBUG] Setter: {'destination': 'Market Street', 'origin': 'Analog Safehouse', 'total_segments': 3, 'current_segment': 1, 'segment_duration': 3, 'total_minutes': 10, 'intermediate_locations': ['Northwest Side Street', 'Northwest Alley', 'Market Street'], 'current_location': 'Northwest Side Street', 'direction': 'NW', 'world_distance': 500, 'is_outdoor': True} (Context ID: <BIGINT>)
+[TRAVEL DEBUG] Getter: {'destination': 'Market Street', 'origin': 'Analog Safehouse', 'total_segments': 3, 'current_segment': 1, 'segment_duration': 3, 'total_minutes': 10, 'intermediate_locations': ['Northwest Side Street', 'Northwest Alley', 'Market Street'], 'current_location': 'Northwest Side Street', 'direction': 'NW', 'world_distance': 500, 'is_outdoor': True} (Context ID: <BIGINT>)
+[TRAVEL] Segment 1/3: Now in Northwest Side Street (heading NW)
+[TRAVEL DEBUG] Getter: {'destination': 'Market Street', 'origin': 'Analog Safehouse', 'total_segments': 3, 'current_segment': 1, 'segment_duration': 3, 'total_minutes': 10, 'intermediate_locations': ['Northwest Side Street', 'Northwest Alley', 'Market Street'], 'current_location': 'Northwest Side Street', 'direction': 'NW', 'world_distance': 500, 'is_outdoor': True} (Context ID: <BIGINT>)
+[SPATIAL] Created location: Northwest Side Street (18.0x15.0 units)
+[SPATIAL] Added zone 'northwest_passage_to_market_street' to Northwest Side Street
+[SPATIAL] Added obstacle 'street_lamp' to Northwest Side Street
+[SPATIAL] Added obstacle 'street_lamp_2' to Northwest Side Street
+[SPATIAL] Current location: Northwest Side Street
+[SPATIAL] Warning: Position (125, 180) out of bounds, clamping
+[SPATIAL] Added Elias the Shadow-Stalker at (18.0, 15.0)
+🚶 JOURNEY Entered: Northwest Side Street
+[PMAP] Cleared all layout cache (0 entries)
+
+You walk along the cracked pavement of Northwest Side Street, the morning sun casting long shadows ahead of you. To the northwest, the distant bustle of Market Street grows louder, punctuated by the rhythmic clatter of distant machinery and the low hum of urban transit.
+
+
+Inner Voice:
+The way the sun hits these cracks reminds you of the street where you grew up. You used to watch the shadows stretch toward Market Street just like this, wondering if the neighbors ever got tired of the noise.
+[WORLD MAP] Discovered new location: Northwest Side Street
+[WORLD MAP] Recorded route: Northwest Side Street → Market (9.0 min walking)
+[WORLD MAP] Recorded route: Northwest Side Street → Street (9.0 min walking)
+[WORLD MAP] Recorded route: Northwest Side Street → Street (9.0 min walking)
+
+📊 Status: ROAM mode | Time: Day 1, 9:03 AM
+
+Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (rich), '/pmap' (pygame), '/dist', 'worldmap', '/travel <loc>', '/nearby'
+
+(What do you want to do?): I ask the vendor if they know anyone who is buying or selling information.
+
+🔍 DEBUG: Analyzing input: 'I ask the vendor if they know anyone who is buying or selling information.'
+🔍 DEBUG: Calling LLM for inquiry detection...
+🔍 DEBUG: LLM response: {'input_type': 'inquiry', 'fallible_subtype': 'inquiry', 'explicit_movement': True, 'movement_target': 'vendor', 'addressed_to': 'vendor', 'addressed_type': 'nua', 'confidence': 'high', 'reasoning': 'The input is a simple information-seeking question without explicit social pressure or transaction, classifying it as an inquiry. Movement is required because the character is currently at the safehouse/Data-Slum exterior and must travel to Market Street to reach the vendor.'}
+
+═══ Continuity Check ═══
+Judgment: Possible
+Reason: The proactor is currently moving toward Market Street, a commercial area where vendors would logically be present. Speaking to an NPC to inquire about information is a basic human action that does not violate the laws of physics or the established reality of the Echodrome. While a specific vendor was not mentioned in the immediate scene description, the narrative context establishes the proactor is entering a public market area where such an interaction can be physically attempted.
+✓ Action is possible - proceeding
+[MOVEMENT CHECK] Explicit movement: True
+[MOVEMENT CHECK] Type: llm_detected, Target: vendor
+[ACTION TYPE] Quick check: inquiry
+[DIEGETIC] Analyzing intent scope for: 'I ask the vendor if they know anyone who is buying or selling information.'
+[DIEGETIC] Analysis complete:
+  Scope: atomic
+  Reasoning: Speaking a single sentence to an NPC is a brief interaction that fits within a 3-minute time unit.
+  Estimated Steps: 1
+  Needs Breakdown: False
+═══ Continuity Check ═══
+Judgment: Not Possible
+Reason: That destination does not exist in this world: vendor
+✗ Travel denied (unknown destination)
+Known cities (from lore):
+**Major Cities of the Echodrome** [Cities] (excerpt):
+
+# Major Cities of the Echodrome (2026)
+
+**San Francisco, USA (The Echo Front)**
+- Description: The City by the Bay has become the primary theater for cognitive warfare in the Global Yield. Beneath its progressive façade lies a battleground where BRIC algorithms wage silent war against American sovereignty, harvesting data and rewriting social reality through predictive behavioral modeling. The fog still rolls in from the Pacific, but now it carries the electromagnetic hum of...
+
+You start to move with purpose, then slow. The name 'vendor' doesn't match any sign, route, or habit you know. After a few uncertain steps, you stop and re-check your bearings, realizing you can't set out for a place that you don't even know exists.
+
+[INTERNAL VOICE] ⚠️ DESCRIBING DETECTED in SOLUTION (attempt 1): 'meta: ui'
+[INTERNAL VOICE] 🔄 Regenerating with stricter constraints...
+
+Inner Voice:
+That destination is a dead end, Elias. You need to find a local vendor who actually exists in this sector to get the intel you need. Stop staring at the walls and get back to the street to find a real lead.
+[WORLD MAP] Recorded route: Northwest Side Street → Street (9.0 min walking)
+
+📊 Status: ROAM mode | Time: Day 1, 9:03 AM
+
+Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (rich), '/pmap' (pygame), '/dist', 'worldmap', '/travel <loc>', '/nearby'
+
+(What do you want to do?): I try to talk the vendor into giving me a better price by flattering their goods.
+
+🔍 DEBUG: Analyzing input: 'I try to talk the vendor into giving me a better price by flattering their goods.'
+🔍 DEBUG: Calling LLM for inquiry detection...
+🔍 DEBUG: LLM response: {'input_type': 'contested_action', 'fallible_subtype': None, 'explicit_movement': True, 'movement_target': 'vendor', 'addressed_to': 'vendor', 'addressed_type': 'nua', 'confidence': 'high', 'reasoning': 'The input involves social manipulation (flattery) for a transactional benefit (better price), which is a contested action. Movement is required because the narrative context places Elias at the start of a ten-minute trek toward Market Street, meaning the vendor is not yet within immediate interaction range (0-2 units).'}
+
+═══ Continuity Check ═══
+Judgment: Possible
+Reason: The proactor is currently moving toward Market Street, a commercial area where vendors would logically be located. Speaking and using flattery are basic human physical and social capabilities. There are no physical or worldbuilding constraints in the Echodrome setting that prevent a character from attempting to negotiate or communicate with others.
+✓ Action is possible - proceeding
+[MOVEMENT CHECK] Explicit movement: True
+[MOVEMENT CHECK] Type: llm_detected, Target: vendor
+[ACTION TYPE] Quick check: contested_action
+[DIEGETIC] Contested action detected - skipping diegetic analysis
+[INPUT ANALYSIS] Using interpreter classification
+[TRAVEL DEBUG] Getter: {'destination': 'Market Street', 'origin': 'Analog Safehouse', 'total_segments': 3, 'current_segment': 1, 'segment_duration': 3, 'total_minutes': 10, 'intermediate_locations': ['Northwest Side Street', 'Northwest Alley', 'Market Street'], 'current_location': 'Northwest Side Street', 'direction': 'NW', 'world_distance': 500, 'is_outdoor': True} (Context ID: <BIGINT>)
+[TRAVEL DEBUG] Getter: {'destination': 'Market Street', 'origin': 'Analog Safehouse', 'total_segments': 3, 'current_segment': 1, 'segment_duration': 3, 'total_minutes': 10, 'intermediate_locations': ['Northwest Side Street', 'Northwest Alley', 'Market Street'], 'current_location': 'Northwest Side Street', 'direction': 'NW', 'world_distance': 500, 'is_outdoor': True} (Context ID: <BIGINT>)
+[TRAVEL DEBUG] Setter: {'destination': 'Market Street', 'origin': 'Analog Safehouse', 'total_segments': 3, 'current_segment': 2, 'segment_duration': 3, 'total_minutes': 10, 'intermediate_locations': ['Northwest Side Street', 'Northwest Alley', 'Market Street'], 'current_location': 'Northwest Alley', 'direction': 'NW', 'world_distance': 500, 'is_outdoor': True} (Context ID: <BIGINT>)
+[TRAVEL DEBUG] Getter: {'destination': 'Market Street', 'origin': 'Analog Safehouse', 'total_segments': 3, 'current_segment': 2, 'segment_duration': 3, 'total_minutes': 10, 'intermediate_locations': ['Northwest Side Street', 'Northwest Alley', 'Market Street'], 'current_location': 'Northwest Alley', 'direction': 'NW', 'world_distance': 500, 'is_outdoor': True} (Context ID: <BIGINT>)
+[TRAVEL] Segment 2/3: Now in Northwest Alley (heading NW)
+[TRAVEL DEBUG] Getter: {'destination': 'Market Street', 'origin': 'Analog Safehouse', 'total_segments': 3, 'current_segment': 2, 'segment_duration': 3, 'total_minutes': 10, 'intermediate_locations': ['Northwest Side Street', 'Northwest Alley', 'Market Street'], 'current_location': 'Northwest Alley', 'direction': 'NW', 'world_distance': 500, 'is_outdoor': True} (Context ID: <BIGINT>)
+[SPATIAL] Created location: Northwest Alley (18.0x15.0 units)
+[SPATIAL] Added zone 'northwest_passage_to_market_street' to Northwest Alley
+[SPATIAL] Added obstacle 'street_lamp' to Northwest Alley
+[SPATIAL] Added obstacle 'street_lamp_2' to Northwest Alley
+[SPATIAL] Current location: Northwest Alley
+[SPATIAL] Warning: Position (125, 180) out of bounds, clamping
+[SPATIAL] Added Elias the Shadow-Stalker at (18.0, 15.0)
+🚶 JOURNEY Entered: Northwest Alley
+[PMAP] Cleared all layout cache (0 entries)
+
+You walk along the narrow Northwest Alley, the rough brick walls close on either side. Your boots crunch against grit and discarded debris as you move steadily toward the open light of Market Street ahead.
+
+[INTERNAL VOICE] ⚠️ DESCRIBING DETECTED in TASK_REMINDER (attempt 1): 'you walk'
+[INTERNAL VOICE] 🔄 Regenerating with stricter constraints...
+
+Inner Voice:
+Market Street is right there, but why are you just drifting toward the light? You should probably figure out what you're actually doing here before you hit the main crowd.
+[WORLD MAP] Discovered new location: Northwest Alley
+[WORLD MAP] Recorded route: Northwest Alley → Market (9.0 min walking)
+[WORLD MAP] Recorded route: Northwest Alley → Street (9.0 min walking)
+
+📊 Status: ROAM mode | Time: Day 1, 9:06 AM
+
+Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (rich), '/pmap' (pygame), '/dist', 'worldmap', '/travel <loc>', '/nearby'
+
+(What do you want to do?): I quietly try to slip a small item off the vendor's table while they are distracted.
+
+🔍 DEBUG: Analyzing input: 'I quietly try to slip a small item off the vendor's table while they are distracted.'
+🔍 DEBUG: Calling LLM for inquiry detection...
+🔍 DEBUG: LLM response: {'input_type': 'fallible_action', 'fallible_subtype': 'physical', 'explicit_movement': True, 'movement_target': "vendor's table", 'addressed_to': 'vendor', 'addressed_type': 'nua', 'confidence': 'high', 'reasoning': 'The action is a theft attempt (sleight of hand), which is a fallible physical action against the environment/situation. Movement is required as the character is currently in transit toward Market Street and must approach a specific table to interact with it. The vendor is the target of the distraction/theft.'}
+
+═══ Continuity Check ═══
+Judgment: Possible
+Reason: Elias is currently in the Data-Slum and moving toward Market Street, an area where vendors and trade stalls are logically present. Slipping an item off a table is a standard physical action for a human actor, and the character's status as an 'Elite Operator' (Shadow-Stalker) implies the physical dexterity required to attempt such a maneuver. There are no physical or worldbuilding constraints in the Echodrome setting that prevent a human from attempting theft or interacting with mundane objects on a table.
+✓ Action is possible - proceeding
+[MOVEMENT CHECK] Explicit movement: True
+[MOVEMENT CHECK] Type: llm_detected, Target: vendor's table
+[ACTION TYPE] Quick check: fallible_action
+[DIEGETIC] Analyzing intent scope for: 'I quietly try to slip a small item off the vendor's table while they are distracted.'
+[DIEGETIC] Analysis complete:
+  Scope: atomic
+  Reasoning: The action is a single, discrete physical interaction (picking up an object) performed in one location, fitting the 3-second atomic criteria.
+  Estimated Steps: 1
+  Needs Breakdown: False
+═══ Continuity Check ═══
+Judgment: Not Possible
+Reason: That destination does not exist in this world: vendor's table
+✗ Travel denied (unknown destination)
+Known cities (from lore):
+**Major Cities of the Echodrome** [Cities] (excerpt):
+
+# Major Cities of the Echodrome (2026)
+
+**San Francisco, USA (The Echo Front)**
+- Description: The City by the Bay has become the primary theater for cognitive warfare in the Global Yield. Beneath its progressive façade lies a battleground where BRIC algorithms wage silent war against American sovereignty, harvesting data and rewriting social reality through predictive behavioral modeling. The fog still rolls in from the Pacific, but now it carries the electromagnetic hum of...
+
+You start to move with purpose, then slow. The name "vendor's table" doesn't match any sign, route, or habit you know. After a few uncertain steps, you stop and re-check your bearings, realizing you can't set out for a place that you don't even know exists.
+
+[INTERNAL VOICE] ⚠️ DESCRIBING DETECTED in SOLUTION (attempt 1): 'meta: map'
+[INTERNAL VOICE] 🔄 Regenerating with stricter constraints...
+
+Inner Voice:
+You aren't getting anywhere with that location, so stop wasting time on it. Just get out into the alley and find someone who actually knows this sector before you rot in this safehouse.
+[WORLD MAP] Discovered new location: Alley
+[WORLD MAP] Recorded route: Northwest Alley → Alley (9.0 min walking)
+
+📊 Status: ROAM mode | Time: Day 1, 9:06 AM
+
+Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (rich), '/pmap' (pygame), '/dist', 'worldmap', '/travel <loc>', '/nearby'
+
+(What do you want to do?): quit
+Thanks for playing UTAS!
+💾 WORLD SAVED: simulation_data/sessions/session_b8b9c53f-72d7-4444-a8c4-a5061b3af871.json
+💾 Save completed: User Quit (0.00s)
+💾 WORLD SAVED: simulation_data/sessions/session_b8b9c53f-72d7-4444-a8c4-a5061b3af871.json
+
+💾 Processing final saves...
+🔄 Flushing all pending saves...
+⚠️ Some saves may have failed
+
+Session ended. Thank you for playing!
+💾 WORLD SAVED: simulation_data/sessions/session_b8b9c53f-72d7-4444-a8c4-a5061b3af871.json
