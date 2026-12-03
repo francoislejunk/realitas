@@ -1,0 +1,25 @@
+[Unit]
+Description=Realitas web story window (Distortia, card #394)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/home/deploy/realitas
+# Root-only file (chmod 600, owner root) holding REALITAS_AI_API_KEY; systemd reads it before
+# dropping to User=deploy. Never put the key in this unit or in the repository.
+EnvironmentFile=/etc/realitas/realitas.env
+Environment=REALITAS_WEB_HOST=127.0.0.1
+Environment=REALITAS_WEB_PORT=3001
+Environment=REALITAS_WEB_DB=/home/deploy/realitas/web_data/realitas_web.sqlite3
+ExecStart=/home/deploy/realitas/.venv/bin/python -m web
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/home/deploy/realitas
+
+[Install]
+WantedBy=multi-user.target

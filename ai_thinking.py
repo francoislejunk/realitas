@@ -15,8 +15,12 @@ This module only holds the helpers. The wrapper itself lives in
 openrouter_config.py, because the replay tool skips that file when it names the
 caller of a model call (replay/calls.py, WRAPPER_FILES).
 
-The log is never printed, never holds the API key or the prompt, and a failed
-write is ignored. Importing this module reads no clock and writes no file.
+Each entry also holds the request messages sent to the AI and duration_s, the
+wall-clock seconds around the request (card #394: Frank's private box on the
+web page shows both). Every string is masked with the replay tool's
+SecretScanner before it is written, so the API key never reaches the log.
+The log is never printed, and a failed write is ignored. Importing this module
+reads no clock and writes no file.
 """
 from __future__ import annotations
 
@@ -131,6 +135,31 @@ def _plain(value):
     return value
 
 
+def _plain_deep(value):
+    """JSON-ready copy of the request messages; anything unknown becomes its text."""
+    value = _plain(value)
+    if isinstance(value, dict):
+        return {str(key): _plain_deep(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain_deep(item) for item in value]
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    return str(value)
+
+
+def clock() -> float:
+    """Wall-clock seconds for duration_s.
+
+    Inside a run of the replay tool the simulation's clock is pinned, and every
+    reading made from repository code would move it on and shift what the
+    simulation sees. The tool keeps the real perf_counter for its own timing;
+    that one is used here, so the pinned clock is never read.
+    """
+    pins = sys.modules.get("replay.pins")
+    real = getattr(pins, "real_perf_counter", None)
+    return (real or time.perf_counter)()
+
+
 def run_mode() -> str:
     """'record', 'replay' or 'live' inside a run of the replay tool (python3 -m replay), else 'normal'.
 
@@ -154,8 +183,12 @@ def run_mode() -> str:
     return "normal"
 
 
-def log_call(caller: str, request: dict, sent: dict, setting, *, response=None, error=None) -> None:
-    """Append one entry for this request to the private log. Never raises, never prints."""
+def log_call(caller: str, request: dict, sent: dict, setting, *, response=None, error=None,
+             seconds: Optional[float] = None) -> None:
+    """Append one entry for this request to the private log. Never raises, never prints.
+
+    ``seconds`` is the wall-clock time the request took (see clock()); None when unknown.
+    """
     try:
         created = getattr(response, "created", None)
         # The provider's own time stamp: in a pinned replay run the clock is not read at all.
@@ -177,6 +210,8 @@ def log_call(caller: str, request: dict, sent: dict, setting, *, response=None, 
             "thinking": _thinking_of(message),
             "answer": getattr(message, "content", None),
             "error": f"{type(error).__name__}: {error}" if error is not None else None,
+            "request": {"messages": _plain_deep(request.get("messages"))},
+            "duration_s": round(seconds, 3) if isinstance(seconds, (int, float)) else None,
         }
         write_entry(entry)
     except Exception:
