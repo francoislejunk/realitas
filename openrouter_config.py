@@ -271,6 +271,11 @@ def robust_llm_call(
             message = response.choices[0].message
             content = message.content if message else None
             
+            # A cut-off is shown, never swallowed; the retry below is unchanged.
+            if getattr(response.choices[0], "finish_reason", None) == "length":
+                used = getattr(getattr(response, "usage", None), "completion_tokens", None)
+                print(f"\033[93m⚠️ [{call_name}] Answer cut off (finish_reason length, {used} tokens used, attempt {attempt + 1}/{max_retries})\033[0m")
+            
             # The AI's thinking is never the answer: an empty answer is retried.
             if content and content.strip():
                 return content.strip()

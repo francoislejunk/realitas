@@ -594,6 +594,12 @@ DESIGN_PRINCIPLES = """
 # LLM LAYOUT GENERATOR
 # ═══════════════════════════════════════════════════════════════════════════════
 
+# The map call's own max_tokens (card #27). The thinking room (ai_thinking.py)
+# is added on top, so 20,000 are sent with AI_THINKING unset. At 4000 (8000
+# sent) the thinking used the whole limit in 2 of 3 live starts and left an
+# empty answer. The limit is also the ceiling: billing is per token used.
+LAYOUT_ANSWER_LIMIT = 16000
+
 class LLMLayoutGenerator:
     """
     Uses an LLM to generate realistic room layouts.
@@ -667,7 +673,7 @@ class LLMLayoutGenerator:
                 messages=messages,
                 model=self.model,
                 temperature=0.3,  # Lower for more consistent layouts
-                max_tokens=4000,
+                max_tokens=LAYOUT_ANSWER_LIMIT,
                 max_retries=3,
                 call_name="LAYOUT_GENERATION"
             )

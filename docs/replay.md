@@ -223,7 +223,9 @@ call's own `max_tokens` (calls that set none keep none). It also sends
 | `"max"` | `max` | 16000 |
 
 The extra tokens are listed in `ai_thinking.py` (`THINKING_ROOM`). Billing is
-per token used, so unused room costs nothing.
+per token used, so unused room costs nothing. The map-drawing call asks for
+more answer room of its own (`LAYOUT_ANSWER_LIMIT` in `llm_layout_generator.py`,
+card #27); any answer cut off by the limit prints an "Answer cut off" warning.
 
 The thinking never reaches the user. It is removed from the reply before any
 app code sees it, and an empty answer is retried, never filled with thinking.
