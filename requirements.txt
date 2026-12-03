@@ -6,4 +6,9 @@ pydantic-settings
 colorama==0.4.6
 numpy>=1.24.0  # Required for RAG system embeddings
 rich>=13.0.0   # Required for real-time spatial display
-pygame>=2.5.0  # Required for spatial map visualization
+pygame==2.6.1  # Required for spatial map visualization and the web page's map strip (Python 3.12 wheels)
+# Web story window (card #394, docs/web-story-window.md)
+fastapi==0.116.1
+uvicorn==0.35.0
+argon2-cffi==25.1.0
+httpx==0.29.0  # FastAPI TestClient for tests/test_web_story_window.py (CI installs only requirements.txt + pytest)

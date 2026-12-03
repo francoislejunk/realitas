@@ -25,6 +25,7 @@ logs/
 simulation_data/
 sessions/
 session_data/
+web_data/
 *.log
 
 # OS/editor

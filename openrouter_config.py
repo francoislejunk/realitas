@@ -106,22 +106,26 @@ def _give_thinking_room(client: OpenAI) -> OpenAI:
 
     Every request, direct or through robust_llm_call, gets room for thinking on
     top of the caller's max_tokens and reasoning_effort when AI_THINKING is set.
-    The answer and thinking go to the private log, and the thinking is removed
-    before the app sees the reply. This wrapper must stay in this file: the
-    replay tool skips it when it names the caller of a model call.
+    The request messages, the answer, the thinking and the seconds the request
+    took go to the private log, and the thinking is removed before the app sees
+    the reply. This wrapper must stay in this file: the replay tool skips it
+    when it names the caller of a model call.
     """
     completions = client.chat.completions
 
     def create(*args, **kwargs):
         caller = ai_thinking.find_caller()
         kwargs, sent = ai_thinking.shape_request(kwargs, AI_THINKING)
+        started = ai_thinking.clock()
         try:
             # Looked up per call, so a hook installed on the class later (replay) still runs.
             response = type(completions).create(completions, *args, **kwargs)
         except Exception as exc:
-            ai_thinking.log_call(caller, kwargs, sent, AI_THINKING, error=exc)
+            ai_thinking.log_call(caller, kwargs, sent, AI_THINKING, error=exc,
+                                 seconds=ai_thinking.clock() - started)
             raise
-        ai_thinking.log_call(caller, kwargs, sent, AI_THINKING, response=response)
+        ai_thinking.log_call(caller, kwargs, sent, AI_THINKING, response=response,
+                             seconds=ai_thinking.clock() - started)
         ai_thinking.strip_thinking(response)
         return response
 

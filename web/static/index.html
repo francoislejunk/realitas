@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Realitas Neo — Narrative</title>
+  <link rel="stylesheet" href="/static/story.css">
+  <script src="/static/story.js" defer></script>
+</head>
+<body>
+  <section id="login" class="login" hidden>
+    <h1 class="title">REALITAS  NEO</h1>
+    <form id="login-form" autocomplete="on">
+      <label>Email <input id="login-email" type="email" name="email" autocomplete="username" required></label>
+      <label>Password <input id="login-password" type="password" name="password" autocomplete="current-password" required></label>
+      <label class="stay"><input id="login-stay" type="checkbox" checked> Stay signed in</label>
+      <button type="submit">Sign in</button>
+      <p id="login-error" class="login-error" role="alert"></p>
+    </form>
+    <p class="pipeline">Realitas · Distortia reality simulation · Pipeline online</p>
+  </section>
+
+  <main id="app" class="app" hidden>
+    <div id="window" class="window">
+      <canvas id="map" class="map" aria-label="Map"></canvas>
+      <div class="divider"></div>
+      <header class="header">
+        <span class="title">REALITAS  NEO</span>
+        <span class="controls">
+          <button id="stop" type="button">Stop</button>
+          <button id="logout" type="button">Sign out</button>
+        </span>
+        <span id="status" class="status"></span>
+        <span id="dot" class="dot"></span>
+      </header>
+      <div id="feed" class="feed" aria-live="polite"></div>
+      <form id="typing" class="typing" autocomplete="off">
+        <div id="typing-box" class="typing-box">
+          <span id="caret" class="caret">&gt;</span>
+          <input id="typing-input" class="typing-input" type="text" enterkeyhint="send" spellcheck="false" aria-label="Your action">
+        </div>
+      </form>
+    </div>
+
+    <details id="private" class="private" open>
+      <summary>Private</summary>
+      <section>
+        <h2>AI calls of this run</h2>
+        <div id="calls" class="calls"></div>
+      </section>
+      <section>
+        <h2>Terminal</h2>
+        <pre id="terminal" class="terminal"></pre>
+      </section>
+    </details>
+  </main>
+</body>
+</html>

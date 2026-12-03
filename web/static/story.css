@@ -1,0 +1,239 @@
+/* The "Realitas Neo — Narrative" window (pygame_narrative_display.py) as a web page.
+   Sizes are the window's own (MAP_H 280, DIVIDER_H 4, HEADER_H 34, INPUT_H 56, PAD 16,
+   accent bar 3 px at 6 px, text at 35 px, MSG_PAD_Y 7, MSG_GAP 2, LINE_GAP 3).
+   Colours come from /api/theme, read from the window's constants; the values
+   below are the same ones, used until the theme has loaded. */
+:root {
+  color-scheme: dark;
+  --BG_COLOR: rgb(13, 13, 20);
+  --BG_HEADER: rgb(8, 8, 14);
+  --BG_INPUT: rgb(18, 18, 30);
+  --CHROME_LINE: rgb(32, 28, 50);
+  --TITLE_COLOR: rgb(155, 148, 200);
+  --STATUS_COLOR: rgb(70, 65, 100);
+  --BORDER_IDLE: rgb(42, 38, 62);
+  --BORDER_ACTIVE: rgb(115, 85, 175);
+  --BAR_BG: rgb(20, 18, 30);
+  --BAR_FG: rgb(58, 52, 84);
+  --MAP_DIVIDER: rgb(42, 38, 62);
+  --waiting: rgb(85, 195, 115);
+  --dot_idle: rgb(55, 50, 80);
+  --prompt_idle: rgb(60, 56, 88);
+  --prompt: rgb(240, 214, 128);
+  --user_input: rgb(240, 214, 128);
+  --font: Consolas, "Courier New", "Lucida Console", "DejaVu Sans Mono", "Liberation Mono", Courier, monospace;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--BG_COLOR);
+  color: rgb(218, 212, 202);
+  font-family: var(--font);
+}
+
+button {
+  font: bold 11px var(--font);
+  color: var(--TITLE_COLOR);
+  background: var(--BG_INPUT);
+  border: 1px solid var(--BORDER_IDLE);
+  border-radius: 4px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+/* -- sign-in ------------------------------------------------------------------ */
+.login {
+  max-width: 420px;
+  margin: 12vh auto 0;
+  padding: 0 16px;
+}
+.login .title { display: block; font-size: 13px; margin-bottom: 24px; }
+.login form { display: grid; gap: 12px; }
+.login label { display: grid; gap: 4px; font-size: 11px; font-weight: bold; color: var(--TITLE_COLOR); }
+.login input[type=email], .login input[type=password] {
+  font: 15px var(--font);
+  color: var(--user_input);
+  background: var(--BG_INPUT);
+  border: 1px solid var(--BORDER_ACTIVE);
+  border-radius: 4px;
+  padding: 8px 10px;
+}
+.login .stay { display: flex; align-items: center; gap: 8px; }
+.login button { justify-self: start; font-size: 13px; padding: 6px 14px; }
+.login-error { color: rgb(240, 214, 128); min-height: 1em; font-size: 13px; margin: 0; }
+.pipeline { color: var(--STATUS_COLOR); font-size: 11px; margin-top: 32px; }
+
+/* -- the window ----------------------------------------------------------------- */
+.app {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+}
+.window {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 920px;
+  min-width: 0;
+  height: 100%;
+}
+.map { display: block; width: 100%; height: 280px; flex: none; }
+.divider { height: 4px; flex: none; background: var(--MAP_DIVIDER); }
+
+.header {
+  flex: none;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  background: var(--BG_HEADER);
+  border-bottom: 1px solid var(--CHROME_LINE);
+}
+.title {
+  font: bold 13px var(--font);
+  color: var(--TITLE_COLOR);
+  white-space: pre;
+}
+.controls { display: flex; gap: 6px; }
+.controls button { font-size: 10px; padding: 1px 6px; color: var(--STATUS_COLOR); }
+.status {
+  margin-left: auto;
+  font: bold 11px var(--font);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--dot_idle);
+}
+.dot.waiting { background: var(--waiting); }
+
+.feed {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--CHROME_LINE);
+  scrollbar-width: thin;
+  scrollbar-color: var(--BAR_FG) var(--BAR_BG);
+}
+.feed::-webkit-scrollbar { width: 6px; }
+.feed::-webkit-scrollbar-track { background: var(--BAR_BG); }
+.feed::-webkit-scrollbar-thumb { background: var(--BAR_FG); border-radius: 3px; }
+
+.msg {
+  position: relative;
+  padding: 7px 16px 9px 35px;   /* MSG_PAD_Y; bottom adds MSG_GAP; text_x0 = 16 + 6 + 3 + 10 */
+  font-size: 15px;
+  line-height: 21px;            /* body line + LINE_GAP */
+}
+.msg .accent {
+  position: absolute;
+  left: 6px;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  border-radius: 2px;
+}
+.msg .label {
+  font: bold 11px var(--font);
+  line-height: 17px;            /* label line + 4 */
+}
+.msg .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg-perceptual .text { padding-left: 8px; }
+
+.sep { height: 14px; position: relative; }
+.sep-line { position: absolute; left: 16px; right: 16px; top: 7px; height: 1px; }
+
+.typing {
+  flex: none;
+  height: 56px;
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--BG_HEADER);
+  border-top: 1px solid var(--CHROME_LINE);
+}
+.typing-box {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  background: var(--BG_INPUT);
+  border: 1px solid var(--BORDER_IDLE);
+  border-radius: 4px;
+}
+.typing-box.active { border-color: var(--BORDER_ACTIVE); }
+.caret { width: 28px; padding-left: 10px; font-size: 15px; color: var(--prompt_idle); flex: none; }
+.typing-box.active .caret { color: var(--prompt); }
+.typing-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin-right: 12px;
+  font: 15px var(--font);
+  color: var(--user_input);
+  caret-color: var(--user_input);
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+/* -- Frank's private box, beside the story -------------------------------------- */
+.private {
+  flex: 1 1 0;
+  min-width: 320px;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--BG_HEADER);
+  border-left: 1px solid var(--CHROME_LINE);
+  font-size: 12px;
+  color: rgb(145, 138, 158);
+}
+.private > summary {
+  position: sticky;
+  top: 0;
+  height: 34px;
+  line-height: 34px;
+  padding: 0 16px;
+  font: bold 13px var(--font);
+  color: var(--TITLE_COLOR);
+  background: var(--BG_HEADER);
+  border-bottom: 1px solid var(--CHROME_LINE);
+  cursor: pointer;
+}
+.private section { padding: 8px 12px; }
+.private h2 { font: bold 11px var(--font); color: var(--STATUS_COLOR); margin: 8px 0; text-transform: uppercase; }
+.call { border: 1px solid var(--BORDER_IDLE); border-radius: 4px; margin: 0 0 6px; background: var(--BG_COLOR); }
+.call > summary { padding: 6px 8px; cursor: pointer; color: rgb(218, 212, 202); white-space: pre-wrap; }
+.call .facts { padding: 0 8px 6px; color: rgb(145, 138, 158); white-space: pre-wrap; }
+.call details { margin: 0 8px 6px; }
+.call details > summary { cursor: pointer; color: var(--TITLE_COLOR); }
+.call .part-title { margin: 6px 8px 2px; font-weight: bold; color: var(--TITLE_COLOR); }
+.call pre, .terminal {
+  margin: 0 8px 6px;
+  padding: 6px 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.4 var(--font);
+  background: var(--BG_INPUT);
+  border-radius: 4px;
+  max-height: 480px;
+  overflow-y: auto;
+}
+.call .role { margin: 6px 8px 2px; font-weight: bold; color: rgb(140, 218, 232); }
+.call .thinking { color: rgb(210, 168, 252); }
+.call .answer { color: rgb(218, 212, 202); }
+.terminal { margin: 0; max-height: 60vh; color: rgb(145, 138, 158); }
+
+/* Narrow screens (a phone): the private box goes below the window. */
+@media (max-width: 1100px) {
+  .app { display: block; height: auto; }
+  .window { height: 100vh; height: 100dvh; }
+  .private { height: auto; min-width: 0; border-left: none; border-top: 1px solid var(--CHROME_LINE); }
+}

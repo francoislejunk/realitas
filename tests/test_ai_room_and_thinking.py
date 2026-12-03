@@ -227,7 +227,7 @@ class LogTests(RoomCase):
         first, second = entries
         self.assertEqual(set(first), {"time", "run_mode", "pid", "caller", "model", "thinking_setting",
                                       "reasoning_effort_sent", "answer_limit", "limit_sent", "finish_reason", "usage",
-                                      "thinking", "answer", "error"})
+                                      "thinking", "answer", "error", "request", "duration_s"})
         self.assertEqual(first["time"], day.strftime("%Y-%m-%dT%H:%M:%SZ"))
         self.assertEqual(first["run_mode"], "normal")
         self.assertEqual(first["pid"], os.getpid())
