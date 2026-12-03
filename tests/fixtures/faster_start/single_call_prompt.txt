@@ -1,0 +1,95 @@
+Create initial memories for this character across multiple categories.
+
+**CHARACTER:** {actor_name}
+**BACKSTORY:** {backstory}
+
+{personality_prompt}
+{worldbuilding_section}
+**MEMORY CATEGORIES (create 2 memories each):**
+1. family - Memories about parents, siblings, relatives
+2. job - Work-related memories, colleagues, career moments
+3. friends - Friendship memories, companions, allies
+4. trauma - Difficult/painful memories that still affect them
+5. achievement - Proud moments, victories, accomplishments
+6. relationship - Romantic or deeply intimate relationship memories
+7. location - Places that matter, homes, meaningful spots
+8. childhood - Growing up memories, formative early experiences
+9. education - School, training, learning moments
+10. loss - Things/people lost, grief, endings
+11. hobbies - Passions, interests, things they do for joy
+12. beliefs - Moral moments, values tested, philosophical realizations
+13. secrets - Hidden truths, guilt, things never shared
+14. fears - Moments of terror, phobias discovered, dread
+15. dreams - Aspirations, hopes for the future, ambitions
+
+**CRITICAL:** All memories must be appropriate to the setting and time period from the worldbuilding context.
+Do NOT include anachronistic technology, events, or cultural references.
+
+**Response Format:**
+Return JSON with EXACTLY this structure - 2 memories per category, 15 categories total (30 memories):
+
+{{
+    "family": [
+        {{"content": "Specific memory about family member", "emotional_tone": "warm"}},
+        {{"content": "Another family memory", "emotional_tone": "bittersweet"}}
+    ],
+    "job": [
+        {{"content": "Work-related memory", "emotional_tone": "stressful"}},
+        {{"content": "Another work memory", "emotional_tone": "proud"}}
+    ],
+    "friends": [
+        {{"content": "Memory with a friend", "emotional_tone": "happy"}},
+        {{"content": "Another friendship memory", "emotional_tone": "nostalgic"}}
+    ],
+    "trauma": [
+        {{"content": "Difficult memory", "emotional_tone": "painful"}},
+        {{"content": "Another hard memory", "emotional_tone": "haunting"}}
+    ],
+    "achievement": [
+        {{"content": "Proud moment", "emotional_tone": "triumphant"}},
+        {{"content": "Another achievement", "emotional_tone": "satisfied"}}
+    ],
+    "relationship": [
+        {{"content": "Romantic or close relationship memory", "emotional_tone": "tender"}},
+        {{"content": "Another relationship memory", "emotional_tone": "longing"}}
+    ],
+    "location": [
+        {{"content": "Memory tied to a place", "emotional_tone": "peaceful"}},
+        {{"content": "Another location memory", "emotional_tone": "melancholic"}}
+    ],
+    "childhood": [
+        {{"content": "Growing up memory", "emotional_tone": "innocent"}},
+        {{"content": "Another childhood memory", "emotional_tone": "formative"}}
+    ],
+    "education": [
+        {{"content": "School or learning memory", "emotional_tone": "curious"}},
+        {{"content": "Another education memory", "emotional_tone": "challenging"}}
+    ],
+    "loss": [
+        {{"content": "Memory of something lost", "emotional_tone": "grief"}},
+        {{"content": "Another loss memory", "emotional_tone": "acceptance"}}
+    ],
+    "hobbies": [
+        {{"content": "Memory of a passion or interest", "emotional_tone": "joyful"}},
+        {{"content": "Another hobby memory", "emotional_tone": "absorbed"}}
+    ],
+    "beliefs": [
+        {{"content": "Moment that shaped their values", "emotional_tone": "resolute"}},
+        {{"content": "Another moral/philosophical memory", "emotional_tone": "conflicted"}}
+    ],
+    "secrets": [
+        {{"content": "Something they hide from others", "emotional_tone": "guilty"}},
+        {{"content": "Another secret memory", "emotional_tone": "shameful"}}
+    ],
+    "fears": [
+        {{"content": "Moment of terror or dread", "emotional_tone": "terrified"}},
+        {{"content": "Another fear memory", "emotional_tone": "anxious"}}
+    ],
+    "dreams": [
+        {{"content": "A hope or aspiration", "emotional_tone": "hopeful"}},
+        {{"content": "Another dream/ambition memory", "emotional_tone": "determined"}}
+    ]
+}}
+
+CRITICAL: You MUST include ALL 15 categories with 2 memories each. Each memory should be 2-4 sentences.
+Make memories specific to this character's personality, backstory, and the setting.

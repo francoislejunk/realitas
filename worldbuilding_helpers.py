@@ -11,11 +11,16 @@ from WORLD_BUILDER.worldbuilding_rag import WorldbuildingRAGSystem, Worldbuildin
 
 from pathlib import Path
 import json
+import threading
 
 try:
     from context_store import ContextStore
 except Exception:
     ContextStore = None
+
+# The vessel options are made at the same time (card #398): two of them may register
+# the same new city at once, and the check-then-add below must not run twice.
+_GENERATED_CITY_LOCK = threading.Lock()
 
 
 def extract_time_period_from_rag(rag_system: WorldbuildingRAGSystem) -> Optional[str]:
@@ -195,35 +200,36 @@ def register_generated_city(city_name: str) -> None:
     s = (city_name or '').strip()
     if not s:
         return None
-    # Prefer SQLite persistence.
-    try:
-        store = _get_context_store_safe()
-        if store is not None:
-            # Dedupe: if already present for this session, do nothing.
-            try:
-                existing = load_generated_cities()
-                if any((c or '').strip().lower() == s.lower() for c in (existing or [])):
-                    return None
-            except Exception:
-                pass
-            store.log_world_event(
-                session_id=_get_session_id_safe(),
-                location_id=None,
-                event_type='CANON_CITY',
-                summary=f"Canon city established: {s}",
-                importance=8,
-                tags=['canon', 'city'],
-                payload={'city': s, 'city_name': s},
-                world_time=None,
-            )
-            return None
-    except Exception:
-        pass
+    with _GENERATED_CITY_LOCK:
+        # Prefer SQLite persistence.
+        try:
+            store = _get_context_store_safe()
+            if store is not None:
+                # Dedupe: if already present for this session, do nothing.
+                try:
+                    existing = load_generated_cities()
+                    if any((c or '').strip().lower() == s.lower() for c in (existing or [])):
+                        return None
+                except Exception:
+                    pass
+                store.log_world_event(
+                    session_id=_get_session_id_safe(),
+                    location_id=None,
+                    event_type='CANON_CITY',
+                    summary=f"Canon city established: {s}",
+                    importance=8,
+                    tags=['canon', 'city'],
+                    payload={'city': s, 'city_name': s},
+                    world_time=None,
+                )
+                return None
+        except Exception:
+            pass
 
-    # Fallback: JSON
-    cities = load_generated_cities()
-    cities.append(s)
-    save_generated_cities(cities)
+        # Fallback: JSON
+        cities = load_generated_cities()
+        cities.append(s)
+        save_generated_cities(cities)
 
 
 def _common_place_types_registry_path() -> Path:

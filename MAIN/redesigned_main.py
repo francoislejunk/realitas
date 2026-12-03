@@ -62,6 +62,7 @@ from context_injection_helper import (
     update_context_npcs
 )
 from inventory_manager import InventoryManager
+import parallel_calls  # faster start (card #398): independent start-up AI work at the same time
 from location_distance_tracker import get_location_tracker, LocationType, TravelMethod
 # DISABLED: Old world map visualizer - using pygame_spatial_map exclusively
 # from world_map_visualizer import show_visual_world_map, render_graph_map, render_compact_map
@@ -649,6 +650,88 @@ def generate_new_internal_voice(
     return None
 
 
+def _voice_personality_prompt(actor) -> str:
+    """The personality section generate_unified_internal_voice gives the interpreter and the voice."""
+    personality_prompt = ""
+    if hasattr(actor, 'sheet') and hasattr(actor.sheet, 'personality_profile') and actor.sheet.personality_profile:
+        personality_prompt = actor.sheet.personality_profile.get_voice_prompt_section()
+    return personality_prompt
+
+
+def _interpret_voice_situation(actor, scene_description, user_action, action_outcome,
+                               personality_prompt, available_memories):
+    """The InterpreterAgent call of generate_unified_internal_voice (function_hint "comment").
+
+    Its prompt reads only these arguments, the actor sheet's stamina, spirit, mood and
+    stress, and the actor's current goal and task: no spatial facts, no position and
+    nothing the map drawing writes.
+    """
+    actor_state = {
+        'stamina': getattr(getattr(actor, 'sheet', None), 'stamina', 'Unknown'),
+        'spirit': getattr(getattr(actor, 'sheet', None), 'spirit', 'Unknown'),
+        'mood': getattr(getattr(actor, 'sheet', None), 'mood', {}),
+        'stress': getattr(getattr(actor, 'sheet', None), 'stress', 0),
+    }
+    _interp_goal = ""
+    _interp_task = ""
+    try:
+        from goal_task_system import get_goal_task_system
+        _gts = get_goal_task_system()
+        if _gts:
+            _actor_id = getattr(getattr(actor, 'sheet', None), 'actor_id', None) or getattr(actor, 'actor_id', None)
+            if _actor_id:
+                _interp_goal = _gts.get_current_goal(_actor_id) or ""
+                _interp_task = _gts.get_current_task(_actor_id) or ""
+    except Exception:
+        pass
+    return _voice_interpreter.interpret_situation(
+        scene_description=scene_description,
+        user_action=user_action,
+        action_outcome=action_outcome,
+        actor_state=actor_state,
+        personality_context=personality_prompt,
+        current_goal=_interp_goal,
+        current_task=_interp_task,
+        available_memories=available_memories,
+        is_inquiry=False,
+    )
+
+
+def start_voice_interpretation(actor, scene_description: str, user_action: str, action_outcome: str):
+    """Faster start (card #398): make the opening Inner Voice's interpreter call in the background.
+
+    The interpreter does not read the map, so it can run while the place is built; the voice
+    call itself still waits for the map. Returns None (nothing started) when jobs may not
+    overlap (REALITAS_PARALLEL_START=0 or the replay tool), so the call order stays as before.
+    Pass the result of take_voice_interpretation() to generate_unified_internal_voice(interpreted=).
+    """
+    if not (NEW_VOICE_SYSTEM_AVAILABLE and _voice_interpreter is not None and parallel_calls.can_overlap()):
+        return None
+
+    def interpret():
+        try:
+            with parallel_calls.slot():
+                interpretation = _interpret_voice_situation(
+                    actor, scene_description, user_action, action_outcome,
+                    _voice_personality_prompt(actor), None,
+                )
+            return {"scene_description": scene_description, "interpretation": interpretation, "error": None}
+        except Exception as exc:
+            return {"scene_description": scene_description, "interpretation": None, "error": exc}
+
+    return parallel_calls.start_in_background(interpret, name="opening-voice-interpreter")
+
+
+def take_voice_interpretation(started, scene_description: str) -> Optional[Dict[str, Any]]:
+    """The interpretation started by start_voice_interpretation(), if it was made for this scene text."""
+    if started is None:
+        return None
+    interpreted = started.wait()
+    if not isinstance(interpreted, dict) or interpreted.get("scene_description") != scene_description:
+        return None  # made for another text: generate_unified_internal_voice interprets again, as before
+    return interpreted
+
+
 def generate_unified_internal_voice(
     actor,
     narrator,
@@ -663,7 +746,8 @@ def generate_unified_internal_voice(
     failure_tracker = None,
     narrative_context_manager = None,
     available_memories: List[str] = None,
-    time_context: Dict[str, Any] = None
+    time_context: Dict[str, Any] = None,
+    interpreted: Optional[Dict[str, Any]] = None
 ) -> Optional[str]:
     """
     Unified internal voice generation using InternalVoiceCreatorAgent + InterpreterAgent.
@@ -686,6 +770,8 @@ def generate_unified_internal_voice(
         narrative_context_manager: For NarratorAgent fallback context
         available_memories: List of relevant memory strings to inform the voice
         time_context: Current time info (time_string, day, period, etc.)
+        interpreted: The interpreter call already made for these same arguments
+            (start_voice_interpretation(), card #398): {"interpretation": ..., "error": ...}
         
     Returns:
         Internal voice text string, or None if generation fails
@@ -908,9 +994,7 @@ def generate_unified_internal_voice(
         voice_creator = get_voice_creator(Path("./simulation_data/memories"))
 
         # Build personality prompt from actor
-        personality_prompt = ""
-        if hasattr(actor, 'sheet') and hasattr(actor.sheet, 'personality_profile') and actor.sheet.personality_profile:
-            personality_prompt = actor.sheet.personality_profile.get_voice_prompt_section()
+        personality_prompt = _voice_personality_prompt(actor)
 
         # Use the InterpreterAgent for smart function selection when the caller has not
         # provided an explicit hint (default "comment" = "I don't know what to pick").
@@ -919,35 +1003,16 @@ def generate_unified_internal_voice(
         interpretation = None
         if function_hint == "comment" and _voice_interpreter is not None:
             try:
-                actor_state = {
-                    'stamina': getattr(getattr(actor, 'sheet', None), 'stamina', 'Unknown'),
-                    'spirit': getattr(getattr(actor, 'sheet', None), 'spirit', 'Unknown'),
-                    'mood': getattr(getattr(actor, 'sheet', None), 'mood', {}),
-                    'stress': getattr(getattr(actor, 'sheet', None), 'stress', 0),
-                }
-                _interp_goal = ""
-                _interp_task = ""
-                try:
-                    from goal_task_system import get_goal_task_system
-                    _gts = get_goal_task_system()
-                    if _gts:
-                        _actor_id = getattr(getattr(actor, 'sheet', None), 'actor_id', None) or getattr(actor, 'actor_id', None)
-                        if _actor_id:
-                            _interp_goal = _gts.get_current_goal(_actor_id) or ""
-                            _interp_task = _gts.get_current_task(_actor_id) or ""
-                except Exception:
-                    pass
-                interpretation = _voice_interpreter.interpret_situation(
-                    scene_description=scene_description,
-                    user_action=user_action,
-                    action_outcome=action_outcome,
-                    actor_state=actor_state,
-                    personality_context=personality_prompt,
-                    current_goal=_interp_goal,
-                    current_task=_interp_task,
-                    available_memories=available_memories,
-                    is_inquiry=False,
-                )
+                if interpreted is not None:
+                    # The interpreter call was already made, alongside other start-up work (card #398).
+                    if interpreted.get("error") is not None:
+                        raise interpreted["error"]
+                    interpretation = interpreted.get("interpretation")
+                else:
+                    interpretation = _interpret_voice_situation(
+                        actor, scene_description, user_action, action_outcome,
+                        personality_prompt, available_memories,
+                    )
             except Exception as _interp_err:
                 if not SUPPRESS_DEBUG:
                     print(f"{Color.WARNING}⚠️ InterpreterAgent failed, falling back to manual construction: {_interp_err}{Color.RESET}")
@@ -8413,6 +8478,8 @@ def main():
     actor = None  # Will be initialized after RAG system is loaded
     narrator = None  # Will be initialized after RAG system is loaded
     conductor = None  # Will be initialized after narrator is created
+    _initial_memories = None  # New session: the initial memories, written in the background (card #398)
+    _opening_interpretation = None  # New session: the opening Inner Voice's interpreter call (card #398)
     
     # Initialize monetary processor
     monetary_processor = EnhancedMonetaryProcessor(tracker_agent=tracker)
@@ -8616,8 +8683,16 @@ def main():
                 print(f"{Color.SUCCESS}✓ New session created with {_ua_display_name(actor, ua_actor=actor)}{Color.RESET}")
         
         # NOW create initial memories (after session naming)
+        # Faster start (card #398): they are written in the background while the opening
+        # scene and place are made (neither reads them), and awaited before the opening
+        # Inner Voice. Without overlap (REALITAS_PARALLEL_START=0, replay tool) they are written here.
+        # The prompts are built from the actor sheet here, on this thread, before the background
+        # job starts: the job never reads the sheet while the start goes on changing it.
         if vessel_system:
-            vessel_system.create_memories_for_actor(actor)
+            _memory_inputs = vessel_system.prepare_memories_for_actor(actor)
+            _initial_memories = parallel_calls.start_in_background(
+                lambda prepared=_memory_inputs: vessel_system.create_memories_for_actor(prepared=prepared),
+                name="initial-memories")
     
     if not hasattr(tracker, 'session_data') or not tracker.session_data:
         print(f"{Color.WARNING}Warning: Tracker not properly initialized. Reinitializing...{Color.RESET}")
@@ -8910,7 +8985,10 @@ def main():
 
     if not resuming_session:
         # Generate initial exploration scene (NO NPCs)
-        scene_data = scene_creator.start_new_simulation(actor)
+        # The AI calls from here to the opening Inner Voice may overlap the initial memories
+        # (card #398); each holds a place so REALITAS_START_CONCURRENCY is kept.
+        with parallel_calls.slot():
+            scene_data = scene_creator.start_new_simulation(actor)
         if not scene_data:
             print(f"{Color.ERROR}Failed to generate initial scene. Exiting.{Color.RESET}")
             return
@@ -8952,6 +9030,12 @@ def main():
         except Exception:
             # Fallback to simple setting text if framed intro fails
             scene_description = scene_setting
+        # Faster start (card #398): the opening Inner Voice's interpreter call reads only this
+        # scene text (as the player will read it), the actor sheet and the goal, not the map,
+        # so it runs while the place is built below. The voice call itself waits for the map.
+        _opening_interpretation = start_voice_interpretation(
+            actor, _convert_ua_to_second_person(scene_description, actor.sheet.name),
+            "waking up", "The simulation begins")
         # Persist scene description back into conductor for future scene seeding
         try:
             conductor.scene_description = scene_description
@@ -9001,12 +9085,13 @@ Examples:
 
 Location name:"""
                     
-                    response = client.chat.completions.create(
-                        model=OpenRouterConfig.get_model_for_role("coordination"),
-                        messages=[{"role": "user", "content": prompt}],
-                        temperature=0.1,
-                        max_tokens=20
-                    )
+                    with parallel_calls.slot():
+                        response = client.chat.completions.create(
+                            model=OpenRouterConfig.get_model_for_role("coordination"),
+                            messages=[{"role": "user", "content": prompt}],
+                            temperature=0.1,
+                            max_tokens=20
+                        )
                     
                     extracted_name = response.choices[0].message.content.strip()
                     if extracted_name and len(extracted_name) < 50:
@@ -9031,7 +9116,8 @@ Location name:"""
                 height = context.location_dimensions.height
             else:
                 # Use LLM to analyze scene and determine appropriate dimensions
-                analysis = analyze_scene_for_spatial(scene_description, location_name)
+                with parallel_calls.slot():
+                    analysis = analyze_scene_for_spatial(scene_description, location_name)
                 
                 width = analysis["width"]
                 height = analysis["height"]
@@ -9075,9 +9161,12 @@ Location name:"""
             # Sync the pygame map AFTER UA is guaranteed to exist in spatial context.
             # Then (INITIAL LOCATION ONLY) reposition UA near a plausible rest spot (bed/bench/straw/etc.)
             # based on the generated layout obstacles.
+            # The map is drawn here, before the opening Inner Voice: its prompt's spatial facts list
+            # the drawn furniture and the rest spot chosen from it (card #398 keeps this order).
             try:
                 from pygame_spatial_map import sync_from_spatial_context
-                sync_from_spatial_context(session_id=tracker.session_id if tracker else None)
+                with parallel_calls.slot():
+                    sync_from_spatial_context(session_id=tracker.session_id if tracker else None)
 
                 try:
                     context = spatial.get_current_context()
@@ -9582,6 +9671,12 @@ Location name:"""
     print(f"\n{Color.SCENE}🎬 SCENE DESCRIPTION:{Color.RESET}")
     display_scene_text(scene_description, leading_newline=False, trailing_newline=False)
 
+    # Faster start (card #398): the initial memories, written in the background since the
+    # vessel was chosen, are complete before the opening Inner Voice and everything after it.
+    if _initial_memories is not None:
+        _initial_memories.wait()
+        _initial_memories = None
+
     # Generate and display the opening Internal Voice — always shown at scene start
     try:
         _opening_iv = generate_unified_internal_voice(
@@ -9591,11 +9686,13 @@ Location name:"""
             user_action="waking up",
             action_outcome="The simulation begins",
             function_hint="comment",
-            urgency="calm"
+            urgency="calm",
+            interpreted=take_voice_interpretation(_opening_interpretation, scene_description)
         )
         display_internal_voice_box(_opening_iv)
     except Exception:
         pass
+    _opening_interpretation = None
 
     try:
         if _env_bool("VIS_IMAGE_DEBUG", False):
