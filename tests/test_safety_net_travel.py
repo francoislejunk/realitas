@@ -67,15 +67,15 @@ class TravelTimeTests(LiveTravelCase):
     def test_recorded_walk_answer_falls_back_to_3_minutes(self):
         # Recorded call: content "" with reasoning text only (finish_reason "length");
         # transcript line 1035 "[TRAVEL TIME] Could not calculate, defaulting to 3 minutes".
-        # CURRENT BEHAVIOUR, suspected bug: robust_llm_call hands back the model's
-        # reasoning text as if it were the answer; only the JSON parse failing saves it.
+        # robust_llm_call never uses the reasoning text as the answer (card #390): the
+        # empty answer is retried, and after the last retry the 3-minute fallback is used.
         answer = net.recorded_answer("MAIN/redesigned_main.py", "calculate_travel_time",
                                      "**DESTINATION:** Busiest market street")
         self.assertEqual(answer["content"], "")
         self.assertTrue(answer["reasoning_content"])
-        minutes, fake = self.travel_time(answer)
+        minutes, fake = self.travel_time(*[answer] * 5)
         self.assertEqual(minutes, 3)
-        self.assertEqual(len(fake.requests), 1)  # the reasoning text was accepted, so no retry
+        self.assertEqual(len(fake.requests), 5)  # RetryConfig.MAX_RETRIES empty answers, then the fallback
         self.assertEqual(fake.requests[0]["model"], net.oc.AI_MODEL)
         self.assertIn("**ORIGIN:** Maintenance gallery", fake.prompt())
 

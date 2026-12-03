@@ -151,6 +151,16 @@ tool itself was stopped before it could write the two files, for example by a
 second Ctrl-C or a closed terminal. `detail/` is written as the run goes, so
 nothing measured is lost.
 
+### The private thinking log
+
+A live run also appends one line per AI call to the private thinking log,
+`logs/ai_thinking/<YYYY-MM-DD>.jsonl` (gitignored, never printed). Each line holds
+the AI's thinking, its answer, the finish reason, the token usage, the caller's
+own limit and the limit sent. To compare a run with thinking on and one with
+thinking off, set `AI_THINKING` in `openrouter_config.py` before each run (see
+`docs/replay.md`, "Thinking"). Then tell the runs apart by `thinking_setting` and
+`pid` in the log. The thinking tokens count as completion tokens in the cost.
+
 ## Where the cost comes from
 
 For each call, the first of these that is available is used:

@@ -8,9 +8,12 @@ The provider is any OpenAI-compatible chat completions API.
 # ============================================================================
 # THE AI SETTINGS: the one place that chooses the AI for all of Distortia.
 # To switch, edit these three lines (see docs/replay.md, "Switching the AI").
+# AI_THINKING sets how hard the AI thinks before it answers: None (send nothing,
+# model default), "off", "low", "high" or "max" (see docs/replay.md, "Thinking").
 # ============================================================================
 AI_BASE_URL = "https://api.refuseless.com/v1"
 AI_MODEL = "deepseek-v4.1-flash-abliterated-fast"
+AI_THINKING = None
 AI_API_KEY_ENV = "REALITAS_AI_API_KEY"
 
 import os
@@ -18,6 +21,8 @@ import time
 from openai import OpenAI, AuthenticationError, RateLimitError
 from typing import Optional, Callable, Any
 from dotenv import load_dotenv
+
+import ai_thinking
 
 # Load environment variables from .env file
 load_dotenv(override=True)
@@ -64,11 +69,12 @@ class OpenRouterConfig:
                 f"Please check your .env file at: {env_path}\n"
                 f"It should contain: {AI_API_KEY_ENV}=<your key>"
             )
+        ai_thinking.check_setting(AI_THINKING)
         
-        return OpenAI(
+        return _give_thinking_room(OpenAI(
             base_url=cls.BASE_URL,
             api_key=api_key,
-        )
+        ))
     
     @classmethod
     def get_model_for_role(cls, role: str) -> str:
@@ -93,6 +99,36 @@ def create_openrouter_client() -> OpenAI:
 def create_role_client(role: str) -> OpenAI:
     """Create and return an OpenRouter client for a specific role."""
     return OpenRouterConfig.create_role_client(role)
+
+
+def _give_thinking_room(client: OpenAI) -> OpenAI:
+    """Wrap client.chat.completions.create (see ai_thinking.py).
+
+    Every request, direct or through robust_llm_call, gets room for thinking on
+    top of the caller's max_tokens and reasoning_effort when AI_THINKING is set.
+    The answer and thinking go to the private log, and the thinking is removed
+    before the app sees the reply. This wrapper must stay in this file: the
+    replay tool skips it when it names the caller of a model call.
+    """
+    completions = client.chat.completions
+
+    def create(*args, **kwargs):
+        caller = ai_thinking.find_caller()
+        kwargs, sent = ai_thinking.shape_request(kwargs, AI_THINKING)
+        try:
+            # Looked up per call, so a hook installed on the class later (replay) still runs.
+            response = type(completions).create(completions, *args, **kwargs)
+        except Exception as exc:
+            ai_thinking.log_call(caller, kwargs, sent, AI_THINKING, error=exc)
+            raise
+        ai_thinking.log_call(caller, kwargs, sent, AI_THINKING, response=response)
+        ai_thinking.strip_thinking(response)
+        return response
+
+    completions.create = create
+    if client.chat.completions is not completions:
+        raise RuntimeError("openai does not keep client.chat.completions; the thinking room cannot be added")
+    return client
 
 # ============================================================================
 # CENTRALIZED RETRY CONFIGURATION
@@ -231,10 +267,7 @@ def robust_llm_call(
             message = response.choices[0].message
             content = message.content if message else None
             
-            # Some reasoning models put content in reasoning_content
-            if not content and hasattr(message, 'reasoning_content') and message.reasoning_content:
-                content = message.reasoning_content
-            
+            # The AI's thinking is never the answer: an empty answer is retried.
             if content and content.strip():
                 return content.strip()
             
