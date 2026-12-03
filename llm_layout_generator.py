@@ -11,6 +11,7 @@ spatial understanding.
 """
 
 import json
+import math
 import random
 import base64
 import os
@@ -202,184 +203,106 @@ class GeneratedLayout:
 # LAYOUT EXAMPLES - Concrete examples for the LLM to learn from
 # ═══════════════════════════════════════════════════════════════════════════════
 
+def layout_rules(width: float, height: float) -> Dict[str, float]:
+    """The numbers the map prompt states for a space of this size (card #27).
+
+    clearance is the edge margin and size_cap the 25% cap that _build_layout
+    applies to furniture; clearance is rounded up and size_cap down, so the
+    parser's edge margin and 25% cap never move or shrink an answer that
+    follows the prompt (it still adjusts wall items and per-type sizes).
+    """
+    min_dim = max(1.0, min(float(width), float(height)))
+    return {
+        "clearance": math.ceil(round(max(0.8, min(4.0, min_dim * 0.10)) * 10, 6)) / 10,
+        "wall_band": round(max(1.2, min(6.0, min_dim * 0.18)), 1),
+        "door_space": round(max(1.5, min(6.0, min_dim * 0.22)), 1),
+        "size_cap": math.floor(round(max(1.0, min_dim * 0.25) * 10, 6)) / 10,
+    }
+
+
+def _num(value: float) -> str:
+    """A number as the prompt writes it: 12.0 -> '12', 2.25 -> '2.25'."""
+    return f"{float(value):.2f}".rstrip("0").rstrip(".")
+
+
+# Every example uses its own example room (or area) of this size, in metres.
+# The prompt says so and gives that room's rule numbers, and every example
+# follows every rule the prompt states (tests/test_layout_prompt_rules.py).
+EXAMPLE_ROOM = (12, 10)
+
 LAYOUT_EXAMPLES = """
-## EXAMPLE 1: Small Office (250x200 units)
-Scene: "A cramped audit cubicle with fluorescent lighting"
+## EXAMPLE 1: Audit Office (example room 12 x 10 m)
+Scene: "A cramped audit office with fluorescent lighting"
 
 ```json
 {
   "rooms": [
-    {
-      "id": "main_area",
-      "name": "Audit Cubicle",
-      "x": 10, "y": 10,
-      "width": 230, "height": 180
-    }
+    {"id": "office", "name": "Audit Office", "x": 0, "y": 0, "width": 12, "height": 10}
   ],
   "walls": [
-    {"id": "north_wall", "start": [10, 190], "end": [240, 190], "has_door": false},
-    {"id": "south_wall", "start": [10, 10], "end": [240, 10], "has_door": true, "door_position": 0.5},
-    {"id": "east_wall", "start": [240, 10], "end": [240, 190], "has_door": false},
-    {"id": "west_wall", "start": [10, 10], "end": [10, 190], "has_door": false}
+    {"id": "top_wall", "start": [0, 0], "end": [12, 0], "has_door": false},
+    {"id": "bottom_wall", "start": [0, 10], "end": [12, 10], "has_door": true, "door_position": 0.5},
+    {"id": "left_wall", "start": [0, 0], "end": [0, 10], "has_door": false},
+    {"id": "right_wall", "start": [12, 0], "end": [12, 10], "has_door": false}
   ],
   "furniture": [
-    {"name": "L-Shaped Desk", "x": 180, "y": 150, "width": 50, "height": 35, "type": "furniture"},
-    {"name": "Office Chair", "x": 160, "y": 140, "width": 12, "height": 12, "type": "furniture"},
-    {"name": "Filing Cabinet", "x": 30, "y": 160, "width": 20, "height": 15, "type": "furniture"},
-    {"name": "Filing Cabinet", "x": 55, "y": 160, "width": 20, "height": 15, "type": "furniture"},
-    {"name": "Visitor Chair", "x": 140, "y": 100, "width": 12, "height": 12, "type": "furniture"},
-    {"name": "Bookshelf", "x": 30, "y": 80, "width": 25, "height": 60, "type": "furniture"},
-    {"name": "Coat Rack", "x": 220, "y": 30, "width": 8, "height": 8, "type": "decoration"},
-    {"name": "Potted Plant", "x": 220, "y": 170, "width": 10, "height": 10, "type": "decoration"},
-    {"name": "Waste Bin", "x": 200, "y": 130, "width": 8, "height": 8, "type": "decoration"}
+    {"name": "Window", "x": 5, "y": 0, "width": 2, "height": 0.2, "type": "window"},
+    {"name": "Desk", "x": 8.5, "y": 1, "width": 2.4, "height": 1.2, "type": "furniture"},
+    {"name": "Office Chair", "x": 9.2, "y": 2.5, "width": 0.7, "height": 0.7, "type": "furniture"},
+    {"name": "Filing Cabinet", "x": 1, "y": 1, "width": 1.2, "height": 0.8, "type": "furniture"},
+    {"name": "Filing Cabinet", "x": 2.4, "y": 1, "width": 1.2, "height": 0.8, "type": "furniture"},
+    {"name": "Bookshelf", "x": 1, "y": 3.5, "width": 1.2, "height": 2, "type": "furniture"},
+    {"name": "Visitor Chair", "x": 8, "y": 4, "width": 0.7, "height": 0.7, "type": "furniture"},
+    {"name": "Waste Bin", "x": 7.6, "y": 1, "width": 0.6, "height": 0.6, "type": "decoration"},
+    {"name": "Potted Plant", "x": 10.2, "y": 8.2, "width": 0.6, "height": 0.6, "type": "decoration"},
+    {"name": "Coat Rack", "x": 1, "y": 8.2, "width": 0.6, "height": 0.6, "type": "decoration"}
   ]
 }
 ```
 
 Key principles applied:
-- Desk against back-right corner (typical office layout)
-- Filing cabinets along back wall
-- Clear pathway from door to desk
-- Visitor chair facing desk
-- Decorations in corners
+- Desk against the top wall, chair at the desk, visitor chair facing it
+- Filing cabinets and bookshelf along the left wall
+- Window on the top wall line; door in the bottom wall with open floor around it
+- Plant and coat rack in corners
 
-## EXAMPLE 2: Diner Interior (250x200 units)
-Scene: "A classic 1960s diner with a long counter and booths"
+## EXAMPLE 2: Diner (example room 12 x 10 m, two rooms)
+Scene: "A classic diner with a counter, booths and a kitchen behind a wall"
 
 ```json
 {
   "rooms": [
-    {
-      "id": "main_floor",
-      "name": "Dining Area",
-      "x": 10, "y": 10,
-      "width": 180, "height": 180
-    },
-    {
-      "id": "kitchen",
-      "name": "Kitchen",
-      "x": 190, "y": 80,
-      "width": 50, "height": 110
-    }
+    {"id": "dining", "name": "Dining Area", "x": 0, "y": 0, "width": 8, "height": 10},
+    {"id": "kitchen", "name": "Kitchen", "x": 8, "y": 0, "width": 4, "height": 10}
   ],
   "walls": [
-    {"id": "exterior_south", "start": [10, 10], "end": [240, 10], "has_door": true, "door_position": 0.3},
-    {"id": "exterior_west", "start": [10, 10], "end": [10, 190], "has_door": false},
-    {"id": "exterior_north", "start": [10, 190], "end": [240, 190], "has_door": false},
-    {"id": "exterior_east", "start": [240, 10], "end": [240, 190], "has_door": false},
-    {"id": "kitchen_wall", "start": [190, 80], "end": [190, 190], "has_door": true, "door_position": 0.2}
+    {"id": "top_wall", "start": [0, 0], "end": [12, 0], "has_door": false},
+    {"id": "bottom_wall", "start": [0, 10], "end": [12, 10], "has_door": true, "door_position": 0.25},
+    {"id": "left_wall", "start": [0, 0], "end": [0, 10], "has_door": false},
+    {"id": "right_wall", "start": [12, 0], "end": [12, 10], "has_door": false},
+    {"id": "kitchen_wall", "start": [8, 0], "end": [8, 10], "has_door": true, "door_position": 0.5}
   ],
   "furniture": [
-    {"name": "Counter", "x": 140, "y": 130, "width": 80, "height": 15, "type": "furniture"},
-    {"name": "Counter Stool", "x": 110, "y": 115, "width": 8, "height": 8, "type": "furniture"},
-    {"name": "Counter Stool", "x": 125, "y": 115, "width": 8, "height": 8, "type": "furniture"},
-    {"name": "Counter Stool", "x": 140, "y": 115, "width": 8, "height": 8, "type": "furniture"},
-    {"name": "Counter Stool", "x": 155, "y": 115, "width": 8, "height": 8, "type": "furniture"},
-    {"name": "Counter Stool", "x": 170, "y": 115, "width": 8, "height": 8, "type": "furniture"},
-    {"name": "Booth", "x": 30, "y": 160, "width": 35, "height": 25, "type": "furniture"},
-    {"name": "Booth", "x": 75, "y": 160, "width": 35, "height": 25, "type": "furniture"},
-    {"name": "Booth", "x": 30, "y": 50, "width": 35, "height": 25, "type": "furniture"},
-    {"name": "Booth", "x": 75, "y": 50, "width": 35, "height": 25, "type": "furniture"},
-    {"name": "Jukebox", "x": 25, "y": 100, "width": 15, "height": 20, "type": "equipment"},
-    {"name": "Cash Register", "x": 175, "y": 145, "width": 12, "height": 10, "type": "equipment"},
-    {"name": "Pie Display", "x": 160, "y": 145, "width": 15, "height": 10, "type": "decoration"}
+    {"name": "Window", "x": 0, "y": 7, "width": 0.2, "height": 1.5, "type": "window"},
+    {"name": "Counter", "x": 4, "y": 1, "width": 2.5, "height": 0.8, "type": "furniture"},
+    {"name": "Counter Stool", "x": 4.4, "y": 2.2, "width": 0.6, "height": 0.6, "type": "furniture"},
+    {"name": "Counter Stool", "x": 5.4, "y": 2.2, "width": 0.6, "height": 0.6, "type": "furniture"},
+    {"name": "Booth", "x": 1, "y": 1, "width": 1.6, "height": 1.2, "type": "furniture"},
+    {"name": "Booth", "x": 1, "y": 3, "width": 1.6, "height": 1.2, "type": "furniture"},
+    {"name": "Booth", "x": 1, "y": 5, "width": 1.6, "height": 1.2, "type": "furniture"},
+    {"name": "Jukebox", "x": 6.8, "y": 8.2, "width": 0.8, "height": 0.8, "type": "equipment"},
+    {"name": "Sink", "x": 8.2, "y": 1, "width": 1, "height": 0.7, "type": "equipment"},
+    {"name": "Stove", "x": 9.5, "y": 1, "width": 1.2, "height": 0.8, "type": "equipment"},
+    {"name": "Fridge", "x": 9.8, "y": 7.6, "width": 1, "height": 0.9, "type": "equipment"}
   ]
 }
 ```
 
 Key principles applied:
-- Counter runs horizontally, stools in front
-- Booths along walls (left side)
-- Clear aisle down the center
-- Kitchen separated by wall with service door
-- Jukebox against wall, not blocking traffic
-
-## EXAMPLE 3: Warehouse (250x200 units)
-Scene: "An industrial warehouse with loading docks"
-
-```json
-{
-  "rooms": [
-    {
-      "id": "main_floor",
-      "name": "Warehouse Floor",
-      "x": 10, "y": 10,
-      "width": 200, "height": 180
-    },
-    {
-      "id": "office",
-      "name": "Foreman Office",
-      "x": 210, "y": 130,
-      "width": 30, "height": 60
-    }
-  ],
-  "walls": [
-    {"id": "loading_dock", "start": [10, 10], "end": [210, 10], "has_door": true, "door_position": 0.5},
-    {"id": "office_wall", "start": [210, 130], "end": [210, 190], "has_door": true, "door_position": 0.5}
-  ],
-  "furniture": [
-    {"name": "Pallet Rack", "x": 40, "y": 160, "width": 50, "height": 20, "type": "furniture"},
-    {"name": "Pallet Rack", "x": 100, "y": 160, "width": 50, "height": 20, "type": "furniture"},
-    {"name": "Pallet Rack", "x": 160, "y": 160, "width": 40, "height": 20, "type": "furniture"},
-    {"name": "Pallet Rack", "x": 40, "y": 100, "width": 50, "height": 20, "type": "furniture"},
-    {"name": "Pallet Rack", "x": 100, "y": 100, "width": 50, "height": 20, "type": "furniture"},
-    {"name": "Forklift", "x": 180, "y": 50, "width": 20, "height": 30, "type": "vehicle"},
-    {"name": "Shipping Crates", "x": 50, "y": 40, "width": 30, "height": 25, "type": "container"},
-    {"name": "Shipping Crates", "x": 90, "y": 40, "width": 25, "height": 20, "type": "container"},
-    {"name": "Work Bench", "x": 220, "y": 50, "width": 20, "height": 15, "type": "furniture"},
-    {"name": "Desk", "x": 220, "y": 160, "width": 15, "height": 12, "type": "furniture"},
-    {"name": "Chair", "x": 218, "y": 148, "width": 8, "height": 8, "type": "furniture"}
-  ]
-}
-```
-
-Key principles applied:
-- Pallet racks in rows with aisles between
-- Loading area near entrance (south)
-- Forklift parked near loading area
-- Office in corner with own door
-- Work bench near office for quick tasks
-
-## EXAMPLE 4: Bedroom (250x200 units)
-Scene: "A modest bedroom in a 1960s apartment"
-
-```json
-{
-  "rooms": [
-    {
-      "id": "bedroom",
-      "name": "Bedroom",
-      "x": 10, "y": 10,
-      "width": 230, "height": 180
-    }
-  ],
-  "walls": [
-    {"id": "north_wall", "start": [10, 190], "end": [240, 190], "has_door": false},
-    {"id": "south_wall", "start": [10, 10], "end": [240, 10], "has_door": true, "door_position": 0.8},
-    {"id": "east_wall", "start": [240, 10], "end": [240, 190], "has_door": false},
-    {"id": "west_wall", "start": [10, 10], "end": [10, 190], "has_door": false}
-  ],
-  "furniture": [
-    {"name": "Double Bed", "x": 70, "y": 160, "width": 50, "height": 60, "type": "furniture"},
-    {"name": "Nightstand", "x": 30, "y": 155, "width": 15, "height": 15, "type": "furniture"},
-    {"name": "Nightstand", "x": 130, "y": 155, "width": 15, "height": 15, "type": "furniture"},
-    {"name": "Wardrobe", "x": 210, "y": 150, "width": 25, "height": 35, "type": "furniture"},
-    {"name": "Dresser", "x": 210, "y": 80, "width": 25, "height": 20, "type": "furniture"},
-    {"name": "Mirror", "x": 215, "y": 105, "width": 15, "height": 3, "type": "decoration"},
-    {"name": "Desk", "x": 30, "y": 60, "width": 30, "height": 18, "type": "furniture"},
-    {"name": "Chair", "x": 35, "y": 40, "width": 10, "height": 10, "type": "furniture"},
-    {"name": "Lamp", "x": 32, "y": 168, "width": 6, "height": 6, "type": "decoration"},
-    {"name": "Rug", "x": 70, "y": 90, "width": 40, "height": 30, "type": "decoration"}
-  ]
-}
-```
-
-Key principles applied:
-- Bed against back wall, centered or offset
-- Nightstands flanking bed
-- Wardrobe against side wall
-- Desk in corner for work area
-- Clear path from door to bed
+- The two rooms together cover the whole 12 x 10 m; the kitchen wall runs along their shared edge
+- Counter against the top wall, stools in front of it
+- Booths along the left wall, window on the left wall line
+- Open floor around the front door and the kitchen door
 """
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -387,122 +310,69 @@ Key principles applied:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 EXTERIOR_LAYOUT_EXAMPLES = """
-## EXAMPLE 1: Back Alley (250x200 units)
+## EXAMPLE 1: Back Alley (example area 20 x 10 m)
 Scene: "A narrow back alley between two buildings, dimly lit with scattered debris"
 
 ```json
 {
   "rooms": [
-    {
-      "id": "alley",
-      "name": "Back Alley",
-      "x": 10, "y": 10,
-      "width": 230, "height": 180
-    }
+    {"id": "alley", "name": "Back Alley", "x": 0, "y": 0, "width": 20, "height": 10}
   ],
   "walls": [
-    {"id": "building_west", "start": [10, 10], "end": [10, 190], "has_door": true, "door_position": 0.3},
-    {"id": "building_east", "start": [240, 10], "end": [240, 190], "has_door": true, "door_position": 0.7}
+    {"id": "building_top", "start": [0, 0], "end": [20, 0], "has_door": true, "door_position": 0.3},
+    {"id": "building_bottom", "start": [0, 10], "end": [20, 10], "has_door": true, "door_position": 0.7}
   ],
   "furniture": [
-    {"name": "Dumpster", "x": 30, "y": 160, "width": 35, "height": 25, "type": "container"},
-    {"name": "Trash Bags", "x": 70, "y": 165, "width": 15, "height": 12, "type": "debris"},
-    {"name": "Wooden Crates", "x": 200, "y": 50, "width": 25, "height": 20, "type": "container"},
-    {"name": "Cardboard Boxes", "x": 210, "y": 80, "width": 18, "height": 15, "type": "debris"},
-    {"name": "Fire Escape Ladder", "x": 25, "y": 80, "width": 10, "height": 40, "type": "structure"},
-    {"name": "Puddle", "x": 120, "y": 100, "width": 30, "height": 20, "type": "terrain"},
-    {"name": "Broken Pipe", "x": 35, "y": 120, "width": 8, "height": 25, "type": "debris"},
-    {"name": "Streetlight", "x": 125, "y": 25, "width": 8, "height": 8, "type": "lighting"},
-    {"name": "Manhole Cover", "x": 125, "y": 150, "width": 15, "height": 15, "type": "structure"}
+    {"name": "Window", "x": 9, "y": 9.8, "width": 1.5, "height": 0.2, "type": "window"},
+    {"name": "Dumpster", "x": 1.5, "y": 1, "width": 2, "height": 1.2, "type": "container"},
+    {"name": "Trash Bags", "x": 3.8, "y": 1, "width": 1, "height": 0.8, "type": "debris"},
+    {"name": "Fire Escape Ladder", "x": 9, "y": 1, "width": 0.6, "height": 2, "type": "structure"},
+    {"name": "Manhole Cover", "x": 8, "y": 4.4, "width": 0.8, "height": 0.8, "type": "terrain"},
+    {"name": "Puddle", "x": 11, "y": 4.5, "width": 1.5, "height": 1, "type": "terrain"},
+    {"name": "Streetlight", "x": 5, "y": 8.2, "width": 0.6, "height": 0.6, "type": "lighting"},
+    {"name": "Wooden Crates", "x": 16, "y": 7.8, "width": 1.2, "height": 1, "type": "container"},
+    {"name": "Cardboard Boxes", "x": 17.6, "y": 7.6, "width": 1, "height": 0.8, "type": "debris"}
   ]
 }
 ```
 
 Key principles applied:
-- Walls represent building facades on sides (not enclosed)
-- Dumpsters and debris along walls
-- Clear path down center for movement
-- Streetlight for atmosphere
-- Urban debris scattered realistically
+- Walls are the two building facades on the top and bottom lines; the ends of the alley are open
+- Dumpster, bags and crates along the facades
+- Clear lane down the middle
+- Window on the bottom facade line
 
-## EXAMPLE 2: City Street (250x200 units)
-Scene: "A busy city street with storefronts and pedestrian traffic"
+## EXAMPLE 2: Rooftop (example area 12 x 10 m)
+Scene: "A flat rooftop with HVAC machines and a water tank"
 
 ```json
 {
   "rooms": [
-    {
-      "id": "street",
-      "name": "City Street",
-      "x": 10, "y": 10,
-      "width": 230, "height": 180
-    }
+    {"id": "rooftop", "name": "Rooftop", "x": 0, "y": 0, "width": 12, "height": 10}
   ],
   "walls": [
-    {"id": "storefronts_north", "start": [10, 190], "end": [240, 190], "has_door": true, "door_position": 0.3},
-    {"id": "storefronts_south", "start": [10, 10], "end": [240, 10], "has_door": true, "door_position": 0.6}
+    {"id": "parapet_top", "start": [0, 0], "end": [12, 0], "has_door": false},
+    {"id": "parapet_bottom", "start": [0, 10], "end": [12, 10], "has_door": false},
+    {"id": "parapet_left", "start": [0, 0], "end": [0, 10], "has_door": false},
+    {"id": "parapet_right", "start": [12, 0], "end": [12, 10], "has_door": false}
   ],
   "furniture": [
-    {"name": "Street Lamp", "x": 50, "y": 30, "width": 8, "height": 8, "type": "lighting"},
-    {"name": "Street Lamp", "x": 150, "y": 30, "width": 8, "height": 8, "type": "lighting"},
-    {"name": "Street Lamp", "x": 50, "y": 170, "width": 8, "height": 8, "type": "lighting"},
-    {"name": "Street Lamp", "x": 150, "y": 170, "width": 8, "height": 8, "type": "lighting"},
-    {"name": "Bench", "x": 80, "y": 165, "width": 25, "height": 10, "type": "furniture"},
-    {"name": "Trash Can", "x": 110, "y": 168, "width": 10, "height": 10, "type": "container"},
-    {"name": "Newsstand", "x": 200, "y": 25, "width": 20, "height": 15, "type": "structure"},
-    {"name": "Phone Booth", "x": 30, "y": 165, "width": 12, "height": 12, "type": "structure"},
-    {"name": "Fire Hydrant", "x": 180, "y": 170, "width": 8, "height": 8, "type": "structure"},
-    {"name": "Parked Car", "x": 125, "y": 80, "width": 40, "height": 20, "type": "vehicle"},
-    {"name": "Parked Car", "x": 125, "y": 120, "width": 40, "height": 20, "type": "vehicle"}
+    {"name": "Stairwell Hut", "x": 1, "y": 1, "width": 2, "height": 2, "type": "structure"},
+    {"name": "Pigeon Coop", "x": 4.5, "y": 1, "width": 2, "height": 1, "type": "structure"},
+    {"name": "HVAC Unit", "x": 8.6, "y": 1, "width": 2.4, "height": 1.6, "type": "equipment"},
+    {"name": "Antenna", "x": 10.2, "y": 4.5, "width": 0.6, "height": 0.6, "type": "equipment"},
+    {"name": "Tarp-Covered Crates", "x": 5, "y": 4.5, "width": 1.2, "height": 1, "type": "container"},
+    {"name": "HVAC Unit", "x": 8.6, "y": 7, "width": 2, "height": 2, "type": "equipment"},
+    {"name": "Water Tank", "x": 1, "y": 6.6, "width": 2.4, "height": 2.4, "type": "structure"},
+    {"name": "Vent Shaft", "x": 5, "y": 8, "width": 0.8, "height": 0.8, "type": "equipment"}
   ]
 }
 ```
 
 Key principles applied:
-- Walls represent building facades (storefronts)
-- Street furniture along sidewalks (benches, lamps, hydrants)
-- Parked cars in road area (center)
-- Clear pedestrian paths along edges
-- Urban amenities (newsstand, phone booth)
-
-## EXAMPLE 3: Rooftop (250x200 units)
-Scene: "A flat rooftop with HVAC units and a water tower"
-
-```json
-{
-  "rooms": [
-    {
-      "id": "rooftop",
-      "name": "Rooftop",
-      "x": 10, "y": 10,
-      "width": 230, "height": 180
-    }
-  ],
-  "walls": [
-    {"id": "parapet_north", "start": [10, 190], "end": [240, 190], "has_door": false},
-    {"id": "parapet_south", "start": [10, 10], "end": [240, 10], "has_door": false},
-    {"id": "parapet_east", "start": [240, 10], "end": [240, 190], "has_door": false},
-    {"id": "parapet_west", "start": [10, 10], "end": [10, 190], "has_door": false}
-  ],
-  "furniture": [
-    {"name": "HVAC Unit", "x": 180, "y": 150, "width": 40, "height": 30, "type": "equipment"},
-    {"name": "HVAC Unit", "x": 180, "y": 50, "width": 35, "height": 25, "type": "equipment"},
-    {"name": "Water Tower", "x": 50, "y": 140, "width": 35, "height": 35, "type": "structure"},
-    {"name": "Roof Access Door", "x": 30, "y": 30, "width": 20, "height": 25, "type": "structure"},
-    {"name": "Ventilation Shaft", "x": 100, "y": 160, "width": 15, "height": 15, "type": "equipment"},
-    {"name": "Antenna Array", "x": 210, "y": 100, "width": 12, "height": 12, "type": "equipment"},
-    {"name": "Pigeon Coop", "x": 120, "y": 40, "width": 20, "height": 15, "type": "structure"},
-    {"name": "Tarp-Covered Crates", "x": 60, "y": 80, "width": 25, "height": 20, "type": "container"}
-  ]
-}
-```
-
-Key principles applied:
-- Parapet walls on all sides (low walls, no doors)
-- HVAC equipment in corners
-- Water tower as major landmark
-- Roof access structure
-- Open center area for movement
+- Low parapet walls on all four lines, no doors; the stairwell hut is the way in
+- HVAC machines and the water tank in corners
+- Open middle for movement
 """
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -511,42 +381,17 @@ Key principles applied:
 
 EXTERIOR_DESIGN_PRINCIPLES = """
 ## EXTERIOR LAYOUT PRINCIPLES FOR REALISTIC OUTDOOR SPACES
+- Street furniture (lamps, benches, hydrants) runs along the building facades
+- Trash, crates and puddles are scattered naturally, not in rows
+- Large items (dumpsters, vehicles, structures) act as landmarks
+- Objects never block the main lane entirely
 
-### 1. OUTDOOR ELEMENT PLACEMENT
-- **Along Edges**: Street furniture (lamps, benches, hydrants) along building facades
-- **Scattered Debris**: Trash, crates, puddles placed organically, not in rows
-- **Clear Pathways**: Main walking/driving areas in center
-- **Landmarks**: Large items (dumpsters, vehicles, structures) as reference points
-
-### 2. STREET/ALLEY FLOW
-- **Sidewalks**: 30-50 units along building edges
-- **Road/Path**: Center area for vehicles or main foot traffic
-- **Obstacles**: Debris and objects should NOT block the main path entirely
-
-### 3. SCALE GUIDELINES (for 250x200 unit outdoor areas)
-- **Small items** (trash cans, hydrants, lamps): 8-15 units
-- **Medium items** (benches, crates, phone booths): 15-30 units
-- **Large items** (dumpsters, vehicles, structures): 30-50 units
-- **Edge margin**: Keep 10-20 units from map edges
-
-### 4. EXTERIOR-SPECIFIC ELEMENTS
+Typical outdoor elements:
 - **Lighting**: Streetlights, neon signs, building lights
 - **Urban debris**: Trash bags, cardboard, puddles, broken items
 - **Structures**: Fire escapes, phone booths, newsstands, bus stops
 - **Vehicles**: Parked cars, motorcycles, delivery trucks
 - **Terrain**: Puddles, grates, manhole covers, curbs
-
-### 5. WALLS IN EXTERIOR SPACES
-- Walls represent BUILDING FACADES, not enclosed rooms
-- Alleys: walls on 2 sides (buildings on left and right)
-- Streets: walls on 2 sides (storefronts on north and south)
-- Rooftops: low parapet walls on all 4 sides
-- Parks: may have NO walls (open space)
-
-### 6. COORDINATE SYSTEM
-- Origin (0,0) is TOP-LEFT of the map
-- X increases going RIGHT
-- Y increases going DOWN
 """
 
 
@@ -556,37 +401,18 @@ EXTERIOR_DESIGN_PRINCIPLES = """
 
 DESIGN_PRINCIPLES = """
 ## INTERIOR DESIGN PRINCIPLES FOR REALISTIC LAYOUTS
-
-### 1. FURNITURE PLACEMENT RULES
-- **Against Walls**: Large furniture (beds, desks, wardrobes, counters) should be against walls
-- **Clear Pathways**: Always leave walking space (at least 30 units) from door to key areas
+- **Against Walls**: Large furniture (beds, desks, wardrobes, counters) stands against walls
 - **Functional Groupings**: Related items together (bed + nightstands, desk + chair)
+- **Activity Zones**: Group furniture by function and spread the groups over the room
 - **Corner Usage**: Corners are good for storage, plants, lamps, waste bins
 
-### 2. ROOM FLOW
-- **Entry Zone**: Keep area near door clear (30-50 units)
-- **Activity Zones**: Group furniture by function
-- **Traffic Lanes**: Main paths should be 30-50 units wide
-- **Dead Zones**: Corners and edges for storage/decoration
-
-### 3. SCALE GUIDELINES (for 250x200 unit rooms)
-- **Small furniture** (chairs, stools, lamps): 8-15 units
-- **Medium furniture** (desks, nightstands): 15-30 units
-- **Large furniture** (beds, counters, wardrobes): 30-60 units
-- **Wall margin**: Keep furniture 10-20 units from walls (not flush)
-
-### 4. COMMON MISTAKES TO AVOID
-- ❌ Furniture floating in center of room
+Common mistakes to avoid:
+- ❌ Large furniture standing alone in the middle of the room
 - ❌ Blocking the entrance/door
 - ❌ Items overlapping each other
 - ❌ No clear walking paths
 - ❌ Everything in a straight line
-- ❌ Ignoring corners (they should have something)
-
-### 5. COORDINATE SYSTEM
-- Origin (0,0) is TOP-LEFT of the map
-- X increases going RIGHT
-- Y increases going DOWN
+- ❌ Empty corners
 """
 
 
@@ -715,24 +541,42 @@ class LLMLayoutGenerator:
     def _build_interior_prompt(self, scene_description: str, location_name: str, 
                                 location_type: str, zones_str: str) -> str:
         """Build prompt for interior locations."""
-        min_dim = max(1.0, min(float(self.width), float(self.height)))
-        edge_margin = max(0.8, min(4.0, min_dim * 0.10))
-        near_wall_band = max(1.2, min(6.0, min_dim * 0.18))
-        entry_clearance = max(1.5, min(6.0, min_dim * 0.22))
+        w, h = _num(self.width), _num(self.height)
+        rules = layout_rules(self.width, self.height)
+        m, band, door, cap = rules["clearance"], rules["wall_band"], rules["door_space"], rules["size_cap"]
+        x_max, y_max = float(self.width) - m, float(self.height) - m
         return f"""You are an interior designer and spatial layout expert. Generate a realistic room layout for a simulation.
 
 ## LOCATION DETAILS
 - **Name**: {location_name}
 - **Type**: {location_type}
-- **Dimensions**: {self.width} x {self.height} units
+- **Size**: {w} m x {h} m
 - **Description**: {scene_description}
 {zones_str}
 
-IMPORTANT: 1 unit = 1 meter. All width/height values must be physically plausible.
+{self._coordinates_text()}
+
+## RULES FOR YOUR ROOM
+These rules use your room's own numbers, and all of them can be met at the same time.
+1. **ROOMS**: A single room is x 0, y 0, width {w}, height {h}. Several rooms (zones) together cover exactly 0 to {w} in x and 0 to {h} in y, without overlapping.
+2. **WALLS**: Each wall is a straight line from "start" to "end". Outer walls lie on the four wall lines above; an inner wall runs along the edge two rooms share. A door is set on a wall with "has_door": true and "door_position" from 0 to 1 (the fraction of the way from "start" to "end").
+3. **CLEARANCE (furniture only)**: Every furniture item lies fully inside {_num(m)} to {_num(x_max)} in x and {_num(m)} to {_num(y_max)} in y: x >= {_num(m)}, x + width <= {_num(x_max)}, y >= {_num(m)}, y + height <= {_num(y_max)}. No furniture crosses an inner wall.
+4. **DOORS AND WINDOWS sit ON a wall line**. A door is normally set on its wall (rule 2). If you also list a door, gate or window as an item, one side of it lies on the wall line: x = 0, x + width = {w}, y = 0 or y + height = {h}. Door, gate and window items are exempt from the clearance (rule 3), against-a-wall (rule 5) and door-space (rule 6) rules. Doors are about 1.0 m wide and 0.2-0.6 m deep; windows are 0.2 m deep.
+5. **AGAINST A WALL** means as close as the clearance allows. Wall furniture (desks, beds, shelves, counters, wardrobes) has one side within {_num(band)} m of the clearance line: x <= {_num(m + band)}, x + width >= {_num(x_max - band)}, y <= {_num(m + band)} or y + height >= {_num(y_max - band)}.
+6. **DOOR SPACE (furniture only; door, gate and window items are exempt)**: Keep at least {_num(door)} m of open floor around every door: no furniture closer than {_num(door)} m to the middle of a door.
+7. **SIZES (meters)**: No item is wider or deeper than {_num(cap)} m (a quarter of the room's shorter side); where a range below goes above {_num(cap)} m, stop at {_num(cap)} m. A range gives the item's longer side.
+   - Debris (bones, rubble, broken stone): usually 1-3m, rarely up to 4m (never room-filling)
+   - Small items (chairs, crates, bins, stools): 0.6-1.5m
+   - Medium items (tables, desks, terminals, cabinets): 1.2-3.0m
+   - Large items (beds, counters, shelves, racks): 2.0-4.5m
+8. **NO OVERLAP**: Furniture must NOT overlap (check positions AND sizes - an item at x = 2 with width 1.5 covers x = 2 to 3.5).
+9. **PATHS**: Leave a clear walking path from each door to the key areas and between furniture groups.
+10. **COUNT**: Include 6-10 furniture pieces for a lived-in feel (doors and windows do not count). Use fewer if the room cannot fit them under these rules; rule 11 comes first.
+11. **INCLUDE ALL OBJECTS MENTIONED IN THE SCENE DESCRIPTION** - this is the most important rule! If the mentioned objects cannot all fit under these rules, keep every mentioned object at the smallest size in its range, never larger than the size cap in rule 7, and drop unmentioned ones.
 
 {DESIGN_PRINCIPLES}
 
-## EXAMPLE LAYOUTS
+{self._examples_intro("room")}
 {LAYOUT_EXAMPLES}
 
 ## YOUR TASK
@@ -750,99 +594,108 @@ For example, if the description mentions:
 - "HEM canisters" → Include "HEM Canister Rack" or "Discarded HEM Canisters" as furniture
 - "biometric lock" → The storage unit should exist for the lock to be on
 
-**CRITICAL REQUIREMENTS:**
-1. **WALL MARGIN (dynamic)**: All furniture must be FULLY inside the room.
-   - Minimum X is {edge_margin:.1f} and maximum is {max(edge_margin, float(self.width) - edge_margin):.1f}
-   - Minimum Y is {edge_margin:.1f} and maximum is {max(edge_margin, float(self.height) - edge_margin):.1f}
-   Interpret furniture `x,y` as the TOP-LEFT corner of the item rectangle.
-2. **SIZE LIMITS (meters)**: Keep object sizes physically plausible.
-   - Debris (bones, rubble, broken stone): usually 1-3m, rarely up to 4m (never room-filling)
-   - Small items (chairs, crates, bins, stools): 0.6-1.5m
-   - Medium items (tables, desks, terminals, cabinets): 1.2-3.0m
-   - Large items (beds, counters, shelves, racks): 2.0-4.5m
-   - Doors/portals: ~1.0m wide, 0.2-0.6m deep
-   - No single object should exceed ~25% of the room width/height.
-3. Furniture must NOT overlap (check positions AND sizes - item at x=50 with width=30 extends to x=80)
-4. Leave clear pathways from entrance to key areas
-5. **INCLUDE ALL OBJECTS MENTIONED IN THE SCENE DESCRIPTION** - this is the most important rule!
-6. **FURNITURE PLACEMENT:**
-   - Wall furniture (desks, beds, shelves): Place with X in [{edge_margin:.1f}..{(edge_margin + near_wall_band):.1f}] OR X in [{max(edge_margin, float(self.width) - edge_margin - near_wall_band):.1f}..{max(edge_margin, float(self.width) - edge_margin):.1f}] for wall-adjacent placement
-   - Keep the entrance/exit approach clear: reserve at least {entry_clearance:.1f}m of open space around the main door/exit area
-   - DISTRIBUTE furniture across the ENTIRE room (use multiple corners/edges)
-   - Leave walking paths between furniture groups
-7. Include 6-10 furniture pieces for a lived-in feel
-8. Use the coordinate system: (0,0) is TOP-LEFT, Y increases DOWNWARD
-
 **OUTPUT FORMAT:**
-Return ONLY valid JSON in this exact format:
+Return ONLY valid JSON in this exact format (the numbers shown are for your room):
 ```json
 {{
   "rooms": [
-    {{"id": "room_id", "name": "Room Name", "x": 10, "y": 10, "width": 230, "height": 180}}
+    {{"id": "room_id", "name": "Room Name", "x": 0, "y": 0, "width": {w}, "height": {h}}}
   ],
   "walls": [
-    {{"id": "wall_id", "start": [x1, y1], "end": [x2, y2], "has_door": true, "door_position": 0.5}}
+    {{"id": "top_wall", "start": [0, 0], "end": [{w}, 0], "has_door": false}},
+    {{"id": "bottom_wall", "start": [0, {h}], "end": [{w}, {h}], "has_door": true, "door_position": 0.5}},
+    {{"id": "left_wall", "start": [0, 0], "end": [0, {h}], "has_door": false}},
+    {{"id": "right_wall", "start": [{w}, 0], "end": [{w}, {h}], "has_door": false}}
   ],
   "furniture": [
-    {{"name": "Item Name", "x": 100, "y": 150, "width": 30, "height": 20, "type": "furniture"}}
+    {{"name": "Item Name", "x": {_num(m)}, "y": {_num(m)}, "width": {_num(min(1.2, cap))}, "height": {_num(min(0.8, cap))}, "type": "furniture"}}
   ]
 }}
 ```
 
 Generate the layout now:"""
 
+    def _coordinates_text(self) -> str:
+        """The one statement of scale and coordinates, in this space's own numbers."""
+        w, h = _num(self.width), _num(self.height)
+        return f"""## COORDINATES (the only scale for your answer)
+- This space is {w} m wide (x) and {h} m deep (y). 1 unit = 1 meter; every number in your answer uses this scale.
+- (0, 0) is the top-left corner; x grows to the right, y grows downward.
+- The outer walls are exactly the lines x = 0 (left), x = {w} (right), y = 0 (top) and y = {h} (bottom).
+- In "rooms" and "furniture", x and y are the TOP-LEFT corner of the rectangle; it covers x to x + width and y to y + height."""
+
+    def _examples_intro(self, space: str) -> str:
+        """Says the examples have their own size and must not be copied."""
+        rules = layout_rules(*EXAMPLE_ROOM)
+        if space == "room":
+            numbers = (f"the clearance is {_num(rules['clearance'])} m, the wall band {_num(rules['wall_band'])} m, "
+                       f"the door space {_num(rules['door_space'])} m and the size cap {_num(rules['size_cap'])} m")
+        else:
+            numbers = f"the clearance is {_num(rules['clearance'])} m and the size cap {_num(rules['size_cap'])} m"
+        return f"""## EXAMPLE LAYOUTS (example spaces, NOT your {space})
+Each example has its own size, given in its title; all of them have a shorter side of {_num(min(EXAMPLE_ROOM))} m, so for them {numbers}. They follow every rule above with those numbers. Your {space} is {_num(self.width)} m x {_num(self.height)} m: take every number from the rules for your {space} and never copy the examples' coordinates."""
+
     def _build_exterior_prompt(self, scene_description: str, location_name: str,
                                 location_type: str, zones_str: str) -> str:
         """Build prompt for exterior/outdoor locations."""
-        min_dim = max(1.0, min(float(self.width), float(self.height)))
-        edge_margin = max(0.8, min(6.0, min_dim * 0.10))
+        w, h = _num(self.width), _num(self.height)
+        rules = layout_rules(self.width, self.height)
+        m, cap = rules["clearance"], rules["size_cap"]
+        x_max, y_max = float(self.width) - m, float(self.height) - m
         return f"""You are an urban planner and outdoor space designer. Generate a realistic EXTERIOR layout for a simulation.
 
 ## LOCATION DETAILS
 - **Name**: {location_name}
 - **Type**: {location_type} (OUTDOOR/EXTERIOR)
-- **Dimensions**: {self.width} x {self.height} units
+- **Size**: {w} m x {h} m
 - **Description**: {scene_description}
 {zones_str}
 
+{self._coordinates_text()}
+
+## RULES FOR YOUR AREA
+These rules use your area's own numbers, and all of them can be met at the same time.
+1. **AREAS**: A single area is x 0, y 0, width {w}, height {h}. Several areas (zones) together cover exactly 0 to {w} in x and 0 to {h} in y, without overlapping.
+2. **THIS IS AN OUTDOOR SPACE - NOT AN ENCLOSED ROOM:** Walls are BUILDING FACADES or boundaries. Each wall is a straight line from "start" to "end" on one of the four wall lines above; an open side has no wall.
+   - For streets/alleys: walls on 2 opposite sides only (left and right OR top and bottom)
+   - For rooftops: low parapet walls on all 4 sides
+   - For parks/plazas: minimal or NO walls
+   A door in a facade is set with "has_door": true and "door_position" from 0 to 1 (the fraction of the way from "start" to "end").
+3. **CLEARANCE (outdoor objects only)**: Every object in "furniture" lies fully inside {_num(m)} to {_num(x_max)} in x and {_num(m)} to {_num(y_max)} in y: x >= {_num(m)}, x + width <= {_num(x_max)}, y >= {_num(m)}, y + height <= {_num(y_max)}.
+4. **DOORS AND WINDOWS sit ON a wall line**. If you list a door, gate or window as an item, one side of it lies on the wall line: x = 0, x + width = {w}, y = 0 or y + height = {h}. Door, gate and window items are exempt from the clearance (rule 3) and placement (rule 7) rules.
+5. **SIZES (meters)**: No object is wider or deeper than {_num(cap)} m (a quarter of the area's shorter side); where a range below goes above {_num(cap)} m, stop at {_num(cap)} m. A range gives the item's longer side.
+   - Small items (trash cans, hydrants, lamps): 0.6-1.5m
+   - Medium items (benches, crates, phone booths): 1.0-2.5m
+   - Large items (dumpsters, vehicles, structures): 2.0-5.0m
+6. Objects must NOT overlap (check positions and sizes)
+7. **OUTDOOR ELEMENT PLACEMENT:**
+   - DUMPSTERS, CRATES, DEBRIS → Along building walls/edges
+   - STREETLIGHTS, BENCHES, HYDRANTS → Along sidewalk areas (near the facades)
+   - VEHICLES → Parked at the side of the road or in parking areas, not across the main lane
+   - PUDDLES, MANHOLES, GRATES → Scattered in walkable areas
+   - Keep a clear lane through the middle for foot/vehicle traffic
+8. Include 6-12 outdoor elements for a realistic urban feel (doors, gates and windows do not count); use fewer if the area cannot fit them under these rules
+
 {EXTERIOR_DESIGN_PRINCIPLES}
 
-## EXAMPLE EXTERIOR LAYOUTS
+{self._examples_intro("area")}
 {EXTERIOR_LAYOUT_EXAMPLES}
 
 ## YOUR TASK
 Generate a realistic OUTDOOR layout for "{location_name}" based on the description.
 
-**CRITICAL REQUIREMENTS FOR EXTERIOR SPACES:**
-1. All coordinates must be within bounds ({edge_margin:.1f} to {max(edge_margin, float(self.width) - edge_margin):.1f} for X, {edge_margin:.1f} to {max(edge_margin, float(self.height) - edge_margin):.1f} for Y)
-2. Objects must NOT overlap (check positions and sizes)
-3. **THIS IS AN OUTDOOR SPACE - NOT AN ENCLOSED ROOM:**
-   - Walls represent BUILDING FACADES or boundaries, NOT enclosed rooms
-   - For streets/alleys: walls on 2 sides only (buildings on left/right OR north/south)
-   - For rooftops: low parapet walls on all 4 sides
-   - For parks/plazas: minimal or NO walls
-4. **OUTDOOR ELEMENT PLACEMENT:**
-   - DUMPSTERS, CRATES, DEBRIS → Along building walls/edges
-   - STREETLIGHTS, BENCHES, HYDRANTS → Along sidewalk areas (near edges)
-   - VEHICLES → In road/parking areas (center for streets)
-   - PUDDLES, MANHOLES, GRATES → Scattered in walkable areas
-   - Keep CENTER relatively clear for main foot/vehicle traffic
-5. Include 6-12 outdoor elements for a realistic urban feel
-6. Use the coordinate system: (0,0) is TOP-LEFT, Y increases DOWNWARD
-
 **OUTPUT FORMAT:**
-Return ONLY valid JSON in this exact format:
+Return ONLY valid JSON in this exact format (the numbers shown are for your area):
 ```json
 {{
   "rooms": [
-    {{"id": "area_id", "name": "Area Name", "x": 10, "y": 10, "width": 230, "height": 180}}
+    {{"id": "area_id", "name": "Area Name", "x": 0, "y": 0, "width": {w}, "height": {h}}}
   ],
   "walls": [
-    {{"id": "wall_id", "start": [x1, y1], "end": [x2, y2], "has_door": true, "door_position": 0.5}}
+    {{"id": "facade_top", "start": [0, 0], "end": [{w}, 0], "has_door": true, "door_position": 0.5}}
   ],
   "furniture": [
-    {{"name": "Dumpster", "x": 30, "y": 160, "width": 35, "height": 25, "type": "container"}},
-    {{"name": "Streetlight", "x": 125, "y": 25, "width": 8, "height": 8, "type": "lighting"}}
+    {{"name": "Dumpster", "x": {_num(m)}, "y": {_num(m)}, "width": {_num(min(2.0, cap))}, "height": {_num(min(1.2, cap))}, "type": "container"}}
   ]
 }}
 ```
@@ -863,7 +716,7 @@ Generate the EXTERIOR layout now:"""
         content = []
         
         # Add instruction about the reference images
-        intro = """I'm providing reference images of GOOD room layouts. Study these examples:
+        intro = """I'm providing reference images of GOOD room layouts. They show style only: their scale and coordinates are not your room's, so take every number from the text below. Study these examples:
 - Notice how furniture is placed AGAINST WALLS, not floating in the center
 - Notice clear PATHWAYS from doors to key areas
 - Notice FUNCTIONAL GROUPINGS (desk+chair, bed+nightstand)
