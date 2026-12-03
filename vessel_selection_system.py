@@ -215,6 +215,13 @@ class VesselSelectionSystem:
         """
         Generate three different UA character options using the creator agent
         Ensures each character has a DIFFERENT occupation for varied experiences
+
+        Faster start (card #398): the options are made at the same time. On the
+        first try no option sees the others' cities or jobs; today's duplicate
+        checks then run in option order 1 -> 2 -> 3, and an option that clashes
+        with an earlier one is made again with today's full prompt (the cities
+        and jobs already used). REALITAS_PARALLEL_START=0 makes them one after
+        another, each seeing the ones before it, as before.
         
         Returns list of character data dictionaries
         """
@@ -308,7 +315,14 @@ class VesselSelectionSystem:
             },
         ]
         
-        for i in range(num_options):
+        def make_option(i, used_occupations, used_locations, used_factions):
+            """Make option i (0-based) as before card #398. Returns its vessel data, or None if every attempt failed.
+
+            used_occupations, used_locations and used_factions hold the options accepted
+            before this one: the prompt and the duplicate checks see them, and this
+            option is added to them when it is accepted.
+            """
+            nonlocal allowed_occupations
             self.logger.info(f"Generating character option {i+1}/{num_options}")
 
             forced_year = None
@@ -510,7 +524,6 @@ class VesselSelectionSystem:
 - Choose a DIFFERENT city/location from those already used
 - Do NOT invent modern or out-of-setting cities; only use locations explicitly supported by the WORLD CONTEXT"""
             
-            success = False
             for retry in range(max_retries_per_option):
                 try:
                     # Generate a unique character using the creator agent
@@ -656,9 +669,7 @@ class VesselSelectionSystem:
                         }
                     }
                     
-                    vessel_options.append(vessel_data)
-                    success = True
-                    break  # Success, move to next option
+                    return vessel_data  # Success, move to next option
                     
                 except Exception as e:
                     if retry < max_retries_per_option - 1:
@@ -667,11 +678,77 @@ class VesselSelectionSystem:
                     else:
                         self.logger.error(f"Error generating character option {i+1}: {e}")
             
-            if not success:
-                self.logger.warning(f"Failed to generate character option {i+1} after {max_retries_per_option} attempts")
-        
+            self.logger.warning(f"Failed to generate character option {i+1} after {max_retries_per_option} attempts")
+            return None
+
+        import parallel_calls
+
+        if not parallel_calls.switch_on():
+            # REALITAS_PARALLEL_START=0: one option after another, each seeing the ones before it.
+            for i in range(num_options):
+                vessel_data = make_option(i, used_occupations, used_locations, used_factions)
+                if vessel_data is not None:
+                    vessel_options.append(vessel_data)
+        else:
+            # All options at the same time; none sees the others' cities or jobs on this first try.
+            first_tries = parallel_calls.run_together(
+                [lambda i=i: make_option(i, set(), set(), set()) for i in range(num_options)],
+                name="vessel-option",
+            )
+            # Today's duplicate checks, in option order 1 -> 2 -> 3.
+            for i, vessel_data in enumerate(first_tries):
+                if vessel_data is None:
+                    continue  # every attempt failed (logged above): the option is left out, as before
+                if self._clashes_with_used(vessel_data, used_occupations, used_locations, used_factions,
+                                           allowed_factions, allowed_non_none_factions):
+                    self.logger.info(f"Vessel {i+1} clashes with an earlier option. Making it again...")
+                    remade = make_option(i, used_occupations, used_locations, used_factions)
+                    if remade is not None:
+                        vessel_data = remade
+                    else:
+                        # Every attempt to make it again failed: keep the valid first try (a duplicate
+                        # is accepted after the last attempt anyway) rather than lose the option.
+                        self.logger.warning(f"Vessel {i+1} could not be made again; keeping its first try")
+                        self._mark_used(vessel_data, used_occupations, used_locations, used_factions)
+                else:
+                    self._mark_used(vessel_data, used_occupations, used_locations, used_factions)
+                vessel_options.append(vessel_data)
+
         self.generated_options = vessel_options
         return vessel_options
+
+    @staticmethod
+    def _option_keys(vessel_data: Dict[str, Any]):
+        """(occupation, location, faction) of an option, lower-cased as the duplicate checks compare them."""
+        sheet = vessel_data['actor'].sheet
+        occupation_lower = sheet.occupation.lower()
+        location = sheet.location if hasattr(sheet, 'location') else "Unknown"
+        location_lower = location.lower()
+        faction_val = getattr(sheet, 'faction', None) or getattr(sheet, 'affiliation', None) or 'None'
+        faction_s = str(faction_val).strip() if faction_val is not None else 'None'
+        return occupation_lower, location_lower, faction_s.lower()
+
+    def _clashes_with_used(self, vessel_data, used_occupations, used_locations, used_factions,
+                           allowed_factions, allowed_non_none_factions) -> bool:
+        """Today's duplicate checks of an option against the options accepted before it."""
+        occupation_lower, location_lower, faction_l = self._option_keys(vessel_data)
+        if allowed_factions:
+            if faction_l != 'none' and faction_l in used_factions and len(allowed_non_none_factions) > len(used_factions):
+                return True
+        for used_occ in used_occupations:
+            used_words = set(used_occ.lower().split())
+            new_words = set(occupation_lower.split())
+            if len(used_words & new_words) > 0:
+                return True
+        return location_lower in used_locations
+
+    def _mark_used(self, vessel_data, used_occupations, used_locations, used_factions) -> None:
+        """Record an accepted option, as the accept step of each option always has."""
+        occupation_lower, location_lower, faction_l = self._option_keys(vessel_data)
+        used_occupations.add(occupation_lower)
+        used_locations.add(location_lower)
+        if faction_l and faction_l != 'none':
+            used_factions.add(faction_l)
     
     def display_vessel_options(self, vessel_options: List[Dict[str, Any]]):
         """Display character options to the user with rich formatting"""
@@ -800,15 +877,38 @@ class VesselSelectionSystem:
         
         return selected_actor
     
-    def create_memories_for_actor(self, actor: UserActor):
+    def create_memories_for_actor(self, actor: UserActor = None, prepared: Optional[Dict[str, Any]] = None):
         """
         Public method to create initial memories for an actor.
         Called after session naming is complete.
+
+        ``prepared`` is prepare_memories_for_actor(actor), read earlier: the faster start
+        (card #398) writes the memories in the background and passes only that, so the
+        background work never reads the actor sheet while the main thread changes it.
         """
-        self._create_initial_memories(actor)
+        if prepared is None:
+            prepared = self.prepare_memories_for_actor(actor)
+        self._create_initial_memories(prepared)
         print(f"{Color.SUCCESS}✓ Ready to begin{Color.RESET}\n")
+
+    def prepare_memories_for_actor(self, actor: UserActor) -> Dict[str, Any]:
+        """Everything the initial memories read from the actor sheet, read now.
+
+        The prompts are built here, so the memory writing itself does not touch the sheet.
+        A failure is kept and reported by the memory writing, as before.
+        """
+        try:
+            return {
+                "actor_name": actor.sheet.name,
+                "personality_prompt": self._build_personality_prompt(actor),
+                "backstory": self._build_backstory(actor),
+                "location": getattr(actor.sheet, 'location', 'Unknown') or 'Character Background',
+                "error": None,
+            }
+        except Exception as e:
+            return {"error": e}
     
-    def _create_initial_memories(self, actor: UserActor):
+    def _create_initial_memories(self, prepared: Dict[str, Any]):
         """
         Create initial memories for the selected UA using InternalVoiceCreatorAgent.
         
@@ -818,13 +918,18 @@ class VesselSelectionSystem:
         
         Categories: family, job, friends, trauma, achievement, relationship, location,
         childhood, education, loss, hobbies, beliefs, secrets, fears, dreams
+
+        ``prepared`` comes from prepare_memories_for_actor(): this method does not read the actor sheet.
         """
         if not INTERNAL_VOICE_AVAILABLE:
             self.logger.warning("InternalVoiceCreatorAgent not available - skipping initial memory creation")
             return
         
         try:
-            print(f"\n{Color.INFO}🧠 Generating initial memories for {actor.sheet.name}...{Color.RESET}")
+            if prepared.get("error") is not None:
+                raise prepared["error"]
+            actor_name = prepared["actor_name"]
+            print(f"\n{Color.INFO}🧠 Generating initial memories for {actor_name}...{Color.RESET}")
             
             # Create the internal voice creator agent with RAG for worldbuilding-grounded memories
             voice_creator = InternalVoiceCreatorAgent(
@@ -832,15 +937,13 @@ class VesselSelectionSystem:
                 rag_system=self.rag_system
             )
             
-            # Build personality prompt from actor sheet
-            personality_prompt = self._build_personality_prompt(actor)
-            
-            # Build backstory from available information
-            backstory = self._build_backstory(actor)
+            # Personality prompt and backstory, built from the actor sheet by prepare_memories_for_actor()
+            personality_prompt = prepared["personality_prompt"]
+            backstory = prepared["backstory"]
             
             # Generate initial memories
             memories = voice_creator.create_initial_memories(
-                actor_name=actor.sheet.name,
+                actor_name=actor_name,
                 personality_prompt=personality_prompt,
                 backstory=backstory
             )
@@ -898,7 +1001,7 @@ class VesselSelectionSystem:
                         'dreams': MemoryCategory.ACHIEVEMENT
                     }
                     
-                    actor_tag = actor.sheet.name.lower().replace(" ", "_").replace("'", "").replace('"', '')
+                    actor_tag = actor_name.lower().replace(" ", "_").replace("'", "").replace('"', '')
                     saved_count = 0
                     
                     for category, mems in memories.items():
@@ -926,7 +1029,7 @@ class VesselSelectionSystem:
                                 emotional_tone = mem.get('emotional_tone', 'neutral') if isinstance(mem, dict) else 'neutral'
                                 
                                 # Get actor's location for the memory
-                                location = getattr(actor.sheet, 'location', 'Unknown') or 'Character Background'
+                                location = prepared["location"]
                                 
                                 key_mem_system.create_memory(
                                     title=f"{category.title()}: {title}",
@@ -935,7 +1038,7 @@ class VesselSelectionSystem:
                                     category=mem_category,
                                     importance=MemoryImportance.NOTABLE,
                                     location=location,
-                                    actors_involved=[actor.sheet.name],
+                                    actors_involved=[actor_name],
                                     tags=[actor_tag, "character_background", category, "initial_memory"],
                                     emotional_tone=emotional_tone
                                 )

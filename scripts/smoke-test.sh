@@ -12,3 +12,4 @@ python -m pytest -p no:cacheprovider tests/test_live_timing*.py
 python -m pytest -p no:cacheprovider tests/test_lore_distortia*.py
 python -m pytest -p no:cacheprovider tests/test_ai_room_and_thinking.py
 python -m pytest -p no:cacheprovider tests/test_web_story_window.py
+python -m pytest -p no:cacheprovider tests/test_faster_start.py

@@ -42,6 +42,49 @@ except ImportError:
     WorldbuildingCategory = None
 
 from rag_lock_utils import get_multi_category_context_for_llm
+import parallel_calls
+
+# Faster start (card #398): the 30 initial memories are written in pieces at the same
+# time, all following one short life outline written first. 1 piece is the single long
+# answer, word for word as before; the server sets REALITAS_INITIAL_MEMORY_PIECES.
+# REALITAS_PARALLEL_START=0 (the kill switch) also means the single long answer.
+INITIAL_MEMORY_PIECES_ENV = "REALITAS_INITIAL_MEMORY_PIECES"
+INITIAL_MEMORY_PIECES = 3
+
+# The 15 initial-memory categories in the order of the single-answer prompt:
+# (name, description, first example (content, tone), second example (content, tone)).
+INITIAL_MEMORY_CATEGORIES = [
+    ("family", "Memories about parents, siblings, relatives",
+     ("Specific memory about family member", "warm"), ("Another family memory", "bittersweet")),
+    ("job", "Work-related memories, colleagues, career moments",
+     ("Work-related memory", "stressful"), ("Another work memory", "proud")),
+    ("friends", "Friendship memories, companions, allies",
+     ("Memory with a friend", "happy"), ("Another friendship memory", "nostalgic")),
+    ("trauma", "Difficult/painful memories that still affect them",
+     ("Difficult memory", "painful"), ("Another hard memory", "haunting")),
+    ("achievement", "Proud moments, victories, accomplishments",
+     ("Proud moment", "triumphant"), ("Another achievement", "satisfied")),
+    ("relationship", "Romantic or deeply intimate relationship memories",
+     ("Romantic or close relationship memory", "tender"), ("Another relationship memory", "longing")),
+    ("location", "Places that matter, homes, meaningful spots",
+     ("Memory tied to a place", "peaceful"), ("Another location memory", "melancholic")),
+    ("childhood", "Growing up memories, formative early experiences",
+     ("Growing up memory", "innocent"), ("Another childhood memory", "formative")),
+    ("education", "School, training, learning moments",
+     ("School or learning memory", "curious"), ("Another education memory", "challenging")),
+    ("loss", "Things/people lost, grief, endings",
+     ("Memory of something lost", "grief"), ("Another loss memory", "acceptance")),
+    ("hobbies", "Passions, interests, things they do for joy",
+     ("Memory of a passion or interest", "joyful"), ("Another hobby memory", "absorbed")),
+    ("beliefs", "Moral moments, values tested, philosophical realizations",
+     ("Moment that shaped their values", "resolute"), ("Another moral/philosophical memory", "conflicted")),
+    ("secrets", "Hidden truths, guilt, things never shared",
+     ("Something they hide from others", "guilty"), ("Another secret memory", "shameful")),
+    ("fears", "Moments of terror, phobias discovered, dread",
+     ("Moment of terror or dread", "terrified"), ("Another fear memory", "anxious")),
+    ("dreams", "Aspirations, hopes for the future, ambitions",
+     ("A hope or aspiration", "hopeful"), ("Another dream/ambition memory", "determined")),
+]
 
 
 # Memory categories with at least 2 starter memories each (setting-agnostic)
@@ -2244,10 +2287,16 @@ Make memories specific to this character's personality, backstory, and the setti
                               "relationship", "location", "childhood", "education", "loss",
                               "hobbies", "beliefs", "secrets", "fears", "dreams"}
         
-        result = None
-        grounding_violations: list[str] = []
         strict_grounding = (os.getenv('REALITAS_STRICT_GROUNDING', '') or '').strip().lower() in ('1', 'true', 'yes', 'on')
-        try:
+
+        def write_memories(base_prompt, expected_categories, max_tokens, call_name, outline_section=""):
+            """The answer loop with the lore re-check, for one prompt; returns the parsed answer.
+
+            Runs once with all 15 categories (the single long answer), or once per piece
+            of the faster start (card #398), with that piece's categories.
+            """
+            result = None
+            grounding_violations: list[str] = []
             for format_attempt in range(max_format_retries):
                 grounding_note = ""
                 if grounding_violations:
@@ -2267,9 +2316,9 @@ CRITICAL RAG LOCK (HARD):
                     messages=[{"role": "user", "content": prompt}],
                     model=OpenRouterConfig.get_model_for_role("memory_creation"),
                     temperature=0.7 + (format_attempt * 0.1),  # Slightly increase temp on retries
-                    max_tokens=6000,  # Increased for 30 detailed memories (15 categories x 2)
+                    max_tokens=max_tokens,  # 6000 for all 30 detailed memories (15 categories x 2)
                     max_retries=RetryConfig.MAX_RETRIES,
-                    call_name="CREATE_INITIAL_MEMORIES"
+                    call_name=call_name
                 )
                 
                 result = extract_and_parse_json(response)
@@ -2351,7 +2400,7 @@ CRITICAL RAG LOCK (HARD):
 **BACKSTORY:** {backstory}
 
 {personality_prompt}
-{worldbuilding_section}
+{worldbuilding_section}{outline_section}
 
 CRITICAL RAG LOCK (HARD):
 - Do NOT invent any new places, factions, organizations, landmarks, technologies, or named people.
@@ -2371,7 +2420,7 @@ REQUIREMENTS:
                                 temperature=0.6,
                                 max_tokens=1400,
                                 max_retries=RetryConfig.MAX_RETRIES,
-                                call_name="CREATE_INITIAL_MEMORIES_REGEN"
+                                call_name=f"{call_name}_REGEN"
                             )
                             regen_result = extract_and_parse_json(regen_response)
                             if not isinstance(regen_result, dict):
@@ -2431,7 +2480,52 @@ REQUIREMENTS:
 
                         self.logger.info(f"Successfully generated memories with {len(found_categories)} categories")
                         break  # Exit retry loop
-            
+            return result
+
+        # Faster start (card #398): one short life outline, then the categories in pieces at
+        # the same time, each following the outline. One piece is the single long answer.
+        pieces = initial_memory_pieces()
+        outline_section = ""
+        if pieces > 1:
+            outline = self._create_life_outline(actor_name, personality_prompt, backstory, worldbuilding_section)
+            if outline:
+                outline_section = (
+                    "**LIFE OUTLINE (every memory MUST agree with it: the same people, names, places, "
+                    f"ages and events):**\n{outline}\n\n"
+                )
+            else:
+                print("[CREATE_INITIAL_MEMORIES] ⚠️ No life outline came back; writing the memories in one answer")
+                pieces = 1
+
+        try:
+            if pieces <= 1:
+                result = write_memories(base_prompt, expected_categories, 6000, "CREATE_INITIAL_MEMORIES")
+            else:
+                groups = initial_memory_category_groups(pieces)
+
+                def write_piece(categories):
+                    prompt = self._initial_memories_piece_prompt(
+                        actor_name=actor_name,
+                        backstory=backstory,
+                        personality_prompt=personality_prompt,
+                        worldbuilding_section=worldbuilding_section,
+                        outline_section=outline_section,
+                        categories=categories,
+                    )
+                    try:
+                        return write_memories(prompt, set(categories), piece_answer_limit(categories),
+                                              "CREATE_INITIAL_MEMORIES_PIECE", outline_section)
+                    except Exception as e:
+                        self.logger.error(f"Error creating initial memories ({', '.join(categories)}): {e}")
+                        return None
+
+                answers = parallel_calls.run_together(
+                    [lambda categories=categories: write_piece(categories) for categories in groups],
+                    name="memory-piece",
+                )
+                warn_about_short_pieces(groups, answers)
+                result = join_memory_pieces(groups, answers)
+
             if result and isinstance(result, dict):
                 # Merge with existing
                 for category, memories in result.items():
@@ -2462,6 +2556,7 @@ REQUIREMENTS:
                     self.created_memories[category].extend(normalized_memories)
                 
                 self._save_created_memories()
+                _report_memory_consistency(result)
                 return result
             
             return {}
@@ -2469,6 +2564,173 @@ REQUIREMENTS:
         except Exception as e:
             self.logger.error(f"Error creating initial memories: {e}")
             return {}
+
+    def _create_life_outline(self, actor_name: str, personality_prompt: str, backstory: str,
+                             worldbuilding_section: str) -> str:
+        """One short call: the life facts every piece of the initial memories must share (card #398)."""
+        prompt = f"""Write a short life outline for this character. Their memories will be written from it in several parts, so it must fix the facts those parts share.
+
+**CHARACTER:** {actor_name}
+**BACKSTORY:** {backstory}
+
+{personality_prompt}
+{worldbuilding_section}
+**THE OUTLINE MUST STATE (short plain lines, at most 200 words):**
+- Family: parents and any brothers or sisters, with their names, and whether each is alive
+- Partner or spouse (name), or none; children (names), or none
+- Where they were born, where they grew up and where they live now
+- Schooling or training, and how they came to their work
+- Two or three turning points in their life, with their age at the time
+- Their closest friend (name)
+
+**CRITICAL:** Everything must fit the setting and time period from the worldbuilding context.
+Do NOT include anachronistic technology, events, or cultural references.
+Return only the outline lines: no JSON and no other text.""".strip()
+        try:
+            with parallel_calls.slot():
+                response = robust_llm_call(
+                    client=self.client,
+                    messages=[{"role": "user", "content": prompt}],
+                    model=OpenRouterConfig.get_model_for_role("memory_creation"),
+                    temperature=0.7,
+                    max_tokens=800,
+                    max_retries=RetryConfig.MAX_RETRIES,
+                    call_name="CREATE_INITIAL_MEMORIES_OUTLINE"
+                )
+        except Exception as e:
+            self.logger.error(f"Error creating the life outline: {e}")
+            return ""
+        return (response or "").strip()
+
+    @staticmethod
+    def _initial_memories_piece_prompt(*, actor_name: str, backstory: str, personality_prompt: str,
+                                       worldbuilding_section: str, outline_section: str,
+                                       categories: List[str]) -> str:
+        """The single-answer prompt for some of the categories, with the life outline (card #398).
+
+        With all 15 categories and no outline it is the single-answer prompt word for word.
+        """
+        specs = [spec for spec in INITIAL_MEMORY_CATEGORIES if spec[0] in categories]
+        category_lines = "\n".join(f"{number}. {name} - {description}"
+                                   for number, (name, description, _first, _second) in enumerate(specs, 1))
+        examples = ",\n".join(
+            f'    "{name}": [\n'
+            f'        {{"content": "{first[0]}", "emotional_tone": "{first[1]}"}},\n'
+            f'        {{"content": "{second[0]}", "emotional_tone": "{second[1]}"}}\n'
+            f'    ]'
+            for name, _description, first, second in specs
+        )
+        count = len(specs)
+        return f"""Create initial memories for this character across multiple categories.
+
+**CHARACTER:** {actor_name}
+**BACKSTORY:** {backstory}
+
+{personality_prompt}
+{worldbuilding_section}
+{outline_section}**MEMORY CATEGORIES (create 2 memories each):**
+{category_lines}
+
+**CRITICAL:** All memories must be appropriate to the setting and time period from the worldbuilding context.
+Do NOT include anachronistic technology, events, or cultural references.
+
+**Response Format:**
+Return JSON with EXACTLY this structure - 2 memories per category, {count} categories total ({count * 2} memories):
+
+{{
+{examples}
+}}
+
+CRITICAL: You MUST include ALL {count} categories with 2 memories each. Each memory should be 2-4 sentences.
+Make memories specific to this character's personality, backstory, and the setting.
+"""
+
+
+def initial_memory_pieces() -> int:
+    """How many pieces the initial memories are written in: REALITAS_INITIAL_MEMORY_PIECES, else 3.
+
+    1 is the single long answer, word for word as before card #398. At most 15 (one per category).
+    The kill switch REALITAS_PARALLEL_START=0 always gives 1: the start runs as before card #398.
+    """
+    if not parallel_calls.switch_on():
+        return 1
+    raw = str(os.environ.get(INITIAL_MEMORY_PIECES_ENV, "") or "").strip()
+    try:
+        value = int(raw)
+    except ValueError:
+        return INITIAL_MEMORY_PIECES
+    if value < 1:
+        return INITIAL_MEMORY_PIECES
+    return min(value, len(INITIAL_MEMORY_CATEGORIES))
+
+
+def initial_memory_category_groups(pieces: int) -> List[List[str]]:
+    """The 15 categories, in their usual order, cut into ``pieces`` runs of near-equal length."""
+    names = [spec[0] for spec in INITIAL_MEMORY_CATEGORIES]
+    pieces = max(1, min(pieces, len(names)))
+    size, extra = divmod(len(names), pieces)
+    groups, start = [], 0
+    for index in range(pieces):
+        end = start + size + (1 if index < extra else 0)
+        groups.append(names[start:end])
+        start = end
+    return groups
+
+
+def piece_answer_limit(categories: List[str]) -> int:
+    """The single answer's 6000-token limit, shared out by category (2000 for 5 of the 15)."""
+    return max(1400, 6000 * len(categories) // len(INITIAL_MEMORY_CATEGORIES))
+
+
+def piece_memory_count(categories: List[str], answer: Any) -> int:
+    """How many memories a piece's answer holds for its own categories."""
+    if not isinstance(answer, dict):
+        return 0
+    count = 0
+    for category in categories:
+        memories = answer.get(category)
+        if isinstance(memories, list):
+            count += len(memories)
+        elif memories:
+            count += 1
+    return count
+
+
+def warn_about_short_pieces(groups: List[List[str]], answers: List[Any]) -> None:
+    """One terminal warning for each piece that failed or came back with fewer memories than asked."""
+    for number, (categories, answer) in enumerate(zip(groups, answers), 1):
+        made = piece_memory_count(categories, answer)
+        wanted = 2 * len(categories)
+        if made < wanted:
+            what = "failed" if made == 0 else "came back short"
+            print(f"[CREATE_INITIAL_MEMORIES] ⚠️ Memory piece {number} of {len(groups)} "
+                  f"({', '.join(categories)}) {what}: {made} of {wanted} memories made")
+
+
+def join_memory_pieces(groups: List[List[str]], answers: List[Any]) -> Optional[Dict[str, Any]]:
+    """The pieces' answers as one answer, categories in their usual order; None if no piece answered."""
+    joined: Dict[str, Any] = {}
+    for categories, answer in zip(groups, answers):
+        if not isinstance(answer, dict):
+            continue
+        for category in categories:
+            if category in answer:
+                joined[category] = answer[category]
+        for key, value in answer.items():
+            if key not in joined:
+                joined[key] = value
+    return joined or None
+
+
+def _report_memory_consistency(memories: Dict[str, Any]) -> None:
+    """One terminal line with memory_consistency's count, so starts can be compared. Never raises."""
+    try:
+        from memory_consistency import find_contradictions
+        found = find_contradictions(memories)
+        print(f"[CREATE_INITIAL_MEMORIES] consistency check: {len(found)} possible contradiction(s)"
+              + (f": {'; '.join(found[:3])}" if found else ""))
+    except Exception:
+        pass
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
