@@ -9,7 +9,8 @@ It is the one place on the live exploration path (MAIN/redesigned_main.py, the
 - rewrites it: parenthetical meta-commentary is stripped, and the user actor's
   narration is forced into second person by
   ResponseNormalizer._ensure_narrative_sensory_perspective (response_normalizer.py).
-It ran on recorded market-walk call #97. The exchange path's smaller guard,
+It ran on call #97 of the pre-#369 market walk (commit 2673674); that answer is
+frozen in tests/fixtures/safety_net/frozen_walk_answers.json. The exchange path's smaller guard,
 generate_ua_action_perceptual_narrative, is pinned at the end.
 
 Offline: _call_llm / robust_llm_call are replaced by scripted answers.
@@ -69,9 +70,11 @@ class GuardCase(net.SafetyNetCase):
 
 class RejectTests(GuardCase):
     def test_recorded_walk_description_passes_unchanged(self):
-        # Recorded walk, transcript line 1233.
-        recorded = net.recorded_answer("agents/narrator_agent.py", "_call_llm",
-                                       "crafting an exploration action RESULT", FLATTER)
+        """The answer is frozen from the pre-#369 walk (commit 2673674); move it back to the
+        live recording (net.recorded_answer) when a recording reaches this step again."""
+        # Pre-#369 walk, transcript line 1233.
+        recorded = net.frozen_answer("agents/narrator_agent.py", "_call_llm",
+                                     "crafting an exploration action RESULT", FLATTER)
         self.assertEqual(self.narrate(FLATTER, recorded["content"]), recorded["content"].strip())
         self.assertEqual(len(self.prompts), 1)
         self.assertIn(f"— Action: {FLATTER}", self.prompts[0])

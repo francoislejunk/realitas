@@ -200,6 +200,48 @@ A model change makes replay of the old recording stop at call #1 with
 old model's answers. It passes again once the walk is re-recorded. The tests
 never call a model and do not depend on which model is chosen.
 
+## Thinking
+
+The AI returns two parts for every request: its private thinking and the real
+answer. Both share one `max_tokens` limit. One line right under `AI_MODEL` in
+`openrouter_config.py` sets how hard it thinks:
+
+```python
+AI_THINKING = None    # None (send nothing: model default), "off", "low", "high" or "max"
+```
+
+Every client from `openrouter_config.py` adds room for thinking on top of each
+call's own `max_tokens` (calls that set none keep none). It also sends
+`reasoning_effort` only when `AI_THINKING` is set:
+
+| `AI_THINKING` | `reasoning_effort` sent | extra tokens |
+| --- | --- | --- |
+| `None` | nothing (this model's default is `low`) | 4000 |
+| `"off"` | `off` | 0 |
+| `"low"` | `low` | 4000 |
+| `"high"` | `high` | 8000 |
+| `"max"` | `max` | 16000 |
+
+The extra tokens are listed in `ai_thinking.py` (`THINKING_ROOM`). Billing is
+per token used, so unused room costs nothing.
+
+The thinking never reaches the user. It is removed from the reply before any
+app code sees it, and an empty answer is retried, never filled with thinking.
+It goes to a private log instead: `logs/ai_thinking/<YYYY-MM-DD>.jsonl`
+(gitignored), one line per request in every run, normal, recorded, replayed or
+live. Each line holds the time (the provider's own stamp), `run_mode` (`normal`
+for an ordinary run; `record`, `replay` or `live` inside `python3 -m replay`), the
+process id, the calling file:line, the model, `thinking_setting`, `reasoning_effort_sent`, the
+caller's own limit (`answer_limit`), the limit sent (`limit_sent`), the thinking,
+the answer, the finish reason, the token usage, and any error. It never holds the
+prompt or the API key, and secret-looking strings are replaced by `[REDACTED]`.
+Nothing is printed. To clear it, delete the folder.
+
+Changing `AI_THINKING` or the extra tokens changes what is sent (`max_tokens`,
+`reasoning_effort`), so replay of an older recording stops at the first changed
+call, naming `params.max_tokens` or `params.reasoning_effort`. Re-record the
+walk (real, paid calls): `python3 -m replay record market-walk --force`.
+
 ## Timing a live run
 
 To measure the time and cost of every turn against the real model, without

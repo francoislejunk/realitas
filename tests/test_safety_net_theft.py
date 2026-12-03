@@ -2,13 +2,14 @@
 
 The live theft path has three layers, each pinned here:
 - detection: InterpreterAgent.detect_monetary_exchange (agents/interpreter_agent.py)
-  turns the model's answer into a "Theft" transaction (recorded walk call #109);
+  turns the model's answer into a "Theft" transaction (call #109 of the pre-#369
+  walk, commit 2673674, frozen in tests/fixtures/safety_net/frozen_walk_answers.json);
 - consequences: EnhancedMonetaryProcessor.process_enhanced_transaction
   (enhanced_monetary_system.py) moves items, money and sympathy;
 - witnesses: ExchangeSystem.process_witness_reactions (exchange_system.py) calls
   an exchange that shifted SUPPLY a "theft" and WitnessReactionSystem decides
   how bystanders react.
-Offline; the model answer comes from the recorded market walk or FakeClient.
+Offline; the model answer comes from the frozen pre-#369 answers or FakeClient.
 
     python3 -m pytest -p no:cacheprovider -q tests/test_safety_net_*.py
 """
@@ -57,8 +58,10 @@ class DetectionTests(TheftCase):
         return agent
 
     def test_recorded_walk_theft_is_detected(self):
-        answer = net.recorded_answer("agents/interpreter_agent.py", "<lambda>",
-                                     "Monetary Exchange Detector", WALK_THEFT_INPUT)
+        """The answer is frozen from the pre-#369 walk (commit 2673674); move it back to the
+        live recording (net.recorded_answer) when a recording reaches this step again."""
+        answer = net.frozen_answer("agents/interpreter_agent.py", "<lambda>",
+                                   "Monetary Exchange Detector", WALK_THEFT_INPUT)
         agent = self.interpreter(answer)
         with net.quiet():
             result = agent.detect_monetary_exchange(WALK_THEFT_INPUT, self.thief, "a vendor's tarp stall")
@@ -79,8 +82,8 @@ class DetectionTests(TheftCase):
 
     def test_fallible_action_fallback_is_missing(self):
         # CURRENT BEHAVIOUR, suspected bug: interpret_fallible_action falls back to
-        # self._create_fallback_interpretation, which does not exist. The recorded walk
-        # hit it on the theft attempt (transcript lines 1282-1284).
+        # self._create_fallback_interpretation, which does not exist. The pre-#369 walk
+        # (commit 2673674) hit it on the theft attempt (transcript lines 1282-1284).
         self.assertIn("self._create_fallback_interpretation(", inspect.getsource(InterpreterAgent.interpret_fallible_action))
         self.assertFalse(hasattr(InterpreterAgent, "_create_fallback_interpretation"))
 
@@ -91,8 +94,10 @@ class ConsequenceTests(TheftCase):
             return EnhancedMonetaryProcessor().process_enhanced_transaction(data, self.thief, self.vendor, success)
 
     def test_recorded_item_theft_puts_the_item_in_the_inventory(self):
-        answer = net.recorded_answer("agents/interpreter_agent.py", "<lambda>",
-                                     "Monetary Exchange Detector", WALK_THEFT_INPUT)
+        """The answer is frozen from the pre-#369 walk (commit 2673674); move it back to the
+        live recording (net.recorded_answer) when a recording reaches this step again."""
+        answer = net.frozen_answer("agents/interpreter_agent.py", "<lambda>",
+                                   "Monetary Exchange Detector", WALK_THEFT_INPUT)
         import json
         data = json.loads(answer["content"])
         can_proceed, narrative, consequences = self.process(data, success=True)

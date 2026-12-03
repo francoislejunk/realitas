@@ -64,20 +64,24 @@ class TravelTimeTests(LiveTravelCase):
             minutes = self.live.calculate_travel_time(origin, destination)
         return minutes, fake
 
-    def test_recorded_walk_answer_falls_back_to_3_minutes(self):
-        # Recorded call: content "" with reasoning text only (finish_reason "length");
-        # transcript line 1035 "[TRAVEL TIME] Could not calculate, defaulting to 3 minutes".
-        # CURRENT BEHAVIOUR, suspected bug: robust_llm_call hands back the model's
-        # reasoning text as if it were the answer; only the JSON parse failing saves it.
+    def test_recorded_walk_travel_time_is_used(self):
+        # Recorded walk, transcript line 610: "[TRAVEL TIME] Rented Office → Busiest
+        # Market Street: 12 minutes (...)".
         answer = net.recorded_answer("MAIN/redesigned_main.py", "calculate_travel_time",
-                                     "**DESTINATION:** Busiest market street")
-        self.assertEqual(answer["content"], "")
-        self.assertTrue(answer["reasoning_content"])
-        minutes, fake = self.travel_time(answer)
-        self.assertEqual(minutes, 3)
-        self.assertEqual(len(fake.requests), 1)  # the reasoning text was accepted, so no retry
+                                     "**ORIGIN:** Rented Office", "**DESTINATION:** Busiest Market Street")
+        minutes, fake = self.travel_time(answer, origin="Rented Office", destination="Busiest Market Street")
+        self.assertEqual(minutes, 12)
+        self.assertEqual(len(fake.requests), 1)
         self.assertEqual(fake.requests[0]["model"], net.oc.AI_MODEL)
-        self.assertIn("**ORIGIN:** Maintenance gallery", fake.prompt())
+        self.assertIn("**ORIGIN:** Rented Office", fake.prompt())
+
+    def test_thinking_alone_is_never_the_answer(self):
+        # Card #390: an answer with empty content and only reasoning text (finish_reason
+        # "length") is retried, never used; after the last retry the 3-minute fallback is used.
+        answer = {"content": "", "reasoning_content": "We need answer JSON only. Need estimate walking time."}
+        minutes, fake = self.travel_time(*[answer] * 5)
+        self.assertEqual(minutes, 3)
+        self.assertEqual(len(fake.requests), 5)  # RetryConfig.MAX_RETRIES empty answers, then the fallback
 
     def test_model_minutes_are_used_and_floored_at_zero(self):
         self.assertEqual(self.travel_time('{"minutes": 12, "reasoning": "across the district"}')[0], 12)
@@ -105,17 +109,17 @@ class TravelTimeTests(LiveTravelCase):
 class LocationMoveTests(LiveTravelCase):
     def test_recorded_walk_move_is_detected(self):
         answer = net.recorded_answer("MAIN/redesigned_main.py", "_detect_location_move",
-                                     "**CURRENT LOCATION:** Maintenance gallery")
+                                     "**CURRENT LOCATION:** Rented Office", f"**USER INPUT:** {WALK_TRAVEL_INPUT}")
         fake = self.model_client(net.FakeClient(answer))
         with net.quiet():
             label = self.live._detect_location_move(WALK_TRAVEL_INPUT, "", spatial_manager=None)
-        self.assertEqual(label, "Busiest market street")
+        self.assertEqual(label, "Busiest Market Street")
         self.assertIn(WALK_TRAVEL_INPUT, fake.prompt())
 
     def test_in_room_object_is_not_a_move(self):
-        # Recorded walk, transcript line 1281: "Target contains 'table' - treating as
-        # within-room movement". No model is asked; if 'table' left the in-room list
-        # (MAIN/redesigned_main.py, _detect_location_move) the model would be asked.
+        # Pre-#369 recorded walk (commit 2673674), transcript line 1281: "Target contains
+        # 'table' - treating as within-room movement". No model is asked; if 'table' left
+        # the in-room list (MAIN/redesigned_main.py, _detect_location_move) the model would be asked.
         dimensions = SimpleNamespace(location_name="Busiest Market Street", location_type="street", obstacles={})
         spatial = SimpleNamespace(get_current_context=lambda: SimpleNamespace(location_dimensions=dimensions))
         fake = self.model_client(net.FakeClient())

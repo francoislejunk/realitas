@@ -5,7 +5,8 @@ Every safety-net test runs fully offline:
 - No real model client: OpenRouterConfig.create_client is replaced by a
   function that refuses, and the AI key variables are removed. Model answers
   come from FakeClient, either typed in the test or taken from the recorded
-  market walk (replay/recordings/market-walk), which is only read. Every
+  market walk (replay/recordings/market-walk), which is only read, or from
+  answers frozen from the pre-#369 walk (frozen_walk_answers.json). Every
   refusal (a client requested, or more FakeClient calls than scripted) is
   recorded in REFUSALS, and the test fails in its cleanup if any happened,
   even when the simulation's own "except Exception" swallowed the error. A
@@ -51,6 +52,7 @@ if str(REPO) not in sys.path:
 
 LIVE_MAIN = REPO / "MAIN" / "redesigned_main.py"
 MARKET_WALK = REPO / "replay" / "recordings" / "market-walk"
+FROZEN_WALK = Path(__file__).resolve().parent / "frozen_walk_answers.json"
 KEY_VARIABLES = ("REALITAS_AI_API_KEY", "OPENROUTER_API_KEY")
 SEED = 20261202
 STAND_INS: List[str] = []
@@ -229,8 +231,24 @@ def market_walk():
 
 def recorded_answer(caller_file: str, caller_function: str, *prompt_contains: str) -> Dict[str, Any]:
     """The model's recorded answer to the one call from this file/function whose prompt holds all the texts."""
+    return _answer_from(market_walk().calls, "recorded", "was the market walk re-recorded?",
+                        caller_file, caller_function, *prompt_contains)
+
+
+def frozen_answer(caller_file: str, caller_function: str, *prompt_contains: str) -> Dict[str, Any]:
+    """Like recorded_answer, from the answers frozen from the pre-#369 walk (commit 2673674).
+
+    The current recording no longer reaches these steps; see "about" in FROZEN_WALK.
+    """
+    calls = json.loads(FROZEN_WALK.read_text(encoding="utf-8"))["calls"]
+    return _answer_from(calls, "frozen", f"see {FROZEN_WALK.name}",
+                        caller_file, caller_function, *prompt_contains)
+
+
+def _answer_from(calls, kind: str, hint: str, caller_file: str, caller_function: str,
+                 *prompt_contains: str) -> Dict[str, Any]:
     matches = []
-    for call in market_walk().calls:
+    for call in calls:
         caller = call.get("caller") or {}
         if caller.get("file") != caller_file or caller.get("function") != caller_function:
             continue
@@ -239,8 +257,8 @@ def recorded_answer(caller_file: str, caller_function: str, *prompt_contains: st
             matches.append(call)
     if len(matches) != 1:
         raise AssertionError(
-            f"expected exactly one recorded call from {caller_file}:{caller_function} with {prompt_contains!r}, "
-            f"found {len(matches)}; was the market walk re-recorded?"
+            f"expected exactly one {kind} call from {caller_file}:{caller_function} with {prompt_contains!r}, "
+            f"found {len(matches)}; {hint}"
         )
     message = matches[0]["response"]["choices"][0]["message"]
     return {
