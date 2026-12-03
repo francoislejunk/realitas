@@ -11,3 +11,4 @@ pygame==2.6.1  # Required for spatial map visualization and the web page's map s
 fastapi==0.116.1
 uvicorn==0.35.0
 argon2-cffi==25.1.0
+httpx==0.29.0  # FastAPI TestClient for tests/test_web_story_window.py (CI installs only requirements.txt + pytest)
