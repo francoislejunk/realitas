@@ -3,7 +3,7 @@
 Protects goal_progress_tracker (evaluate_progress, should_evaluate_progress,
 process_goal_progress, display_goal_progress_update), goal_task_system.GoalTaskManager
 and ActorSheet.update_goal_progress. Offline; the model's answer comes from the
-recorded market walk (call #102) or FakeClient.
+answers frozen from the pre-#369 market walk (commit 2673674, call #102) or FakeClient.
 
     python3 -m pytest -p no:cacheprovider -q tests/test_safety_net_*.py
 """
@@ -54,8 +54,10 @@ class GoalCase(net.SafetyNetCase):
 
 class RecordedWalkTests(GoalCase):
     def test_recorded_flattery_moves_the_goal_one_percent(self):
-        # Recorded walk, transcript lines 1242-1245: "Goal Progress: 0% -> 1% (+1%)".
-        recorded = net.recorded_answer("goal_progress_tracker.py", "evaluate_progress", "CURRENT PROGRESS: 0%")
+        """The answer is frozen from the pre-#369 walk (commit 2673674); move it back to the
+        live recording (net.recorded_answer) when a recording reaches this step again."""
+        # Pre-#369 walk, transcript lines 1242-1245: "Goal Progress: 0% -> 1% (+1%)".
+        recorded = net.frozen_answer("goal_progress_tracker.py", "evaluate_progress", "CURRENT PROGRESS: 0%")
         tracker = self.tracker(recorded)
         info = self.progress(tracker)
         self.assertEqual(info["old_progress"], 0.0)

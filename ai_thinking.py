@@ -131,6 +131,29 @@ def _plain(value):
     return value
 
 
+def run_mode() -> str:
+    """'record', 'replay' or 'live' inside a run of the replay tool (python3 -m replay), else 'normal'.
+
+    Read from the replay tool's hook on openai's create(), which holds the Door and
+    its mode; a replayed entry repeats the recorded answer, it is not a new one.
+    """
+    calls = sys.modules.get("replay.calls")
+    if calls is None:
+        return "normal"
+    try:
+        hook = calls.door_class().create
+    except Exception:
+        return "normal"
+    for cell in getattr(hook, "__closure__", None) or ():
+        try:
+            value = cell.cell_contents
+        except ValueError:
+            continue
+        if isinstance(value, calls.Door):
+            return value.mode
+    return "normal"
+
+
 def log_call(caller: str, request: dict, sent: dict, setting, *, response=None, error=None) -> None:
     """Append one entry for this request to the private log. Never raises, never prints."""
     try:
@@ -141,6 +164,7 @@ def log_call(caller: str, request: dict, sent: dict, setting, *, response=None, 
         choices = getattr(response, "choices", None) or []
         entry = {
             "time": _utc(moment),
+            "run_mode": run_mode(),
             "pid": os.getpid(),
             "caller": caller,
             "model": request.get("model"),

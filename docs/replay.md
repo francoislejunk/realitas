@@ -229,8 +229,9 @@ The thinking never reaches the user. It is removed from the reply before any
 app code sees it, and an empty answer is retried, never filled with thinking.
 It goes to a private log instead: `logs/ai_thinking/<YYYY-MM-DD>.jsonl`
 (gitignored), one line per request in every run, normal, recorded, replayed or
-live. Each line holds the time (the provider's own stamp), the process id, the
-calling file:line, the model, `thinking_setting`, `reasoning_effort_sent`, the
+live. Each line holds the time (the provider's own stamp), `run_mode` (`normal`
+for an ordinary run; `record`, `replay` or `live` inside `python3 -m replay`), the
+process id, the calling file:line, the model, `thinking_setting`, `reasoning_effort_sent`, the
 caller's own limit (`answer_limit`), the limit sent (`limit_sent`), the thinking,
 the answer, the finish reason, the token usage, and any error. It never holds the
 prompt or the API key, and secret-looking strings are replaced by `[REDACTED]`.

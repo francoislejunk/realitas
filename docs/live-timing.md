@@ -156,10 +156,14 @@ nothing measured is lost.
 A live run also appends one line per AI call to the private thinking log,
 `logs/ai_thinking/<YYYY-MM-DD>.jsonl` (gitignored, never printed). Each line holds
 the AI's thinking, its answer, the finish reason, the token usage, the caller's
-own limit and the limit sent. To compare a run with thinking on and one with
+own limit and the limit sent. Its `run_mode` is `live` (a replay shows
+`replay`, a normal run `normal`). To compare a run with thinking on and one with
 thinking off, set `AI_THINKING` in `openrouter_config.py` before each run (see
 `docs/replay.md`, "Thinking"). Then tell the runs apart by `thinking_setting` and
 `pid` in the log. The thinking tokens count as completion tokens in the cost.
+
+After a comparison run, put the line back to `AI_THINKING = None` before
+committing: `tests/test_ai_room_and_thinking.py` checks that the setting is unset.
 
 ## Where the cost comes from
 

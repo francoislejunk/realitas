@@ -50,7 +50,7 @@ try:
         import httpx as httpx2
     oc = _import_without_dotenv(lambda: importlib.import_module("openrouter_config"))
     import ai_thinking
-    from replay.calls import CallerFinder, door_class
+    from replay.calls import CallerFinder, Door, door_class
     DEFAULT_LOG_DIR = ai_thinking.LOG_DIR
     MISSING = None
 except ImportError as exc:
@@ -225,10 +225,11 @@ class LogTests(RoomCase):
         day = datetime.datetime.fromtimestamp(CREATED, datetime.timezone.utc)
         self.assertEqual([p.name for p in self.log_dir.iterdir()], [day.strftime("%Y-%m-%d") + ".jsonl"])
         first, second = entries
-        self.assertEqual(set(first), {"time", "pid", "caller", "model", "thinking_setting", "reasoning_effort_sent",
-                                      "answer_limit", "limit_sent", "finish_reason", "usage", "thinking", "answer",
-                                      "error"})
+        self.assertEqual(set(first), {"time", "run_mode", "pid", "caller", "model", "thinking_setting",
+                                      "reasoning_effort_sent", "answer_limit", "limit_sent", "finish_reason", "usage",
+                                      "thinking", "answer", "error"})
         self.assertEqual(first["time"], day.strftime("%Y-%m-%dT%H:%M:%SZ"))
+        self.assertEqual(first["run_mode"], "normal")
         self.assertEqual(first["pid"], os.getpid())
         self.assertTrue(first["caller"].startswith(THIS_FILE + ":"), first["caller"])
         self.assertTrue(first["caller"].endswith(" in test_one_entry_per_request_with_every_field"))
@@ -307,6 +308,18 @@ class ReplayHookTests(RoomCase):
         callers = [(caller["file"], caller["function"]) for caller, _ in seen]
         self.assertEqual(callers, [(THIS_FILE, "ask"), (THIS_FILE, "test_replay_hook_sees_the_room_and_names_the_real_caller")])
         self.assertEqual([limit for _, limit in seen], [4150, 4200])
+
+    def test_log_tells_a_replay_from_a_real_run(self):
+        self.assertEqual(ai_thinking.run_mode(), "normal")
+        target = door_class()
+        door = Door(mode="replay", callers=None, normalizer=None, scanner=None, pins=None, fatal=None, recorded=[])
+        with mock.patch.object(target, "create", target.create):  # puts openai's create() back afterwards
+            door.install()  # replay mode only replaces create(); it hooks nothing else
+            self.assertEqual(ai_thinking.run_mode(), "replay")
+            ai_thinking.log_call("x.py:1 in f", {"model": oc.AI_MODEL}, {}, None,
+                                 response=SimpleNamespace(created=CREATED, choices=[], usage=None))
+        self.assertEqual(ai_thinking.run_mode(), "normal")
+        self.assertEqual([entry["run_mode"] for entry in self.entries()], ["replay"])
 
 
 if __name__ == "__main__":
