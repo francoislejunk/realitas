@@ -1,7 +1,7 @@
 {
-  "calls": 124,
+  "calls": 62,
   "calls_file": "calls.jsonl",
-  "calls_sha256": "e477b3c714cd8809e4296f277c511ebfb13839b53919330bde9633ce6ddd481f",
+  "calls_sha256": "55b3fe8baecc661c619d5de9deec82762df00676810750ab870aa95a7906744b",
   "child_env": {
     "COLUMNS": "120",
     "LINES": "40",
@@ -19,14 +19,14 @@
     "VIS_VIEWER_OPEN_BROWSER": "0"
   },
   "entry": "MAIN/redesigned_main.py",
-  "final_state_sha256": "3a0229241076de8f4f922cb6e997e542e1d4f10e11363d854a52e6bb762700be",
+  "final_state_sha256": "59bae70ced26dfb700c9b42eefd4a2a8311e1e4e6441c64cbcbb37cd77483878",
   "format": "realitas-replay/1",
   "inputs_consumed": 8,
   "inputs_file": "inputs.txt",
   "inputs_total": 8,
   "lore": {
     "file": "seed/lore/worldbuilding_database.json",
-    "sha256": "73c2af7ffec4657ec71f891bd2dc639173c95853db1dbbe3c804440a5ca36bc9"
+    "sha256": "0826aea8bb88a2f8513e3da2a0ce3fcc84bc9ec17f6044bc08a6b046381fd5dc"
   },
   "name": "market-walk",
   "outcome": "returned",
@@ -43,16 +43,16 @@
     "uuid": "uuid4/uuid1 drawn from a generator seeded with sha256(seed:'uuid')"
   },
   "pins_at_end": {
-    "clock_reads": 936,
+    "clock_reads": 795,
     "derived_seeds": 2,
-    "random_state": "988b16fa4d2484ab",
-    "slept_ns": 0,
+    "random_state": "ccd684cdd0b93be3",
+    "slept_ns": 100000000,
     "urandom_bytes": 0,
-    "uuids": 3
+    "uuids": 2
   },
   "realitas_paths": true,
   "status": "ok",
-  "transcript_sha256": "26a1dc7626455a331525a89c687b1606a4e4a0d24ead9ee210f45bddacbc2fcf",
+  "transcript_sha256": "17344736425b5fe63ea2cd4cecca88acd5c7e4d4f426e3377c21b42d8bfcab2d",
   "versions": {
     "openai": "2.37.0",
     "python": "3.11.15"

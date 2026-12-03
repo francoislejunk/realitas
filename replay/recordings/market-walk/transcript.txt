@@ -35,19 +35,19 @@ Coordinating Conductor initialized with specialized agents.
 
 SYSTEM: Generating new UserActor...
 SYSTEM: DEBUG: Raw UserActor API response: {
-    "name": "Ilsa Vane, the Quiet Auditor",
-    "age": 31,
-    "location": "San Francisco, USA (The Echo Front)",
-    "occupation": "Profiler EmpCog",
-    "faction": "The Bio-Engineers Guild",
+    "name": "Dana Kowalczyk",
+    "age": 34,
+    "location": "Chicago",
+    "occupation": "Private Investigator",
+    "faction": "Political Party",
     "simulation_year": 2025,
     "goals": [
-        "Track a compromised route in a data-slum processing hub without losing your last trusted witness.",
-        "Recover a witness in a flooded sub-basement server room before the next inquisitorial purge.",
-        "Prove a traitor in the dead hours of the compliance cycle while the war of princes escalates."
+        "Expose a landlord who cheats his tenants on the South Side by the end of the year without making new enemies",
+        "Pay off your credit card debt over the next few weeks without telling your family",
+        "Help a neighbour in trouble before the summer while keeping your head down"
     ],
     "endowments": {
-        "Thaumatechnology": 1
+        "Exceptional Memory": 1
     },
     "skill_ids": [
         {"id": 1, "level": 3},
@@ -55,7 +55,7 @@ SYSTEM: DEBUG: Raw UserActor API response: {
         {"id": 3, "level": 3},
         {"id": 5, "level": 2},
         {"id": 4, "level": 1},
-        {"id": 7, "level": 1}
+        {"id": 6, "level": 1}
     ],
     "skills": {
         "Investigation": 3,
@@ -63,723 +63,310 @@ SYSTEM: DEBUG: Raw UserActor API response: {
         "Stealth": 3,
         "Endurance": 2,
         "Barter": 1,
-        "Crafting": 1
+        "Melee": 1
     },
     "inventory_ids": [
-        {"id": 10, "description": "A flat-profile ceramic shiv, ground down so it never pings a checkpoint scanner; carried in the boot seam.", "supplement_bonus": 1},
-        {"id": 11, "description": "Grey signal-dampening wrap-cloak stitched with salvaged mesh-foil, cut long to blur her silhouette in the fog and the BART dead zones.", "supplement_bonus": 2},
-        {"id": 19, "description": "Guild-issue biopsy scalpel, still bearing the Bio-Engineers' etched serial; used to take samples from Anomalies before the trail goes cold.", "supplement_bonus": 1},
-        {"id": 14, "description": "A rolled hand-copied docket of graft-manifests and profile tallies, written in abreviated cipher no Harmony Pillar can parse.", "supplement_bonus": 1}
+        {"id": 11, "description": "A worn canvas backpack with a broken zip pull, holding case files and a change of clothes.", "supplement_bonus": 2},
+        {"id": 13, "description": "A dog-eared notebook of times, plates and names written in shorthand only she can read.", "supplement_bonus": 2},
+        {"id": 8, "description": "An older smartphone with a scuffed case and a cracked corner, camera always a tap away.", "supplement_bonus": 1},
+        {"id": 12, "description": "A second-hand laptop covered in ward-campaign stickers, used for records searches and photos.", "supplement_bonus": 1}
     ],
     "inventory": [
-        {"name": "Dagger", "description": "A flat-profile ceramic shiv, ground down so it never pings a checkpoint scanner; carried in the boot seam.", "supplement_bonus": 1},
-        {"name": "Cloak", "description": "Grey signal-dampening wrap-cloak stitched with salvaged mesh-foil, cut long to blur her silhouette in the fog and the BART dead zones.", "supplement_bonus": 2},
-        {"name": "Scalpel", "description": "Guild-issue biopsy scalpel, still bearing the Bio-Engineers' etched serial; used to take samples from Anomalies before the trail goes cold.", "supplement_bonus": 1},
-        {"name": "Scroll", "description": "A rolled hand-copied docket of graft-manifests and profile tallies, written in abreviated cipher no Harmony Pillar can parse.", "supplement_bonus": 1}
+        {"name": "Backpack", "description": "A worn canvas backpack with a broken zip pull, holding case files and a change of clothes.", "supplement_bonus": 2},
+        {"name": "Notebook", "description": "A dog-eared notebook of times, plates and names written in shorthand only she can read.", "supplement_bonus": 2},
+        {"name": "Smartphone", "description": "An older smartphone with a scuffed case and a cracked corner, camera always a tap away.", "supplement_bonus": 1},
+        {"name": "Laptop", "description": "A second-hand laptop covered in ward-campaign stickers, used for records searches and photos.", "supplement_bonus": 1}
     ]
 }
-SYSTEM: Generated UserActor profile: Ilsa Vane, the Quiet Auditor with 6 skills
-SYSTEM: Personality traits missing or incomplete for Ilsa Vane, the Quiet Auditor. Generating...
-SYSTEM: DEBUG: Raw personality traits API response: {"internal": "quietly desperate to be certain, fearing one missed detail will doom her witness", "external": "detached, procedural, and almost unnervingly calm under scrutiny"}
-SYSTEM: Generated personality for UserActor Ilsa Vane, the Quiet Auditor: {'internal': 'quietly desperate to be certain, fearing one missed detail will doom her witness', 'external': 'detached, procedural, and almost unnervingly calm under scrutiny'}
-SYSTEM: S-Factors missing or invalid for Ilsa Vane, the Quiet Auditor. Generating...
-SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness":2,"sociability":2,"sturdiness":3,"smarts":4,"shadow":4}
-SYSTEM: Generated S-Factors for UserActor Ilsa Vane, the Quiet Auditor: {'swiftness': 2, 'sociability': 2, 'sturdiness': 3, 'smarts': 4, 'shadow': 4}
-SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Crossbows', 'description': 'A flat-profile ceramic shiv, ground down so it never pings a checkpoint scanner; carried in the boot seam.', 'supplement_bonus': 1}, {'name': 'Slings', 'description': 'Grey signal-dampening wrap-cloak stitched with salvaged mesh-foil, cut long to blur her silhouette in the fog and the BART dead zones.', 'supplement_bonus': 2}, {'name': 'Jeweled box', 'description': 'A rolled hand-copied docket of graft-manifests and profile tallies, written in abreviated cipher no Harmony Pillar can parse.', 'supplement_bonus': 1}]
-SYSTEM: DEBUG: Created item 'Crossbows' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Slings' with supplement_bonus: 2
-SYSTEM: DEBUG: Created item 'Jeweled box' with supplement_bonus: 1
+SYSTEM: Generated UserActor profile: Dana Kowalczyk with 6 skills
+SYSTEM: Personality traits missing or incomplete for Dana Kowalczyk. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: { "internal": "money-anxious but too proud to ask for help", "external": "laid-back and unbothered, like nothing can rattle her" }
+SYSTEM: Generated personality for UserActor Dana Kowalczyk: {'internal': 'money-anxious but too proud to ask for help', 'external': 'laid-back and unbothered, like nothing can rattle her'}
+SYSTEM: S-Factors missing or invalid for Dana Kowalczyk. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness":3,"sociability":2,"sturdiness":3,"smarts":4,"shadow":3}
+SYSTEM: Generated S-Factors for UserActor Dana Kowalczyk: {'swiftness': 3, 'sociability': 2, 'sturdiness': 3, 'smarts': 4, 'shadow': 3}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'First aid kit', 'description': 'A worn canvas backpack with a broken zip pull, holding case files and a change of clothes.', 'supplement_bonus': 2}, {'name': 'Bike lock', 'description': 'A dog-eared notebook of times, plates and names written in shorthand only she can read.', 'supplement_bonus': 2}, {'name': 'Headphones', 'description': 'An older smartphone with a scuffed case and a cracked corner, camera always a tap away.', 'supplement_bonus': 1}, {'name': 'Toolkit', 'description': 'A second-hand laptop covered in ward-campaign stickers, used for records searches and photos.', 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'First aid kit' with supplement_bonus: 2
+SYSTEM: DEBUG: Created item 'Bike lock' with supplement_bonus: 2
+SYSTEM: DEBUG: Created item 'Headphones' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Toolkit' with supplement_bonus: 1
 SYSTEM: DEBUG: Has supplement items: True
-SYSTEM: DEBUG: Final inventory: [('Crossbows', 1), ('Slings', 2), ('Jeweled box', 1)]
+SYSTEM: DEBUG: Final inventory: [('First aid kit', 2), ('Bike lock', 2), ('Headphones', 1), ('Toolkit', 1)]
 SYSTEM: UA simulation year: 2025
-SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Crossbows', 1), ('Slings', 2), ('Jeweled box', 1)]
-SYSTEM: DEBUG: ActorSheet created with 3 items: [('Crossbows', 1), ('Slings', 2), ('Jeweled box', 1)]
-SYSTEM: DEBUG: ActorSheet has 3 supplement items: [('Crossbows', 1), ('Slings', 2), ('Jeweled box', 1)]
-SYSTEM: Successfully generated UserActor: Ilsa Vane, the Quiet Auditor (Year: 2025)
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('First aid kit', 2), ('Bike lock', 2), ('Headphones', 1), ('Toolkit', 1)]
+SYSTEM: DEBUG: ActorSheet created with 4 items: [('First aid kit', 2), ('Bike lock', 2), ('Headphones', 1), ('Toolkit', 1)]
+SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('First aid kit', 2), ('Bike lock', 2), ('Headphones', 1), ('Toolkit', 1)]
+SYSTEM: Successfully generated UserActor: Dana Kowalczyk (Year: 2025)
 SYSTEM: Generating new UserActor...
 SYSTEM: DEBUG: Raw UserActor API response: {
-    "name": "Ines Kalder, the Quiet Ledger",
-    "age": 31,
-    "location": "San Francisco, USA (The Echo Front)",
-    "occupation": "Profiler EmpCog",
-    "faction": "The Bio-Engineers Guild",
-    "simulation_year": 2025,
-    "goals": [
-        "Track a compromised route in a data-slum processing hub without losing your last trusted witness.",
-        "Prove a traitor in the dead hours of the compliance cycle without drawing a rival cell.",
-        "Expose a relic in a flooded sub-basement server room while hiding evidence from the herd."
-    ],
-    "endowments": {
-        "Thaumatechnology .": 1
-    },
-    "skill_ids": [
-        {"id": 3, "level": 3},
-        {"id": 2, "level": 3},
-        {"id": 1, "level": 2},
-        {"id": 5, "level": 1},
-        {"id": 4, "level": 1}
-    ],
-    "skills": {
-        "Stealth": 3,
-        "Perception": 3,
-        "Investigation": 2,
-        "Endurance": 1,
-        "Barter": 1
-    },
-    "inventory_ids": [
-        {"id": 11, "description": "A Guild-stitched grey cloak lined with signal-dampening thread; it swallows her outline in the fog and mutes the hum of her graft.", "supplement_bonus": 1},
-        {"id": 19, "description": "A Guild-issue scalpel used to open graft seams and sample anomalous tissue without killing the specimen.", "supplement_bonus": 1},
-        {"id": 10, "description": "A short flat-ground dagger worn under the cloak, kept for the moment a profile goes wrong.", "supplement_bonus": 1},
-        {"id": 13, "description": "A bundle of forged courier letters and biometric transit slips, harvested from the Data-Slums and re-inked for Grey Zone movement.", "supplement_bonus": 1}
-    ],
-    "inventory": [
-        {"name": "Cloak", "description": "A Guild-stitched grey cloak lined with signal-dampening thread; it swallows her outline in the fog and mutes the hum of her graft.", "supplement_bonus": 1},
-        {"name": "Scalpel", "description": "A Guild-issue scalpel used to open graft seams and sample anomalous tissue without killing the specimen.", "supplement_bonus": 1},
-        {"name": "Dagger", "description": "A short flat-ground dagger worn under the cloak, kept for the moment a profile goes wrong.", "supplement_bonus": 1},
-        {"name": "Letters", "description": "A bundle of forged courier letters and biometric transit slips, harvested from the Data-Slums and re-inked for Grey Zone movement.", "supplement_bonus": 1}
-    ]
-}
-SYSTEM: Generated UserActor profile: Ines Kalder, the Quiet Ledger with 5 skills
-SYSTEM: Personality traits missing or incomplete for Ines Kalder, the Quiet Ledger. Generating...
-SYSTEM: DEBUG: Raw personality traits API response: { "internal": "quietly terrified that one overlooked discrepancy will get her witness killed", "external": "unreadable ledger-keeper who volunteers nothing unless it buys leverage" }
-SYSTEM: Generated personality for UserActor Ines Kalder, the Quiet Ledger: {'internal': 'quietly terrified that one overlooked discrepancy will get her witness killed', 'external': 'unreadable ledger-keeper who volunteers nothing unless it buys leverage'}
-SYSTEM: S-Factors missing or invalid for Ines Kalder, the Quiet Ledger. Generating...
-SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness": 3, "sociability": 2, "sturdiness": 2, "smarts": 4, "shadow": 4}
-SYSTEM: Generated S-Factors for UserActor Ines Kalder, the Quiet Ledger: {'swiftness': 3, 'sociability': 2, 'sturdiness': 2, 'smarts': 4, 'shadow': 4}
-SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Slings', 'description': 'A Guild-stitched grey cloak lined with signal-dampening thread; it swallows her outline in the fog and mutes the hum of her graft.', 'supplement_bonus': 1}, {'name': 'Crossbows', 'description': 'A short flat-ground dagger worn under the cloak, kept for the moment a profile goes wrong.', 'supplement_bonus': 1}, {'name': 'Farming tools', 'description': 'A bundle of forged courier letters and biometric transit slips, harvested from the Data-Slums and re-inked for Grey Zone movement.', 'supplement_bonus': 1}]
-SYSTEM: DEBUG: Created item 'Slings' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Crossbows' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Farming tools' with supplement_bonus: 1
-SYSTEM: DEBUG: Has supplement items: True
-SYSTEM: DEBUG: Final inventory: [('Slings', 1), ('Crossbows', 1), ('Farming tools', 1)]
-SYSTEM: UA simulation year: 2025
-SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Slings', 1), ('Crossbows', 1), ('Farming tools', 1)]
-SYSTEM: DEBUG: ActorSheet created with 3 items: [('Slings', 1), ('Crossbows', 1), ('Farming tools', 1)]
-SYSTEM: DEBUG: ActorSheet has 3 supplement items: [('Slings', 1), ('Crossbows', 1), ('Farming tools', 1)]
-SYSTEM: Successfully generated UserActor: Ines Kalder, the Quiet Ledger (Year: 2025)
-SYSTEM: Generating new UserActor...
-SYSTEM: DEBUG: Raw UserActor API response: {
-  "name": "Sister Isabel the Signal-Breaker",
+  "name": "Nadia Okonkwo",
   "age": 34,
-  "location": "Caracas, Venezuela (The Workforcetic Front)",
-  "occupation": "\"Netzo\" Media EmpCog",
-  "faction": "The Vigil",
+  "location": "London",
+  "occupation": "Private Investigator",
+  "faction": "Political Party",
   "simulation_year": 2025,
   "goals": [
-    "Expose a relic along a Yield Zone transit corridor without exposing the Vigil.",
-    "Recover a witness in a flooded sub-basement server room before the next inquisitorial purge.",
-    "Track a compromised route in a data-slum processing hub without losing your last trusted witness."
+    "Get to the bottom of a story nobody else will report before the summer without losing your job",
+    "Pay off your credit card debt over the next few weeks without telling your family",
+    "Help a neighbour in trouble in the coming months while keeping your head down"
   ],
   "endowments": {
-    "Optimizations": 1
+    "Exceptional Memory": 1
   },
-  "skill_ids": [
-    {"id": 1, "level": 2},
-    {"id": 2, "level": 3},
-    {"id": 3, "level": 2},
-    {"id": 4, "level": 3},
-    {"id": 5, "level": 1},
-    {"id": 13, "level": 1}
-  ],
-  "skills": {
-    "Investigation": 2,
-    "Perception": 3,
-    "Stealth": 2,
-    "Barter": 3,
-    "Endurance": 1,
-    "Letters": 1
-  },
-  "inventory_ids": [
-    {"id": 11, "description": "A worn cloak for blending into crowds", "supplement_bonus": 1},
-    {"id": 10, "description": "A simple dagger hidden in a boot", "supplement_bonus": 1},
-    {"id": 12, "description": "A waterskin for long stakeouts", "supplement_bonus": 1},
-    {"id": 15, "description": "A small wooden cross, worn smooth by prayer", "supplement_bonus": 1}
-  ],
-  "inventory": [
-    {"name": "Cloak", "description": "A worn cloak for blending into crowds", "supplement_bonus": 1},
-    {"name": "Dagger", "description": "A simple dagger hidden in a boot", "supplement_bonus": 1},
-    {"name": "Waterskin", "description": "A waterskin for long stakeouts", "supplement_bonus": 1},
-    {"name": "Small wooden cross", "description": "A small wooden cross, worn smooth by prayer", "supplement_bonus": 1}
-  ]
-}
-SYSTEM: Generated UserActor profile: Sister Isabel the Signal-Breaker with 6 skills
-SYSTEM: Personality traits missing or incomplete for Sister Isabel the Signal-Breaker. Generating...
-SYSTEM: DEBUG: Raw personality traits API response: { "internal": "guilt-ridden custodian of dangerous truths, terrified that every witness she saves makes the next purge more personal", "external": "warm, confessor-like rumor-broker who trades gossip like blessings while quietly cataloguing every exit" }
-SYSTEM: Generated personality for UserActor Sister Isabel the Signal-Breaker: {'internal': 'guilt-ridden custodian of dangerous truths, terrified that every witness she saves makes the next purge more personal', 'external': 'warm, confessor-like rumor-broker who trades gossip like blessings while quietly cataloguing every exit'}
-SYSTEM: S-Factors missing or invalid for Sister Isabel the Signal-Breaker. Generating...
-SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness": 3, "sociability": 4, "sturdiness": 2, "smarts": 4, "shadow": 2}
-SYSTEM: Generated S-Factors for UserActor Sister Isabel the Signal-Breaker: {'swiftness': 3, 'sociability': 4, 'sturdiness': 2, 'smarts': 4, 'shadow': 2}
-SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Slings', 'description': 'A worn cloak for blending into crowds', 'supplement_bonus': 1}, {'name': 'Crossbows', 'description': 'A simple dagger hidden in a boot', 'supplement_bonus': 1}, {'name': 'Scalpel', 'description': 'A waterskin for long stakeouts', 'supplement_bonus': 1}, {'name': 'Woad', 'description': 'A small wooden cross, worn smooth by prayer', 'supplement_bonus': 1}]
-SYSTEM: DEBUG: Created item 'Slings' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Crossbows' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Scalpel' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Woad' with supplement_bonus: 1
-SYSTEM: DEBUG: Has supplement items: True
-SYSTEM: DEBUG: Final inventory: [('Slings', 1), ('Crossbows', 1), ('Scalpel', 1), ('Woad', 1)]
-SYSTEM: UA simulation year: 2025
-SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Slings', 1), ('Crossbows', 1), ('Scalpel', 1), ('Woad', 1)]
-SYSTEM: DEBUG: ActorSheet created with 4 items: [('Slings', 1), ('Crossbows', 1), ('Scalpel', 1), ('Woad', 1)]
-SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Slings', 1), ('Crossbows', 1), ('Scalpel', 1), ('Woad', 1)]
-SYSTEM: Successfully generated UserActor: Sister Isabel the Signal-Breaker (Year: 2025)
-SYSTEM: Generating new UserActor...
-SYSTEM: DEBUG: Raw UserActor API response: {
-  "name": "Mateo the Whisper",
-  "age": 32,
-  "location": "Caracas, Venezuela (The Workforcetic Front)",
-  "occupation": "\"Netzo\" Media EmpCog",
-  "faction": "The Vigil",
-  "simulation_year": 2025,
-  "goals": [
-    "Expose a relic along a Yield Zone transit corridor without exposing the Vigil.",
-    "Rescue a conspiracy beneath a surveillance blackout sector without losing your last trusted witness."
-  ],
-  "endowments": {
-    "Optimizations": 1
-  },
-  "skill_ids": [
-    {"id": 4, "level": 3},
-    {"id": 2, "level": 2},
-    {"id": 1, "level": 2},
-    {"id": 3, "level": 1},
-    {"id": 5, "level": 1},
-    {"id": 13, "level": 1}
-  ],
-  "skills": {
-    "Barter": 3,
-    "Perception": 2,
-    "Investigation": 2,
-    "Stealth": 1,
-    "Endurance": 1,
-    "Letters": 1
-  },
-  "inventory_ids": [
-    {"id": 11, "description": "A worn cloak for blending into crowds", "supplement_bonus": 1},
-    {"id": 10, "description": "A simple dagger for close defense", "supplement_bonus": 1},
-    {"id": 12, "description": "A waterskin for long stakeouts", "supplement_bonus": 1},
-    {"id": 15, "description": "A small wooden cross, symbol of the Vigil", "supplement_bonus": 1}
-  ],
-  "inventory": [
-    {"name": "Cloak", "description": "A worn cloak for blending into crowds", "supplement_bonus": 1},
-    {"name": "Dagger", "description": "A simple dagger for close defense", "supplement_bonus": 1},
-    {"name": "Waterskin", "description": "A waterskin for long stakeouts", "supplement_bonus": 1},
-    {"name": "Small wooden cross", "description": "A small wooden cross, symbol of the Vigil", "supplement_bonus": 1}
-  ]
-}
-SYSTEM: Generated UserActor profile: Mateo the Whisper with 6 skills
-SYSTEM: Personality traits missing or incomplete for Mateo the Whisper. Generating...
-SYSTEM: DEBUG: Raw personality traits API response: {"internal":"guilt-ridden over sources burned by past broadcasts, secretly afraid his next scoop will make him the story","external":"charming whisper-network broker who trades rumors like currency and never seems to be recording"}
-SYSTEM: Generated personality for UserActor Mateo the Whisper: {'internal': 'guilt-ridden over sources burned by past broadcasts, secretly afraid his next scoop will make him the story', 'external': 'charming whisper-network broker who trades rumors like currency and never seems to be recording'}
-SYSTEM: S-Factors missing or invalid for Mateo the Whisper. Generating...
-SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness": 2, "sociability": 4, "sturdiness": 2, "smarts": 4, "shadow": 3}
-SYSTEM: Generated S-Factors for UserActor Mateo the Whisper: {'swiftness': 2, 'sociability': 4, 'sturdiness': 2, 'smarts': 4, 'shadow': 3}
-SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Slings', 'description': 'A worn cloak for blending into crowds', 'supplement_bonus': 1}, {'name': 'Crossbows', 'description': 'A simple dagger for close defense', 'supplement_bonus': 1}, {'name': 'Scalpel', 'description': 'A waterskin for long stakeouts', 'supplement_bonus': 1}, {'name': 'Woad', 'description': 'A small wooden cross, symbol of the Vigil', 'supplement_bonus': 1}]
-SYSTEM: DEBUG: Created item 'Slings' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Crossbows' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Scalpel' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Woad' with supplement_bonus: 1
-SYSTEM: DEBUG: Has supplement items: True
-SYSTEM: DEBUG: Final inventory: [('Slings', 1), ('Crossbows', 1), ('Scalpel', 1), ('Woad', 1)]
-SYSTEM: UA simulation year: 2025
-SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Slings', 1), ('Crossbows', 1), ('Scalpel', 1), ('Woad', 1)]
-SYSTEM: DEBUG: ActorSheet created with 4 items: [('Slings', 1), ('Crossbows', 1), ('Scalpel', 1), ('Woad', 1)]
-SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Slings', 1), ('Crossbows', 1), ('Scalpel', 1), ('Woad', 1)]
-SYSTEM: Successfully generated UserActor: Mateo the Whisper (Year: 2025)
-SYSTEM: Generating new UserActor...
-SYSTEM: DEBUG: Raw UserActor API response: {
-    "name": "Irene la Frecuencia",
-    "age": 29,
-    "location": "Caracas, Venezuela (The Workforcetic Front)",
-    "occupation": "\"Netzo\" Media EmpCog",
-    "faction": "The Vigil",
-    "simulation_year": 2025,
-    "goals": [
-        "Expose a relic along a Yield Zone transit corridor without exposing the Vigil.",
-        "Recover a witness in a flooded sub-basement server room before the next inquisitorial purge."
-    ],
-    "endowments": {
-        "Optimizations": 1
-    },
-    "skill_ids": [
-        {"id": 4, "level": 3},
-        {"id": 2, "level": 3},
-        {"id": 1, "level": 2},
-        {"id": 3, "level": 1},
-        {"id": 5, "level": 1}
-    ],
-    "skills": {
-        "Barter": 3,
-        "Perception": 3,
-        "Investigation": 2,
-        "Stealth": 1,
-        "Endurance": 1
-    },
-    "inventory_ids": [
-        {"id": 6, "description": "Encrypted mesh-net recorder disguised as ordinary correspondence.", "supplement_bonus": 2},
-        {"id": 4, "description": "Signal-dampening weave for slipping through Harmony Pillar checkpoints.", "supplement_bonus": 1},
-        {"id": 8, "description": "Worn Vigil token, scratched with dead-drop coordinates.", "supplement_bonus": 1}
-    ],
-    "inventory": [
-        {"name": "Letters", "description": "Encrypted mesh-net recorder disguised as ordinary correspondence.", "supplement_bonus": 2},
-        {"name": "Cloak", "description": "Signal-dampening weave for slipping through Harmony Pillar checkpoints.", "supplement_bonus": 1},
-        {"name": "Small wooden cross", "description": "Worn Vigil token, scratched with dead-drop coordinates.", "supplement_bonus": 1}
-    ]
-}
-SYSTEM: Generated UserActor profile: Irene la Frecuencia with 5 skills
-SYSTEM: Personality traits missing or incomplete for Irene la Frecuencia. Generating...
-SYSTEM: DEBUG: Raw personality traits API response: { "internal": "anxious truth-seeker who fears her scoops cost sources more than they save", "external": "warm, fast-talking charm that makes people over-share" }
-SYSTEM: Generated personality for UserActor Irene la Frecuencia: {'internal': 'anxious truth-seeker who fears her scoops cost sources more than they save', 'external': 'warm, fast-talking charm that makes people over-share'}
-SYSTEM: S-Factors missing or invalid for Irene la Frecuencia. Generating...
-SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness": 3, "sociability": 4, "sturdiness": 2, "smarts": 4, "shadow": 2}
-SYSTEM: Generated S-Factors for UserActor Irene la Frecuencia: {'swiftness': 3, 'sociability': 4, 'sturdiness': 2, 'smarts': 4, 'shadow': 2}
-SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Letters', 'description': 'Encrypted mesh-net recorder disguised as ordinary correspondence.', 'supplement_bonus': 2}, {'name': 'Cloak', 'description': 'Signal-dampening weave for slipping through Harmony Pillar checkpoints.', 'supplement_bonus': 1}, {'name': 'Small wooden cross', 'description': 'Worn Vigil token, scratched with dead-drop coordinates.', 'supplement_bonus': 1}]
-SYSTEM: DEBUG: Created item 'Letters' with supplement_bonus: 2
-SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Small wooden cross' with supplement_bonus: 1
-SYSTEM: DEBUG: Has supplement items: True
-SYSTEM: DEBUG: Final inventory: [('Letters', 2), ('Cloak', 1), ('Small wooden cross', 1)]
-SYSTEM: UA simulation year: 2025
-SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Letters', 2), ('Cloak', 1), ('Small wooden cross', 1)]
-SYSTEM: DEBUG: ActorSheet created with 3 items: [('Letters', 2), ('Cloak', 1), ('Small wooden cross', 1)]
-SYSTEM: DEBUG: ActorSheet has 3 supplement items: [('Letters', 2), ('Cloak', 1), ('Small wooden cross', 1)]
-SYSTEM: Successfully generated UserActor: Irene la Frecuencia (Year: 2025)
-SYSTEM: Generating new UserActor...
-SYSTEM: DEBUG: Raw UserActor API response: {
-  "name": "Yelitza the Signal-Breaker",
-  "age": 31,
-  "location": "Caracas, Venezuela (The Workforcetic Front)",
-  "occupation": "\"Netzo\" Media EmpCog",
-  "faction": "The Vigil",
-  "simulation_year": 2025,
-  "goals": [
-    "Secure a safehouse inside a Signal Gap safehouse before the next inquisitorial purge",
-    "Track a compromised route in a data-slum processing hub without losing your last trusted witness",
-    "Expose a relic along a Yield Zone transit corridor without exposing the Vigil"
-  ],
-  "endowments": {
-    "Optimizations": 1
-  },
-  "skill_ids": [
-    {"id": 4, "level": 3},
-    {"id": 2, "level": 3},
-    {"id": 1, "level": 2},
-    {"id": 3, "level": 1},
-    {"id": 5, "level": 1},
-    {"id": 6, "level": 1}
-  ],
-  "skills": {
-    "Barter": 3,
-    "Perception": 3,
-    "Investigation": 2,
-    "Stealth": 1,
-    "Endurance": 1,
-    "Melee": 1
-  },
-  "inventory_ids": [
-    {"id": 6, "description": "Forged courier papers and ARC-adjacent work passes, good enough to talk past a checkpoint if the seal holds.", "supplement_bonus": 2},
-    {"id": 7, "description": "Coded mesh manifests and rumor-market ledgers, written in barrio shorthand the Vigil can read.", "supplement_bonus": 1},
-    {"id": 3, "description": "A thin boot dagger, oiled and dulled to look like kitchenware.", "supplement_bonus": 1},
-    {"id": 8, "description": "A palm-worn cross from the Vigil chapel in the barrio, half talisman and half calling card.", "supplement_bonus": 1}
-  ],
-  "inventory": [
-    {"name": "Letters", "description": "Forged courier papers and ARC-adjacent work passes, good enough to talk past a checkpoint if the seal holds.", "supplement_bonus": 2},
-    {"name": "Scroll", "description": "Coded mesh manifests and rumor-market ledgers, written in barrio shorthand the Vigil can read.", "supplement_bonus": 1},
-    {"name": "Dagger", "description": "A thin boot dagger, oiled and dulled to look like kitchenware.", "supplement_bonus": 1},
-    {"name": "Small wooden cross", "description": "A palm-worn cross from the Vigil chapel in the barrio, half talisman and half calling card.", "supplement_bonus": 1}
-  ]
-}
-SYSTEM: Generated UserActor profile: Yelitza the Signal-Breaker with 6 skills
-SYSTEM: Personality traits missing or incomplete for Yelitza the Signal-Breaker. Generating...
-SYSTEM: DEBUG: Raw personality traits API response: {"internal":"quietly terrified that her last trusted witness will vanish and leave her as the only one who remembers the truth","external":"warm, fast-talking signal-broker who trades gossip and favors like currency"}
-SYSTEM: Generated personality for UserActor Yelitza the Signal-Breaker: {'internal': 'quietly terrified that her last trusted witness will vanish and leave her as the only one who remembers the truth', 'external': 'warm, fast-talking signal-broker who trades gossip and favors like currency'}
-SYSTEM: S-Factors missing or invalid for Yelitza the Signal-Breaker. Generating...
-SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness": 3, "sociability": 5, "sturdiness": 2, "smarts": 4, "shadow": 1}
-SYSTEM: Generated S-Factors for UserActor Yelitza the Signal-Breaker: {'swiftness': 3, 'sociability': 5, 'sturdiness': 2, 'smarts': 4, 'shadow': 1}
-SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Letters', 'description': 'Forged courier papers and ARC-adjacent work passes, good enough to talk past a checkpoint if the seal holds.', 'supplement_bonus': 2}, {'name': 'Scroll', 'description': 'Coded mesh manifests and rumor-market ledgers, written in barrio shorthand the Vigil can read.', 'supplement_bonus': 1}, {'name': 'Dagger', 'description': 'A thin boot dagger, oiled and dulled to look like kitchenware.', 'supplement_bonus': 1}, {'name': 'Small wooden cross', 'description': 'A palm-worn cross from the Vigil chapel in the barrio, half talisman and half calling card.', 'supplement_bonus': 1}]
-SYSTEM: DEBUG: Created item 'Letters' with supplement_bonus: 2
-SYSTEM: DEBUG: Created item 'Scroll' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Small wooden cross' with supplement_bonus: 1
-SYSTEM: DEBUG: Has supplement items: True
-SYSTEM: DEBUG: Final inventory: [('Letters', 2), ('Scroll', 1), ('Dagger', 1), ('Small wooden cross', 1)]
-SYSTEM: UA simulation year: 2025
-SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Letters', 2), ('Scroll', 1), ('Dagger', 1), ('Small wooden cross', 1)]
-SYSTEM: DEBUG: ActorSheet created with 4 items: [('Letters', 2), ('Scroll', 1), ('Dagger', 1), ('Small wooden cross', 1)]
-SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Letters', 2), ('Scroll', 1), ('Dagger', 1), ('Small wooden cross', 1)]
-SYSTEM: Successfully generated UserActor: Yelitza the Signal-Breaker (Year: 2025)
-SYSTEM: Generating new UserActor...
-SYSTEM: DEBUG: Raw UserActor API response: {
-    "name": "Mateo the Signal-Bearer",
-    "age": 33,
-    "location": "Caracas, Venezuela (The Workforcetic Front)",
-    "occupation": "\"Netzo\" Media EmpCog",
-    "faction": "The Vigil",
-    "simulation_year": 2025,
-    "goals": [
-        "Recover a witness along a Yield Zone transit corridor before the next inquisitorial purge.",
-        "Expose a relic along a Yield Zone transit corridor while hiding evidence from the herd.",
-        "Track a compromised route in a data-slum processing hub without drawing a rival cell."
-    ],
-    "endowments": {
-        "Optimizations": 1
-    },
-    "skill_ids": [
-        {"id": 2, "level": 3},
-        {"id": 4, "level": 3},
-        {"id": 1, "level": 2},
-        {"id": 3, "level": 2},
-        {"id": 5, "level": 1},
-        {"id": 7, "level": 1}
-    ],
-    "skills": {
-        "Perception": 3,
-        "Barter": 3,
-        "Investigation": 2,
-        "Stealth": 2,
-        "Endurance": 1,
-        "Crafting": 1
-    },
-    "inventory_ids": [
-        {"id": 7, "description": "Sealed letters of coded rumor-market gossip, passed hand to hand through the Signal Gaps.", "supplement_bonus": 2},
-        {"id": 9, "description": "A worn wooden cross, thumb-polished, marking Mateo as one of the Vigil's criers.", "supplement_bonus": 1},
-        {"id": 3, "description": "A short boot dagger for cutting cords, seal wax, and unfriendly throats.", "supplement_bonus": 1},
-        {"id": 4, "description": "A weather-stained cloak with a dozen hidden seams for smuggling scroll-tubes.", "supplement_bonus": 1}
-    ],
-    "inventory": [
-        {"name": "Letters", "description": "Sealed letters of coded rumor-market gossip, passed hand to hand through the Signal Gaps.", "supplement_bonus": 2},
-        {"name": "Small wooden cross", "description": "A worn wooden cross, thumb-polished, marking Mateo as one of the Vigil's criers.", "supplement_bonus": 1},
-        {"name": "Dagger", "description": "A short boot dagger for cutting cords, seal wax, and unfriendly throats.", "supplement_bonus": 1},
-        {"name": "Cloak", "description": "A weather-stained cloak with a dozen hidden seams for smuggling scroll-tubes.", "supplement_bonus": 1}
-    ]
-}
-SYSTEM: Generated UserActor profile: Mateo the Signal-Bearer with 6 skills
-SYSTEM: Personality traits missing or incomplete for Mateo the Signal-Bearer. Generating...
-SYSTEM: DEBUG: Raw personality traits API response: {"internal": "quietly idealistic, believes the truth must survive even if he doesn't", "external": "cynical, transactional, and always bartering for the next scrap of leverage"}
-SYSTEM: Generated personality for UserActor Mateo the Signal-Bearer: {'internal': "quietly idealistic, believes the truth must survive even if he doesn't", 'external': 'cynical, transactional, and always bartering for the next scrap of leverage'}
-SYSTEM: S-Factors missing or invalid for Mateo the Signal-Bearer. Generating...
-SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness": 3, "sociability": 4, "sturdiness": 2, "smarts": 4, "shadow": 2}
-SYSTEM: Generated S-Factors for UserActor Mateo the Signal-Bearer: {'swiftness': 3, 'sociability': 4, 'sturdiness': 2, 'smarts': 4, 'shadow': 2}
-SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Scroll', 'description': 'Sealed letters of coded rumor-market gossip, passed hand to hand through the Signal Gaps.', 'supplement_bonus': 2}, {'name': 'Longbows', 'description': "A worn wooden cross, thumb-polished, marking Mateo as one of the Vigil's criers.", 'supplement_bonus': 1}, {'name': 'Dagger', 'description': 'A short boot dagger for cutting cords, seal wax, and unfriendly throats.', 'supplement_bonus': 1}, {'name': 'Cloak', 'description': 'A weather-stained cloak with a dozen hidden seams for smuggling scroll-tubes.', 'supplement_bonus': 1}]
-SYSTEM: DEBUG: Created item 'Scroll' with supplement_bonus: 2
-SYSTEM: DEBUG: Created item 'Longbows' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 1
-SYSTEM: DEBUG: Has supplement items: True
-SYSTEM: DEBUG: Final inventory: [('Scroll', 2), ('Longbows', 1), ('Dagger', 1), ('Cloak', 1)]
-SYSTEM: UA simulation year: 2025
-SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Scroll', 2), ('Longbows', 1), ('Dagger', 1), ('Cloak', 1)]
-SYSTEM: DEBUG: ActorSheet created with 4 items: [('Scroll', 2), ('Longbows', 1), ('Dagger', 1), ('Cloak', 1)]
-SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Scroll', 2), ('Longbows', 1), ('Dagger', 1), ('Cloak', 1)]
-SYSTEM: Successfully generated UserActor: Mateo the Signal-Bearer (Year: 2025)
-SYSTEM: Generating new UserActor...
-SYSTEM: DEBUG: Raw UserActor API response: {
-  "name": "Alard Voss, the Ledger-Hound",
-  "age": 38,
-  "location": "New York",
-  "occupation": "Profiler EmpCog",
-  "faction": "Ashwood Abbey",
-  "simulation_year": 2025,
-  "goals": [
-    "Track a compromised route through the data-slums of New York before winter starvation sets in.",
-    "Prove a traitor among the Ashwood Abbey retainers while the war of princes escalates.",
-    "Secure a safehouse inside a Signal Gap before the next inquisitorial purge."
-  ],
-  "endowments": {
-    "Optimizations": 1
+  "s_factors": {
+    "Shadow": 5,
+    "Swiftness": 3,
+    "Sociability": 2
   },
   "skill_ids": [
     {"id": 1, "level": 3},
+    {"id": 3, "level": 3},
     {"id": 2, "level": 2},
-    {"id": 5, "level": 2},
-    {"id": 7, "level": 2},
-    {"id": 3, "level": 1},
+    {"id": 5, "level": 1},
     {"id": 4, "level": 1}
   ],
   "skills": {
     "Investigation": 3,
+    "Stealth": 3,
     "Perception": 2,
-    "Endurance": 2,
-    "Crafting": 2,
-    "Stealth": 1,
+    "Endurance": 1,
     "Barter": 1
   },
   "inventory_ids": [
-    {"id": 3, "description": "A worn combat knife with a chipped edge, kept sharp.", "supplement_bonus": 1},
-    {"id": 4, "description": "A grey weatherproof cloak with hidden inner pockets.", "supplement_bonus": 1},
-    {"id": 6, "description": "A bundle of forged transit passes and contact ciphers.", "supplement_bonus": 2},
-    {"id": 2, "description": "Fifty feet of braided synthetic rope.", "supplement_bonus": 1}
+    {"id": 11, "description": "A scuffed canvas rucksack with a broken zip pull, carrying case files and a change of clothes.", "supplement_bonus": 1},
+    {"id": 12, "description": "An old laptop with a taped hinge, used for records searches and writing up surveillance notes.", "supplement_bonus": 2},
+    {"id": 13, "description": "A pocket notebook of times, addresses and number plates written in a private shorthand.", "supplement_bonus": 1},
+    {"id": 10, "description": "Keys to a third-floor flat in Peckham and to the office above a shuttered dry cleaner.", "supplement_bonus": 1}
   ],
   "inventory": [
-    {"name": "Dagger", "description": "A worn combat knife with a chipped edge, kept sharp.", "supplement_bonus": 1},
-    {"name": "Cloak", "description": "A grey weatherproof cloak with hidden inner pockets.", "supplement_bonus": 1},
-    {"name": "Letters", "description": "A bundle of forged transit passes and contact ciphers.", "supplement_bonus": 2},
-    {"name": "Rope", "description": "Fifty feet of braided synthetic rope.", "supplement_bonus": 1}
+    {"name": "Backpack", "description": "A scuffed canvas rucksack with a broken zip pull, carrying case files and a change of clothes.", "supplement_bonus": 1},
+    {"name": "Laptop", "description": "An old laptop with a taped hinge, used for records searches and writing up surveillance notes.", "supplement_bonus": 2},
+    {"name": "Notebook", "description": "A pocket notebook of times, addresses and number plates written in a private shorthand.", "supplement_bonus": 1},
+    {"name": "Keys", "description": "Keys to a third-floor flat in Peckham and to the office above a shuttered dry cleaner.", "supplement_bonus": 1}
   ]
 }
-SYSTEM: Generated UserActor profile: Alard Voss, the Ledger-Hound with 6 skills
-SYSTEM: Personality traits missing or incomplete for Alard Voss, the Ledger-Hound. Generating...
-SYSTEM: DEBUG: Raw personality traits API response: {"internal": "quietly terrified that the traitor he's hunting is himself—or someone he's already cleared", "external": "relentlessly methodical, treating every conversation like a ledger to be balanced"}
-SYSTEM: Generated personality for UserActor Alard Voss, the Ledger-Hound: {'internal': "quietly terrified that the traitor he's hunting is himself—or someone he's already cleared", 'external': 'relentlessly methodical, treating every conversation like a ledger to be balanced'}
-SYSTEM: S-Factors missing or invalid for Alard Voss, the Ledger-Hound. Generating...
-SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness": 2, "sociability": 2, "sturdiness": 3, "smarts": 5, "shadow": 3}
-SYSTEM: Generated S-Factors for UserActor Alard Voss, the Ledger-Hound: {'swiftness': 2, 'sociability': 2, 'sturdiness': 3, 'smarts': 5, 'shadow': 3}
-SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Dagger', 'description': 'A worn combat knife with a chipped edge, kept sharp.', 'supplement_bonus': 1}, {'name': 'Cloak', 'description': 'A grey weatherproof cloak with hidden inner pockets.', 'supplement_bonus': 1}, {'name': 'Letters', 'description': 'A bundle of forged transit passes and contact ciphers.', 'supplement_bonus': 2}, {'name': 'Rope', 'description': 'Fifty feet of braided synthetic rope.', 'supplement_bonus': 1}]
-SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Letters' with supplement_bonus: 2
-SYSTEM: DEBUG: Created item 'Rope' with supplement_bonus: 1
+SYSTEM: Generated UserActor profile: Nadia Okonkwo with 5 skills
+SYSTEM: Personality traits missing or incomplete for Nadia Okonkwo. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {"internal":"quietly desperate to prove she isn't one missed detail away from losing everything","external":"coolly observant and wryly self-deprecating, never letting on how close to the edge she feels"}
+SYSTEM: Generated personality for UserActor Nadia Okonkwo: {'internal': "quietly desperate to prove she isn't one missed detail away from losing everything", 'external': 'coolly observant and wryly self-deprecating, never letting on how close to the edge she feels'}
+SYSTEM: S-Factors missing or invalid for Nadia Okonkwo. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness": 3, "sociability": 2, "sturdiness": 2, "smarts": 4, "shadow": 4}
+SYSTEM: Generated S-Factors for UserActor Nadia Okonkwo: {'swiftness': 3, 'sociability': 2, 'sturdiness': 2, 'smarts': 4, 'shadow': 4}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'First aid kit', 'description': 'A scuffed canvas rucksack with a broken zip pull, carrying case files and a change of clothes.', 'supplement_bonus': 1}, {'name': 'Toolkit', 'description': 'An old laptop with a taped hinge, used for records searches and writing up surveillance notes.', 'supplement_bonus': 2}, {'name': 'Bike lock', 'description': 'A pocket notebook of times, addresses and number plates written in a private shorthand.', 'supplement_bonus': 1}, {'name': 'Umbrella', 'description': 'Keys to a third-floor flat in Peckham and to the office above a shuttered dry cleaner.', 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'First aid kit' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Toolkit' with supplement_bonus: 2
+SYSTEM: DEBUG: Created item 'Bike lock' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Umbrella' with supplement_bonus: 1
 SYSTEM: DEBUG: Has supplement items: True
-SYSTEM: DEBUG: Final inventory: [('Dagger', 1), ('Cloak', 1), ('Letters', 2), ('Rope', 1)]
+SYSTEM: DEBUG: Final inventory: [('First aid kit', 1), ('Toolkit', 2), ('Bike lock', 1), ('Umbrella', 1)]
 SYSTEM: UA simulation year: 2025
-SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Dagger', 1), ('Cloak', 1), ('Letters', 2), ('Rope', 1)]
-SYSTEM: DEBUG: ActorSheet created with 4 items: [('Dagger', 1), ('Cloak', 1), ('Letters', 2), ('Rope', 1)]
-SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Dagger', 1), ('Cloak', 1), ('Letters', 2), ('Rope', 1)]
-SYSTEM: Successfully generated UserActor: Alard Voss, the Ledger-Hound (Year: 2025)
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('First aid kit', 1), ('Toolkit', 2), ('Bike lock', 1), ('Umbrella', 1)]
+SYSTEM: DEBUG: ActorSheet created with 4 items: [('First aid kit', 1), ('Toolkit', 2), ('Bike lock', 1), ('Umbrella', 1)]
+SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('First aid kit', 1), ('Toolkit', 2), ('Bike lock', 1), ('Umbrella', 1)]
+SYSTEM: Successfully generated UserActor: Nadia Okonkwo (Year: 2025)
 SYSTEM: Generating new UserActor...
 SYSTEM: DEBUG: Raw UserActor API response: {
-  "name": "Darian Voss, the Ledger-Hound",
-  "age": 38,
-  "location": "New York",
-  "occupation": "\"Jailbroken\" EmpCog",
-  "faction": "Ashwood Abbey",
-  "simulation_year": 2025,
-  "goals": [
-    "Secure a safehouse inside a Signal Gap safehouse while the war of princes escalates.",
-    "Prove a traitor in a data-slum processing hub while hiding evidence from the herd.",
-    "Recover a witness along a Yield Zone transit corridor before the next inquisitorial purge."
-  ],
-  "endowments": {
-    "Optimizations": 1
-  },
-  "skill_ids": [
-    {"id": 5, "level": 3},
-    {"id": 1, "level": 3},
-    {"id": 7, "level": 2},
-    {"id": 2, "level": 2},
-    {"id": 6, "level": 1}
-  ],
-  "skills": {
-    "Endurance": 3,
-    "Investigation": 3,
-    "Crafting": 2,
-    "Perception": 2,
-    "Melee": 1
-  },
-  "inventory_ids": [
-    {"id": 3, "description": "A worn but balanced combat knife, carried since his un-linking.", "supplement_bonus": 1},
-    {"id": 2, "description": "Fifty feet of braided synthetic cord, useful for improvised descents.", "supplement_bonus": 1},
-    {"id": 4, "description": "A grey weatherproof cloak that blends into both Green Zone crowds and Grey Zone alleys.", "supplement_bonus": 1},
-    {"id": 6, "description": "A packet of forged transit passes and insider memos.", "supplement_bonus": 1}
-  ],
-  "inventory": [
-    {"name": "Dagger", "description": "A worn but balanced combat knife, carried since his un-linking.", "supplement_bonus": 1},
-    {"name": "Rope", "description": "Fifty feet of braided synthetic cord, useful for improvised descents.", "supplement_bonus": 1},
-    {"name": "Cloak", "description": "A grey weatherproof cloak that blends into both Green Zone crowds and Grey Zone alleys.", "supplement_bonus": 1},
-    {"name": "Letters", "description": "A packet of forged transit passes and insider memos.", "supplement_bonus": 1}
-  ]
-}
-SYSTEM: Generated UserActor profile: Darian Voss, the Ledger-Hound with 5 skills
-SYSTEM: Personality traits missing or incomplete for Darian Voss, the Ledger-Hound. Generating...
-SYSTEM: DEBUG: Raw personality traits API response: { "internal": "quietly terrified that his jailbroken mind is still being audited by something older and colder", "external": "brisk, meticulous ledger-hound who weaponizes procedure and never lets a question go unanswered" }
-SYSTEM: Generated personality for UserActor Darian Voss, the Ledger-Hound: {'internal': 'quietly terrified that his jailbroken mind is still being audited by something older and colder', 'external': 'brisk, meticulous ledger-hound who weaponizes procedure and never lets a question go unanswered'}
-SYSTEM: S-Factors missing or invalid for Darian Voss, the Ledger-Hound. Generating...
-SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness": 2, "sociability": 2, "sturdiness": 4, "smarts": 4, "shadow": 3}
-SYSTEM: Generated S-Factors for UserActor Darian Voss, the Ledger-Hound: {'swiftness': 2, 'sociability': 2, 'sturdiness': 4, 'smarts': 4, 'shadow': 3}
-SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Dagger', 'description': 'A worn but balanced combat knife, carried since his un-linking.', 'supplement_bonus': 1}, {'name': 'Rope', 'description': 'Fifty feet of braided synthetic cord, useful for improvised descents.', 'supplement_bonus': 1}, {'name': 'Cloak', 'description': 'A grey weatherproof cloak that blends into both Green Zone crowds and Grey Zone alleys.', 'supplement_bonus': 1}, {'name': 'Letters', 'description': 'A packet of forged transit passes and insider memos.', 'supplement_bonus': 1}]
-SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Rope' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Letters' with supplement_bonus: 1
-SYSTEM: DEBUG: Has supplement items: True
-SYSTEM: DEBUG: Final inventory: [('Dagger', 1), ('Rope', 1), ('Cloak', 1), ('Letters', 1)]
-SYSTEM: UA simulation year: 2025
-SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Dagger', 1), ('Rope', 1), ('Cloak', 1), ('Letters', 1)]
-SYSTEM: DEBUG: ActorSheet created with 4 items: [('Dagger', 1), ('Rope', 1), ('Cloak', 1), ('Letters', 1)]
-SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Dagger', 1), ('Rope', 1), ('Cloak', 1), ('Letters', 1)]
-SYSTEM: Successfully generated UserActor: Darian Voss, the Ledger-Hound (Year: 2025)
-SYSTEM: Generating new UserActor...
-SYSTEM: DEBUG: Raw UserActor API response: {
-    "name": "Aldous Crane, the Ledger-Hound",
-    "age": 34,
-    "location": "New York",
-    "occupation": "Profiler EmpCog",
-    "faction": "Ashwood Abbey",
+    "name": "Marisol Vega",
+    "age": 31,
+    "location": "Chicago",
+    "occupation": "Bartender",
+    "faction": "Trade Union",
     "simulation_year": 2025,
     "goals": [
-        "Prove a traitor in a data-slum processing hub while the war of princes escalates.",
-        "Secure a safehouse at an Enclave biometric checkpoint before the next inquisitorial purge."
+        "Pay off your credit card debt over the next few weeks without telling your family.",
+        "Help a neighbour in trouble before the summer without losing your job.",
+        "Win back the trust of an old friend this month on top of your usual work."
     ],
     "endowments": {
-        "Optimizations": 1
+        "Exceptional Charisma": 1
+    },
+    "status": {
+        "stamina": 3,
+        "spirit": 3,
+        "supply": 2,
+        "sociability": 5,
+        "shadow": 1
+    },
+    "personality": {
+        "internal": "Protector",
+        "external": "Charmer"
     },
     "skill_ids": [
+        {"id": 4, "level": 3},
+        {"id": 2, "level": 3},
+        {"id": 5, "level": 2},
+        {"id": 6, "level": 1},
+        {"id": 1, "level": 1},
+        {"id": 7, "level": 1}
+    ],
+    "skills": {
+        "Barter": 3,
+        "Perception": 3,
+        "Endurance": 2,
+        "Melee": 1,
+        "Investigation": 1,
+        "Crafting": 1
+    },
+    "inventory_ids": [
+        {"id": 1, "description": "Cracked-screen phone full of group chats, shift-swap requests and a running tab of who owes who.", "supplement_bonus": 1},
+        {"id": 2, "description": "Worn leather wallet holding tips in cash, a library card and a photo of her grandmother.", "supplement_bonus": 1},
+        {"id": 3, "description": "Keys to her Logan Square flat and to the bar's back cellar door.", "supplement_bonus": 1},
+        {"id": 6, "description": "Dog-eared notebook of regulars' drinks, owed favours and union meeting dates.", "supplement_bonus": 1}
+    ],
+    "inventory": [
+        {"name": "Smartphone", "description": "Cracked-screen phone full of group chats, shift-swap requests and a running tab of who owes who.", "supplement_bonus": 1},
+        {"name": "Wallet", "description": "Worn leather wallet holding tips in cash, a library card and a photo of her grandmother.", "supplement_bonus": 1},
+        {"name": "Keys", "description": "Keys to her Logan Square flat and to the bar's back cellar door.", "supplement_bonus": 1},
+        {"name": "Notebook", "description": "Dog-eared notebook of regulars' drinks, owed favours and union meeting dates.", "supplement_bonus": 1}
+    ],
+    "background": "Marisol grew up on the South Side, the eldest of four, and has poured drinks on Milwaukee Avenue for six years. She knows every regular by name, every doorman by face and half the neighbourhood's secrets by accident. When the bar's owner started shaving shifts off the rota, she was the one who got the staff talking to the union — which made her popular with the crew and a headache for the boss. She lives paycheck to paycheck, carries a credit card balance she hides from her mother, and is currently on thin ice with her oldest friend Nadia after a loan went unpaid.",
+    "appearance": "Five foot four, strong forearms, dark hair tied back with a rubber band, a small scar on her thumb from a broken glass. Apron over a black tee, sleeves rolled, silver hoop earrings her grandmother left her."
+}
+SYSTEM: Generated UserActor profile: Marisol Vega with 6 skills
+SYSTEM: Personality traits missing or incomplete for Marisol Vega. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: { "internal": "fiercely self-reliant but quietly ashamed of needing help", "external": "warm, unflappable confidante who deflects attention away from her own problems" }
+SYSTEM: Generated personality for UserActor Marisol Vega: {'internal': 'fiercely self-reliant but quietly ashamed of needing help', 'external': 'warm, unflappable confidante who deflects attention away from her own problems'}
+SYSTEM: S-Factors missing or invalid for Marisol Vega. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness": 2, "sociability": 4, "sturdiness": 3, "smarts": 3, "shadow": 3}
+SYSTEM: Generated S-Factors for UserActor Marisol Vega: {'swiftness': 2, 'sociability': 4, 'sturdiness': 3, 'smarts': 3, 'shadow': 3}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Smartphone', 'description': 'Cracked-screen phone full of group chats, shift-swap requests and a running tab of who owes who.', 'supplement_bonus': 1}, {'name': 'Wallet', 'description': 'Worn leather wallet holding tips in cash, a library card and a photo of her grandmother.', 'supplement_bonus': 1}, {'name': 'Keys', 'description': "Keys to her Logan Square flat and to the bar's back cellar door.", 'supplement_bonus': 1}, {'name': 'Notebook', 'description': "Dog-eared notebook of regulars' drinks, owed favours and union meeting dates.", 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Smartphone' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Wallet' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Keys' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Notebook' with supplement_bonus: 1
+SYSTEM: DEBUG: Has supplement items: True
+SYSTEM: DEBUG: Final inventory: [('Smartphone', 1), ('Wallet', 1), ('Keys', 1), ('Notebook', 1)]
+SYSTEM: UA simulation year: 2025
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Smartphone', 1), ('Wallet', 1), ('Keys', 1), ('Notebook', 1)]
+SYSTEM: DEBUG: ActorSheet created with 4 items: [('Smartphone', 1), ('Wallet', 1), ('Keys', 1), ('Notebook', 1)]
+SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Smartphone', 1), ('Wallet', 1), ('Keys', 1), ('Notebook', 1)]
+SYSTEM: Successfully generated UserActor: Marisol Vega (Year: 2025)
+SYSTEM: Generating new UserActor...
+SYSTEM: DEBUG: Raw UserActor API response: {
+    "name": "Marcus Delaney",
+    "age": 34,
+    "location": "Chicago",
+    "occupation": "Bartender",
+    "faction": "Trade Union",
+    "simulation_year": 2025,
+    "goals": [
+        "Pay off your credit card debt over the next few weeks without telling your family.",
+        "Help a neighbour in trouble before the summer without losing your job.",
+        "Win back the trust of an old friend this month on top of your usual work."
+    ],
+    "endowments": {
+        "Exceptional Charisma": 1
+    },
+    "skill_ids": [
+        {"id": 4, "level": 3},
+        {"id": 2, "level": 3},
         {"id": 1, "level": 2},
-        {"id": 2, "level": 2},
-        {"id": 5, "level": 3},
-        {"id": 7, "level": 2},
-        {"id": 6, "level": 1}
+        {"id": 5, "level": 2},
+        {"id": 6, "level": 1},
+        {"id": 3, "level": 1}
     ],
     "skills": {
+        "Barter": 3,
+        "Perception": 3,
         "Investigation": 2,
-        "Perception": 2,
-        "Endurance": 3,
-        "Crafting": 2,
-        "Melee": 1
+        "Endurance": 2,
+        "Melee": 1,
+        "Stealth": 1
     },
     "inventory_ids": [
-        {"id": 3, "description": "A balanced fighting knife with a chipped edge.", "supplement_bonus": 2},
-        {"id": 2, "description": "Thirty feet of waxed hemp rope.", "supplement_bonus": 1},
-        {"id": 4, "description": "A grey wool cloak that smells of rain.", "supplement_bonus": 1},
-        {"id": 6, "description": "A bundle of forged transit passes and debt markers.", "supplement_bonus": 1}
+        {"id": 1, "description": "Cracked-screen phone that never leaves the bar counter, full of regulars' numbers and the shift-swap group chat.", "supplement_bonus": 1},
+        {"id": 2, "description": "Worn leather wallet holding a union card, a bank card and about forty dollars in tips.", "supplement_bonus": 1},
+        {"id": 3, "description": "Keys to his third-floor flat on Lawrence Avenue and to the bar's cellar padlock.", "supplement_bonus": 1},
+        {"id": 6, "description": "Slim notebook of drink recipes, owed favours and who still hasn't paid their tab.", "supplement_bonus": 1}
     ],
     "inventory": [
-        {"name": "Dagger", "description": "A balanced fighting knife with a chipped edge.", "supplement_bonus": 2},
-        {"name": "Rope", "description": "Thirty feet of waxed hemp rope.", "supplement_bonus": 1},
-        {"name": "Cloak", "description": "A grey wool cloak that smells of rain.", "supplement_bonus": 1},
-        {"name": "Letters", "description": "A bundle of forged transit passes and debt markers.", "supplement_bonus": 1}
+        {"name": "Smartphone", "description": "Cracked-screen phone that never leaves the bar counter, full of regulars' numbers and the shift-swap group chat.", "supplement_bonus": 1},
+        {"name": "Wallet", "description": "Worn leather wallet holding a union card, a bank card and about forty dollars in tips.", "supplement_bonus": 1},
+        {"name": "Keys", "description": "Keys to his third-floor flat on Lawrence Avenue and to the bar's cellar padlock.", "supplement_bonus": 1},
+        {"name": "Notebook", "description": "Slim notebook of drink recipes, owed favours and who still hasn't paid their tab.", "supplement_bonus": 1}
     ]
 }
-SYSTEM: Generated UserActor profile: Aldous Crane, the Ledger-Hound with 5 skills
-SYSTEM: Personality traits missing or incomplete for Aldous Crane, the Ledger-Hound. Generating...
-SYSTEM: DEBUG: Raw personality traits API response: { "internal": "obsessively needs every fact to reconcile, but secretly fears his own judgment is compromised and that his ledger will condemn the innocent", "external": "unassuming, methodical, and doggedly polite until cornered, when he becomes unnervingly precise" }
-SYSTEM: Generated personality for UserActor Aldous Crane, the Ledger-Hound: {'internal': 'obsessively needs every fact to reconcile, but secretly fears his own judgment is compromised and that his ledger will condemn the innocent', 'external': 'unassuming, methodical, and doggedly polite until cornered, when he becomes unnervingly precise'}
-SYSTEM: S-Factors missing or invalid for Aldous Crane, the Ledger-Hound. Generating...
-SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness": 2, "sociability": 2, "sturdiness": 3, "smarts": 5, "shadow": 3}
-SYSTEM: Generated S-Factors for UserActor Aldous Crane, the Ledger-Hound: {'swiftness': 2, 'sociability': 2, 'sturdiness': 3, 'smarts': 5, 'shadow': 3}
-SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Dagger', 'description': 'A balanced fighting knife with a chipped edge.', 'supplement_bonus': 2}, {'name': 'Rope', 'description': 'Thirty feet of waxed hemp rope.', 'supplement_bonus': 1}, {'name': 'Cloak', 'description': 'A grey wool cloak that smells of rain.', 'supplement_bonus': 1}, {'name': 'Letters', 'description': 'A bundle of forged transit passes and debt markers.', 'supplement_bonus': 1}]
-SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 2
-SYSTEM: DEBUG: Created item 'Rope' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Letters' with supplement_bonus: 1
+SYSTEM: Generated UserActor profile: Marcus Delaney with 6 skills
+SYSTEM: Personality traits missing or incomplete for Marcus Delaney. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: { "internal": "guilt-ridden people-pleaser who fears being seen as unreliable", "external": "unflappable, warm bartender who seems to have everything handled" }
+SYSTEM: Generated personality for UserActor Marcus Delaney: {'internal': 'guilt-ridden people-pleaser who fears being seen as unreliable', 'external': 'unflappable, warm bartender who seems to have everything handled'}
+SYSTEM: S-Factors missing or invalid for Marcus Delaney. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness": 2, "sociability": 5, "sturdiness": 3, "smarts": 3, "shadow": 2}
+SYSTEM: Generated S-Factors for UserActor Marcus Delaney: {'swiftness': 2, 'sociability': 5, 'sturdiness': 3, 'smarts': 3, 'shadow': 2}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Smartphone', 'description': "Cracked-screen phone that never leaves the bar counter, full of regulars' numbers and the shift-swap group chat.", 'supplement_bonus': 1}, {'name': 'Wallet', 'description': 'Worn leather wallet holding a union card, a bank card and about forty dollars in tips.', 'supplement_bonus': 1}, {'name': 'Keys', 'description': "Keys to his third-floor flat on Lawrence Avenue and to the bar's cellar padlock.", 'supplement_bonus': 1}, {'name': 'Notebook', 'description': "Slim notebook of drink recipes, owed favours and who still hasn't paid their tab.", 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Smartphone' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Wallet' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Keys' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Notebook' with supplement_bonus: 1
 SYSTEM: DEBUG: Has supplement items: True
-SYSTEM: DEBUG: Final inventory: [('Dagger', 2), ('Rope', 1), ('Cloak', 1), ('Letters', 1)]
+SYSTEM: DEBUG: Final inventory: [('Smartphone', 1), ('Wallet', 1), ('Keys', 1), ('Notebook', 1)]
 SYSTEM: UA simulation year: 2025
-SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Dagger', 2), ('Rope', 1), ('Cloak', 1), ('Letters', 1)]
-SYSTEM: DEBUG: ActorSheet created with 4 items: [('Dagger', 2), ('Rope', 1), ('Cloak', 1), ('Letters', 1)]
-SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Dagger', 2), ('Rope', 1), ('Cloak', 1), ('Letters', 1)]
-SYSTEM: Successfully generated UserActor: Aldous Crane, the Ledger-Hound (Year: 2025)
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Smartphone', 1), ('Wallet', 1), ('Keys', 1), ('Notebook', 1)]
+SYSTEM: DEBUG: ActorSheet created with 4 items: [('Smartphone', 1), ('Wallet', 1), ('Keys', 1), ('Notebook', 1)]
+SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Smartphone', 1), ('Wallet', 1), ('Keys', 1), ('Notebook', 1)]
+SYSTEM: Successfully generated UserActor: Marcus Delaney (Year: 2025)
 SYSTEM: Generating new UserActor...
 SYSTEM: DEBUG: Raw UserActor API response: {
-    "name": "Alard Vane, the Warden",
-    "age": 38,
+    "name": "Marcus Delgado",
+    "age": 44,
     "location": "New York",
-    "occupation": "Profiler EmpCog",
-    "faction": "Ashwood Abbey",
+    "occupation": "Car Mechanic",
+    "faction": "Volunteer Group",
     "simulation_year": 2025,
     "goals": [
-        "Track a compromised courier route through the Data-Slums of the outer wards before the next inquisitorial purge closes the district.",
-        "Prove a traitor inside the Abbey's own hunting cell while the war of princes escalates and the guest-lists thin.",
-        "Secure a safehouse inside a Signal Gap beneath the old subway cut before BRIC Harmony Enforcers re-key the ward."
+        "Pay off your credit card debt over the next few weeks without telling your family.",
+        "Help a neighbour in trouble before the summer without losing your job.",
+        "Expose a landlord who cheats his tenants by the end of the year without borrowing more money."
     ],
     "endowments": {
-        "Elixirs": 1
+        "Exceptional Endurance": 1
     },
     "skill_ids": [
-        {"id": 1, "level": 3},
         {"id": 5, "level": 3},
-        {"id": 2, "level": 2},
-        {"id": 7, "level": 2},
-        {"id": 4, "level": 1},
-        {"id": 6, "level": 1}
+        {"id": 7, "level": 3},
+        {"id": 1, "level": 2},
+        {"id": 2, "level": 1},
+        {"id": 4, "level": 1}
     ],
     "skills": {
-        "Investigation": 3,
         "Endurance": 3,
-        "Perception": 2,
-        "Crafting": 2,
-        "Barter": 1,
-        "Melee": 1
+        "Crafting": 3,
+        "Investigation": 2,
+        "Perception": 1,
+        "Barter": 1
     },
     "inventory_ids": [
-        {"id": 10, "description": "A recurved hunting crossbow of Abbey make, its limbs inlaid with brass ledger-marks tallying every kill logged for the club's revels.", "supplement_bonus": 2},
-        {"id": 3, "description": "A broad, blunt-spined dagger used as much for prying open junction boxes and sealed crates as for cutting.", "supplement_bonus": 1},
-        {"id": 6, "description": "Sealed letters of introduction bearing the Abbey crest, granting parley with gate-wardens, auditors, and lesser nobility.", "supplement_bonus": 1},
-        {"id": 4, "description": "A heavy oiled wool cloak, patched at the hem from a hundred nights spent squatting in signal-dead alleys.", "supplement_bonus": 1}
+        {"id": 12, "description": "A battered but complete socket-and-spanner set kept in the boot of his car and hauled out for cash jobs and favours.", "supplement_bonus": 2},
+        {"id": 1, "description": "An old smartphone with a spidered screen and a cracked case, held together with electrical tape.", "supplement_bonus": 1},
+        {"id": 3, "description": "A heavy ring of keys: flat door, garage roller shutter, lock-up and his mother's spare set.", "supplement_bonus": 1},
+        {"id": 9, "description": "A dented steel water bottle that has been refilled at the garage tap a thousand times.", "supplement_bonus": 1}
     ],
     "inventory": [
-        {"name": "Crossbows", "description": "A recurved hunting crossbow of Abbey make, its limbs inlaid with brass ledger-marks tallying every kill logged for the club's revels.", "supplement_bonus": 2},
-        {"name": "Dagger", "description": "A broad, blunt-spined dagger used as much for prying open junction boxes and sealed crates as for cutting.", "supplement_bonus": 1},
-        {"name": "Letters", "description": "Sealed letters of introduction bearing the Abbey crest, granting parley with gate-wardens, auditors, and lesser nobility.", "supplement_bonus": 1},
-        {"name": "Cloak", "description": "A heavy oiled wool cloak, patched at the hem from a hundred nights spent squatting in signal-dead alleys.", "supplement_bonus": 1}
+        {"name": "Toolkit", "description": "A battered but complete socket-and-spanner set kept in the boot of his car and hauled out for cash jobs and favours.", "supplement_bonus": 2},
+        {"name": "Smartphone", "description": "An old smartphone with a spidered screen and a cracked case, held together with electrical tape.", "supplement_bonus": 1},
+        {"name": "Keys", "description": "A heavy ring of keys: flat door, garage roller shutter, lock-up and his mother's spare set.", "supplement_bonus": 1},
+        {"name": "Water bottle", "description": "A dented steel water bottle that has been refilled at the garage tap a thousand times.", "supplement_bonus": 1}
     ]
 }
-SYSTEM: Generated UserActor profile: Alard Vane, the Warden with 6 skills
-SYSTEM: Personality traits missing or incomplete for Alard Vane, the Warden. Generating...
-SYSTEM: DEBUG: Raw personality traits API response: { "internal": "quietly convinced his own deductions may already be compromised", "external": "unflappable, procedural warden" }
-SYSTEM: Generated personality for UserActor Alard Vane, the Warden: {'internal': 'quietly convinced his own deductions may already be compromised', 'external': 'unflappable, procedural warden'}
-SYSTEM: S-Factors missing or invalid for Alard Vane, the Warden. Generating...
-SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness": 2, "sociability": 1, "sturdiness": 4, "smarts": 5, "shadow": 3}
-SYSTEM: Generated S-Factors for UserActor Alard Vane, the Warden: {'swiftness': 2, 'sociability': 1, 'sturdiness': 4, 'smarts': 5, 'shadow': 3}
-SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Crossbows', 'description': "A recurved hunting crossbow of Abbey make, its limbs inlaid with brass ledger-marks tallying every kill logged for the club's revels.", 'supplement_bonus': 2}, {'name': 'Dagger', 'description': 'A broad, blunt-spined dagger used as much for prying open junction boxes and sealed crates as for cutting.', 'supplement_bonus': 1}, {'name': 'Letters', 'description': 'Sealed letters of introduction bearing the Abbey crest, granting parley with gate-wardens, auditors, and lesser nobility.', 'supplement_bonus': 1}, {'name': 'Cloak', 'description': 'A heavy oiled wool cloak, patched at the hem from a hundred nights spent squatting in signal-dead alleys.', 'supplement_bonus': 1}]
-SYSTEM: DEBUG: Created item 'Crossbows' with supplement_bonus: 2
-SYSTEM: DEBUG: Created item 'Dagger' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Letters' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Cloak' with supplement_bonus: 1
+SYSTEM: Generated UserActor profile: Marcus Delgado with 5 skills
+SYSTEM: Personality traits missing or incomplete for Marcus Delgado. Generating...
+SYSTEM: DEBUG: Raw personality traits API response: {"internal":"quietly proud but ashamed of his mounting debt","external":"steady, dependable, grease-under-the-nails problem-solver"}
+SYSTEM: Generated personality for UserActor Marcus Delgado: {'internal': 'quietly proud but ashamed of his mounting debt', 'external': 'steady, dependable, grease-under-the-nails problem-solver'}
+SYSTEM: S-Factors missing or invalid for Marcus Delgado. Generating...
+SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness": 3, "sociability": 2, "sturdiness": 4, "smarts": 4, "shadow": 2}
+SYSTEM: Generated S-Factors for UserActor Marcus Delgado: {'swiftness': 3, 'sociability': 2, 'sturdiness': 4, 'smarts': 4, 'shadow': 2}
+SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Toolkit', 'description': 'A battered but complete socket-and-spanner set kept in the boot of his car and hauled out for cash jobs and favours.', 'supplement_bonus': 2}, {'name': 'Smartphone', 'description': 'An old smartphone with a spidered screen and a cracked case, held together with electrical tape.', 'supplement_bonus': 1}, {'name': 'Keys', 'description': "A heavy ring of keys: flat door, garage roller shutter, lock-up and his mother's spare set.", 'supplement_bonus': 1}, {'name': 'Water bottle', 'description': 'A dented steel water bottle that has been refilled at the garage tap a thousand times.', 'supplement_bonus': 1}]
+SYSTEM: DEBUG: Created item 'Toolkit' with supplement_bonus: 2
+SYSTEM: DEBUG: Created item 'Smartphone' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Keys' with supplement_bonus: 1
+SYSTEM: DEBUG: Created item 'Water bottle' with supplement_bonus: 1
 SYSTEM: DEBUG: Has supplement items: True
-SYSTEM: DEBUG: Final inventory: [('Crossbows', 2), ('Dagger', 1), ('Letters', 1), ('Cloak', 1)]
+SYSTEM: DEBUG: Final inventory: [('Toolkit', 2), ('Smartphone', 1), ('Keys', 1), ('Water bottle', 1)]
 SYSTEM: UA simulation year: 2025
-SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Crossbows', 2), ('Dagger', 1), ('Letters', 1), ('Cloak', 1)]
-SYSTEM: DEBUG: ActorSheet created with 4 items: [('Crossbows', 2), ('Dagger', 1), ('Letters', 1), ('Cloak', 1)]
-SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Crossbows', 2), ('Dagger', 1), ('Letters', 1), ('Cloak', 1)]
-SYSTEM: Successfully generated UserActor: Alard Vane, the Warden (Year: 2025)
-SYSTEM: Generating new UserActor...
-SYSTEM: DEBUG: Raw UserActor API response: {
-    "name": "Mara the Unlinked",
-    "age": 34,
-    "location": "New York",
-    "occupation": "\"Jailbroken\" EmpCog",
-    "faction": "Ashwood Abbey",
-    "simulation_year": 2025,
-    "goals": [
-        "Secure a safehouse inside a Signal Gap before the next inquisitorial purge.",
-        "Expose a relic along a Yield Zone transit corridor without exposing the Vigil.",
-        "Prove a traitor in a data-slum processing hub while the war of princes escalates."
-    ],
-    "endowments": {
-        "Optimizations": 1
-    },
-    "skill_ids": [
-        {"id": 1, "level": 3},
-        {"id": 5, "level": 3},
-        {"id": 7, "level": 2},
-        {"id": 2, "level": 2},
-        {"id": 6, "level": 1}
-    ],
-    "skills": {
-        "Investigation": 3,
-        "Endurance": 3,
-        "Crafting": 2,
-        "Perception": 2,
-        "Melee": 1
-    },
-    "inventory_ids": [
-        {"id": 10, "description": "A well-worn combat knife, balanced for throwing.", "supplement_bonus": 1},
-        {"id": 11, "description": "A dark, hooded cloak that blends into shadows.", "supplement_bonus": 1},
-        {"id": 9, "description": "Fifty feet of sturdy hemp rope.", "supplement_bonus": 1}
-    ],
-    "inventory": [
-        {"name": "Dagger", "description": "A well-worn combat knife, balanced for throwing.", "supplement_bonus": 1},
-        {"name": "Cloak", "description": "A dark, hooded cloak that blends into shadows.", "supplement_bonus": 1},
-        {"name": "Rope", "description": "Fifty feet of sturdy hemp rope.", "supplement_bonus": 1}
-    ]
-}
-SYSTEM: Generated UserActor profile: Mara the Unlinked with 5 skills
-SYSTEM: Personality traits missing or incomplete for Mara the Unlinked. Generating...
-SYSTEM: DEBUG: Raw personality traits API response: {"internal":"quietly terrified that the Empire still owns a copy of her mind","external":"briskly competent and procedure-minded, deflecting intimacy with checklists"}
-SYSTEM: Generated personality for UserActor Mara the Unlinked: {'internal': 'quietly terrified that the Empire still owns a copy of her mind', 'external': 'briskly competent and procedure-minded, deflecting intimacy with checklists'}
-SYSTEM: S-Factors missing or invalid for Mara the Unlinked. Generating...
-SYSTEM: DEBUG: Raw S-Factors API response: {"swiftness":2,"sociability":2,"sturdiness":3,"smarts":4,"shadow":4}
-SYSTEM: Generated S-Factors for UserActor Mara the Unlinked: {'swiftness': 2, 'sociability': 2, 'sturdiness': 3, 'smarts': 4, 'shadow': 4}
-SYSTEM: DEBUG: Raw inventory data from LLM: [{'name': 'Crossbows', 'description': 'A well-worn combat knife, balanced for throwing.', 'supplement_bonus': 1}, {'name': 'Slings', 'description': 'A dark, hooded cloak that blends into shadows.', 'supplement_bonus': 1}, {'name': 'Longbows', 'description': 'Fifty feet of sturdy hemp rope.', 'supplement_bonus': 1}]
-SYSTEM: DEBUG: Created item 'Crossbows' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Slings' with supplement_bonus: 1
-SYSTEM: DEBUG: Created item 'Longbows' with supplement_bonus: 1
-SYSTEM: DEBUG: Has supplement items: True
-SYSTEM: DEBUG: Final inventory: [('Crossbows', 1), ('Slings', 1), ('Longbows', 1)]
-SYSTEM: UA simulation year: 2025
-SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Crossbows', 1), ('Slings', 1), ('Longbows', 1)]
-SYSTEM: DEBUG: ActorSheet created with 3 items: [('Crossbows', 1), ('Slings', 1), ('Longbows', 1)]
-SYSTEM: DEBUG: ActorSheet has 3 supplement items: [('Crossbows', 1), ('Slings', 1), ('Longbows', 1)]
-SYSTEM: Successfully generated UserActor: Mara the Unlinked (Year: 2025)
+SYSTEM: DEBUG: Creating ActorSheet with inventory: [('Toolkit', 2), ('Smartphone', 1), ('Keys', 1), ('Water bottle', 1)]
+SYSTEM: DEBUG: ActorSheet created with 4 items: [('Toolkit', 2), ('Smartphone', 1), ('Keys', 1), ('Water bottle', 1)]
+SYSTEM: DEBUG: ActorSheet has 4 supplement items: [('Toolkit', 2), ('Smartphone', 1), ('Keys', 1), ('Water bottle', 1)]
+SYSTEM: Successfully generated UserActor: Marcus Delgado (Year: 2025)
 
 ════════════════════════════════════════════════════════════════════════════════
                     🎭 VESSEL SELECTION 🎭
@@ -789,118 +376,118 @@ SYSTEM: Successfully generated UserActor: Mara the Unlinked (Year: 2025)
 Choose which vessel to embody.
 
 ────────────────────────────────────────────────────────────────────────────────
-[1] INES KALDER, THE QUIET LEDGER
+[1] NADIA OKONKWO
 ────────────────────────────────────────────────────────────────────────────────
 
-Age: 31 • Location: San Francisco, USA (The Echo Front), 2025
-Occupation: Profiler EmpCog
-Faction: The Bio-Engineers Guild
-Personality: quietly terrified that one overlooked discrepancy will get her witness killed / unreadable ledger-keeper who volunteers nothing unless it buys leverage
+Age: 34 • Location: London, 2025
+Occupation: Private Investigator
+Faction: Political Party
+Personality: quietly desperate to prove she isn't one missed detail away from losing everything / coolly observant and wryly self-deprecating, never letting on how close to the edge she feels
 
 S-Factors:
   Swiftness    [███░░] 3 (Average)
   Sociability  [██░░░] 2 (Subpar)
   Sturdiness   [██░░░] 2 (Subpar)
-  Smarts       [████░] 4 (Extraordinary)
-  Shadow       [████░] 4 (Extraordinary)
-
-Key Skills:
-  Stealth              [███░░] 3 (Average)
-  Perception           [███░░] 3 (Average)
-  Investigation        [██░░░] 2 (Subpar)
-  Endurance            [█░░░░] 1 (Minimal)
-  Barter               [█░░░░] 1 (Minimal)
-
-────────────────────────────────────────────────────────────────────────────────
-[2] MATEO THE SIGNAL-BEARER
-────────────────────────────────────────────────────────────────────────────────
-
-Age: 33 • Location: Caracas, Venezuela (The Workforcetic Front), 2025
-Occupation: "Netzo" Media EmpCog
-Faction: The Vigil
-Personality: quietly idealistic, believes the truth must survive even if he doesn't / cynical, transactional, and always bartering for the next scrap of leverage
-
-S-Factors:
-  Swiftness    [███░░] 3 (Average)
-  Sociability  [████░] 4 (Extraordinary)
-  Sturdiness   [██░░░] 2 (Subpar)
-  Smarts       [████░] 4 (Extraordinary)
-  Shadow       [██░░░] 2 (Subpar)
-
-Key Skills:
-  Perception           [███░░] 3 (Average)
-  Barter               [███░░] 3 (Average)
-  Investigation        [██░░░] 2 (Subpar)
-  Stealth              [██░░░] 2 (Subpar)
-  Endurance            [█░░░░] 1 (Minimal)
-
-────────────────────────────────────────────────────────────────────────────────
-[3] MARA THE UNLINKED
-────────────────────────────────────────────────────────────────────────────────
-
-Age: 34 • Location: New York, 2025
-Occupation: "Jailbroken" EmpCog
-Faction: Ashwood Abbey
-Personality: quietly terrified that the Empire still owns a copy of her mind / briskly competent and procedure-minded, deflecting intimacy with checklists
-
-S-Factors:
-  Swiftness    [██░░░] 2 (Subpar)
-  Sociability  [██░░░] 2 (Subpar)
-  Sturdiness   [███░░] 3 (Average)
   Smarts       [████░] 4 (Extraordinary)
   Shadow       [████░] 4 (Extraordinary)
 
 Key Skills:
   Investigation        [███░░] 3 (Average)
-  Endurance            [███░░] 3 (Average)
-  Crafting             [██░░░] 2 (Subpar)
+  Stealth              [███░░] 3 (Average)
   Perception           [██░░░] 2 (Subpar)
+  Endurance            [█░░░░] 1 (Minimal)
+  Barter               [█░░░░] 1 (Minimal)
+
+────────────────────────────────────────────────────────────────────────────────
+[2] MARCUS DELANEY
+────────────────────────────────────────────────────────────────────────────────
+
+Age: 34 • Location: Chicago, 2025
+Occupation: Bartender
+Faction: Trade Union
+Personality: guilt-ridden people-pleaser who fears being seen as unreliable / unflappable, warm bartender who seems to have everything handled
+
+S-Factors:
+  Swiftness    [██░░░] 2 (Subpar)
+  Sociability  [█████] 5 (Superb)
+  Sturdiness   [███░░] 3 (Average)
+  Smarts       [███░░] 3 (Average)
+  Shadow       [██░░░] 2 (Subpar)
+
+Key Skills:
+  Barter               [███░░] 3 (Average)
+  Perception           [███░░] 3 (Average)
+  Investigation        [██░░░] 2 (Subpar)
+  Endurance            [██░░░] 2 (Subpar)
   Melee                [█░░░░] 1 (Minimal)
+
+────────────────────────────────────────────────────────────────────────────────
+[3] MARCUS DELGADO
+────────────────────────────────────────────────────────────────────────────────
+
+Age: 44 • Location: New York, 2025
+Occupation: Car Mechanic
+Faction: Volunteer Group
+Personality: quietly proud but ashamed of his mounting debt / steady, dependable, grease-under-the-nails problem-solver
+
+S-Factors:
+  Swiftness    [███░░] 3 (Average)
+  Sociability  [██░░░] 2 (Subpar)
+  Sturdiness   [████░] 4 (Extraordinary)
+  Smarts       [████░] 4 (Extraordinary)
+  Shadow       [██░░░] 2 (Subpar)
+
+Key Skills:
+  Endurance            [███░░] 3 (Average)
+  Crafting             [███░░] 3 (Average)
+  Investigation        [██░░░] 2 (Subpar)
+  Perception           [█░░░░] 1 (Minimal)
+  Barter               [█░░░░] 1 (Minimal)
 
 ════════════════════════════════════════════════════════════════════════════════
 
 Select your character [1-3]: 1
 
-You have selected: Ines Kalder, the Quiet Ledger
-Occupation: Profiler EmpCog
+You have selected: Nadia Okonkwo
+Occupation: Private Investigator
 
 📅 Simulation year set to 2025
-✓ Your vessel awakens: Ines Kalder, the Quiet Ledger
-✓ New session 'Ines Kalder, the Quiet Ledger - Profiler EmpCog' created
+✓ Your vessel awakens: Nadia Okonkwo
+✓ New session 'Nadia Okonkwo - Private Investigator' created
 
-🧠 Generating initial memories for Ines Kalder, the Quiet Ledger...
+🧠 Generating initial memories for Nadia Okonkwo...
 ✓ Created 30 memories across 15 categories
-  Sample (family): "Her father, Teodor, spent twenty-two years as a manifest cle..."
-[NOTABLE] Memory Saved: Family: Her father, Teodor, spent twenty-two years as a... [notable]
-[NOTABLE] Memory Saved: Family: Her younger brother Milos calls her on the... [notable]
-[NOTABLE] Memory Saved: Job: During a route audit through the Hunters Point... [notable]
-[NOTABLE] Memory Saved: Job: She spent a full dead-hours compliance cycle... [notable]
-[NOTABLE] Memory Saved: Friends: Odalys runs a stolen-plasma stall off the... [notable]
-[NOTABLE] Memory Saved: Friends: Her only genuine confidant was a fellow EmpCog... [notable]
-[NOTABLE] Memory Saved: Trauma: Her first solo witness, a hub courier named Sena,... [notable]
-[NOTABLE] Memory Saved: Trauma: The night the Crash first took her properly, she... [notable]
-[NOTABLE] Memory Saved: Achievement: She once exposed a relic — a pre-Echodrome data... [notable]
-[NOTABLE] Memory Saved: Achievement: At the trainee intake, she was the only candidate... [notable]
-[NOTABLE] Memory Saved: Relationship: There was a night-shift Archival Server... [notable]
-[NOTABLE] Memory Saved: Relationship: Cass took a rotation into a distant vault and... [notable]
-[NOTABLE] Memory Saved: Location: The Echo Front's fog line along the western piers... [notable]
-[NOTABLE] Memory Saved: Location: The Islais Creek sub-basement — flooded... [notable]
-[NOTABLE] Memory Saved: Childhood: As a child she kept a notebook of mismatches — a... [notable]
-[NOTABLE] Memory Saved: Childhood: The first time she heard the Crash, she was nine... [notable]
-[NOTABLE] Memory Saved: Education: The intake proctor drilled the trainees on System... [notable]
-[NOTABLE] Memory Saved: Education: Her hardest module was cognitive-friction... [notable]
-[NOTABLE] Memory Saved: Loss: She lost Sena, her first witness, and with her... [notable]
-[NOTABLE] Memory Saved: Loss: When Cass's rotation ended, she lost him to... [notable]
-[NOTABLE] Memory Saved: Hobbies: She collects old paper manifests from before the... [notable]
-[NOTABLE] Memory Saved: Hobbies: On good days she brews real leaf tea — a... [notable]
-[NOTABLE] Memory Saved: Beliefs: She believes the second ledger — the honest one... [notable]
-[NOTABLE] Memory Saved: Beliefs: She is conflicted about the Glitch — the... [notable]
-[NOTABLE] Memory Saved: Secrets: She has never told anyone that she once reported... [notable]
-[NOTABLE] Memory Saved: Secrets: She keeps a private copy of the Varga... [notable]
-[NOTABLE] Memory Saved: Fears: The deepest terror is the checkpoint she cannot... [notable]
-[NOTABLE] Memory Saved: Fears: She dreads the moment the Crash and the Glitch... [notable]
-[NOTABLE] Memory Saved: Dreams: She dreams of a clean compliance cycle — every... [notable]
-[NOTABLE] Memory Saved: Dreams: Her ambition is to prove the Varga traitor chain... [notable]
+  Sample (family): "Sunday afternoons at Mum's flat in Peckham, the whole place ..."
+[NOTABLE] Memory Saved: Family: Sunday afternoons at Mum's flat in Peckham, the... [notable]
+[NOTABLE] Memory Saved: Family: Her younger brother Tunde rang her at 11pm from a... [notable]
+[NOTABLE] Memory Saved: Job: Six hours in a hired Corsa outside a Travelodge... [notable]
+[NOTABLE] Memory Saved: Job: She traced a missing witness through nothing but... [notable]
+[NOTABLE] Memory Saved: Friends: Pub quiz at the Crown in Brixton every other... [notable]
+[NOTABLE] Memory Saved: Friends: An ex-copper called Dermot taught her the trade... [notable]
+[NOTABLE] Memory Saved: Trauma: Two years ago a routine process serve in a... [notable]
+[NOTABLE] Memory Saved: Trauma: At nineteen she lost her grip on a friend's hand... [notable]
+[NOTABLE] Memory Saved: Achievement: The first time a client cried with relief in her... [notable]
+[NOTABLE] Memory Saved: Achievement: She got her PI licence on the second attempt... [notable]
+[NOTABLE] Memory Saved: Relationship: For fourteen months there was Michael, a sound... [notable]
+[NOTABLE] Memory Saved: Relationship: A long weekend in Margate with Michael, chips on... [notable]
+[NOTABLE] Memory Saved: Location: Her flat above a dry cleaner's on Coldharbour... [notable]
+[NOTABLE] Memory Saved: Location: The South Bank on a grey Tuesday, walking from... [notable]
+[NOTABLE] Memory Saved: Childhood: She was the child who read the back of cereal... [notable]
+[NOTABLE] Memory Saved: Childhood: Aged eight, she watched her mother argue down a... [notable]
+[NOTABLE] Memory Saved: Education: Nadia did a criminology degree at a London... [notable]
+[NOTABLE] Memory Saved: Education: After uni, she scraped together the fee for a... [notable]
+[NOTABLE] Memory Saved: Loss: Her grandmother in Enugu died in 2022 and the... [notable]
+[NOTABLE] Memory Saved: Loss: Dermot sold his flat in Camberwell and moved to... [notable]
+[NOTABLE] Memory Saved: Hobbies: She shoots film on a battered Olympus her father... [notable]
+[NOTABLE] Memory Saved: Hobbies: Running the perimeter of Brockwell Park on Sunday... [notable]
+[NOTABLE] Memory Saved: Beliefs: On a corporate due-diligence job she found the... [notable]
+[NOTABLE] Memory Saved: Beliefs: She once watched a cheating-spouse client ignore... [notable]
+[NOTABLE] Memory Saved: Secrets: Her credit card is £4,300 deep and she has been... [notable]
+[NOTABLE] Memory Saved: Secrets: On a missing-person job last autumn she sat on a... [notable]
+[NOTABLE] Memory Saved: Fears: Being followed herself — the moment on a case in... [notable]
+[NOTABLE] Memory Saved: Fears: The fortnightly check of her bank balance, thumb... [notable]
+[NOTABLE] Memory Saved: Dreams: A two-room office of her own with her name on the... [notable]
+[NOTABLE] Memory Saved: Dreams: There is a story she is chasing that nobody else... [notable]
 ✓ Saved 30 memories to key memory system
 ✓ Ready to begin
 
@@ -938,46 +525,45 @@ Starting new session with fresh context
 SYSTEM: Generating start scene...
 Creator Agent initialized.
 SYSTEM: Generating scene, attempt 1/3...
-SYSTEM: DEBUG: Raw API response: '{\n  "scene_elements": {\n    "setting": "Your eyes shoot open. You look around a narrow maintenance gallery above a data-slum processing hub, where cable trays sweat condensation and a jammed Wi-Fi indicator blinks red against the pre-dawn dark. You hear coolant hammer through pipes and smell ozone, hot dust, and old broth. You notice a cracked terminal humming with a half-loaded route map, a loose floor grate breathing damp air from below, and a courier-ping ledger clipped beside it. Your thumb presses the ledger\'s spine flat against your thigh as the compliance-cycle chime vibrates once through the concrete.",\n    "ua_goal": "Track a compromised route in a data-slum processing hub without losing your last trusted witness.",\n    "exploration_opportunities": "Inspect the cracked terminal\'s half-loaded route map for missing or altered segments. Examine the courier-ping ledger clipped beside it for irregular timestamps. Lift the loose floor grate and listen for the flooded sub-basement below. Trace the cable trays toward the processing hub\'s signal-gap junction."\n  },\n  "nua": null,\n  "inua": null,\n  "end_conditions": {\n    "exploration_complete": "The actor has thoroughly investigated the maintenance gallery and discovered key information about the compromised route or the flooded sub-basement.",\n    "new_direction": "The actor chooses to descend through the floor grate, follow the cable trays, or leave the gallery for another part of the data-slum."\n  }\n}'
-SYSTEM: POPULATION CHECK: 0 NPC(s), 0 Interactable(s) (Pure Exploration) (valid)
+SYSTEM: DEBUG: Raw API response: '{\n  "scene_elements": {\n    "setting": "Your eyes shoot open and you\'re already scanning the room — the low grey light bleeding through the blinds, the laptop\'s wheezing fan, the smell of cold coffee and printer toner. You push yourself upright in the chair you fell asleep in, one hand flat on the desk before you\'ve decided to move it. The office is a rented box above a shuttered betting shop on a suburban high street; a CCTV monitor shows the empty pavement and a fox nosing at an overturned bin. A corkboard leans against the wall with three pinned photographs and a length of red string. Your phone lies face-down on the desk, buzzing once, then going still.",\n    "ua_goal": "Get to the bottom of a story nobody else will report before the summer without losing your job",\n    "exploration_opportunities": [\n      "The corkboard with three pinned photographs and red string — examine who is in the pictures and how the string connects them.",\n      "Your laptop, still open and whirring — check the screen, the browser tabs, and whatever you were working on before you nodded off.",\n      "The stack of unopened post by the door — bank letters, a utility bill, and something hand-addressed in blue biro.",\n      "The CCTV monitor and the street below — watch the fox, the betting shop shutters, and the neighbours\' doors along the parade."\n    ]\n  },\n  "nua": null,\n  "inua": [\n    {\n      "name": "Laptop",\n      "description": "A scuffed second-hand laptop, open on the desk, fan labouring under too many tabs.",\n      "condition": "Functional",\n      "accessibility": "Open",\n      "value": "High — holds case notes, emails and search history"\n    },\n    {\n      "name": "CCTV Monitor",\n      "description": "A small monitor wired to a camera above the door, showing the pavement and the betting shop front.",\n      "condition": "Functional",\n      "accessibility": "Open",\n      "value": "Medium — covers the street entrance and the parade"\n    }\n  ],\n  "end_conditions": {\n    "exploration_complete": "The actor has thoroughly investigated the area and discovered key information or opportunities.",\n    "new_direction": "The actor chooses to move to a different location or pursue a different approach."\n  }\n}'
+SYSTEM: POPULATION CHECK: 0 NPC(s), 2 Interactable(s) (valid)
 SYSTEM: Successfully generated and parsed new scene.
 🎭 Starting in EXPLORATION mode (no opponents)
 💾 WORLD SAVED: simulation_data/sessions/session_b8b9c53f-72d7-4444-a8c4-a5061b3af871.json
-[CONTEXT] Updating scene description (572 chars)
+[CONTEXT] Updating scene description (625 chars)
 [CONTEXT] ✓ Scene description saved
-[SPATIAL] Analyzing initial location: Maintenance gallery
-[SPATIAL] Created location: Maintenance gallery (12.0x14.0 units)
-[SPATIAL] Setting current location: Maintenance gallery (12.0x14.0)
-[SPATIAL] Current location: Maintenance gallery
-[SPATIAL] Adding UA: Ines Kalder, the Quiet Ledger
-[SPATIAL] Added Ines Kalder, the Quiet Ledger at (6.0, 2.1)
+[SPATIAL] Analyzing initial location: Rented Office
+[SPATIAL] Created location: Rented Office (12.0x10.0 units)
+[SPATIAL] Setting current location: Rented Office (12.0x10.0)
+[SPATIAL] Current location: Rented Office
+[SPATIAL] Adding UA: Nadia Okonkwo
+[SPATIAL] Added Nadia Okonkwo at (6.0, 1.5)
 [SPATIAL] Added new UA to spatial system
-[SPATIAL] Added zone: Terminal Nook
-[SPATIAL] Added zone: Grate Access
-[SPATIAL] Added zone: Cable Tray Run
-[SPATIAL] Added zone: Ledger Station
-[SPATIAL] Added obstacle: Gallery Walls
-[SPATIAL] Added obstacle: Cracked Terminal
-[SPATIAL] Added obstacle: Loose Floor Grate
-[SPATIAL] Added obstacle: Overhead Cable Trays
-[SPATIAL] Added obstacle: Coolant Pipe Cluster
-[SPATIAL] ✓ Location 'Maintenance gallery' created (12x14 interior) with UA at center
-[SPATIAL] Reasoning: A narrow enclosed maintenance gallery above a processing hub, with tight service access, overhead cable trays, and floor utility access; dimensions fit a cramped corridor-like interior.
+[SPATIAL] Added zone: Desk Workstation
+[SPATIAL] Added zone: CCTV Monitor Corner
+[SPATIAL] Added zone: Corkboard Wall
+[SPATIAL] Added zone: Entry Door
+[SPATIAL] Added obstacle: Desk
+[SPATIAL] Added obstacle: Office Chair
+[SPATIAL] Added obstacle: Corkboard
+[SPATIAL] Added obstacle: Office Walls
+[SPATIAL] ✓ Location 'Rented Office' created (12x10 interior) with UA at center
+[SPATIAL] Reasoning: A small rented office box above a shuttered betting shop, cramped enough for a desk, chair, CCTV monitor, and corkboard, fitting the small office range.
 🔧 Narrative Framing — Mode: roam | Tone: calm | Intent: None
 🕘 Time: Day 1, 9:00 AM - Morning
 
 🎬 SCENE DESCRIPTION:
-Your eyes shoot open. You look around a narrow maintenance gallery above a data-slum processing hub, where cable trays sweat condensation and a jammed Wi-Fi indicator blinks red against the pre-dawn dark. You hear coolant hammer through pipes and smell ozone, hot dust, and broth. You notice a cracked terminal humming with a half-loaded route map, a loose floor grate breathing damp air from below, and a courier-ping ledger clipped beside it. Your thumb presses the ledger's spine flat against your thigh as the compliance-cycle chime vibrates once through the concrete.
+Your eyes shoot open and you're already scanning the room — the low grey light bleeding through the blinds, the laptop's wheezing fan, the smell of cold coffee and printer toner. You push yourself upright in the chair you fell asleep in, one hand flat on the desk before you've decided to move it. The office is a rented box above a shuttered betting shop on a suburban high street; a CCTV monitor shows the empty pavement and a fox nosing at an overturned bin. A corkboard leans against the wall with three pinned photographs and a length of red string. Your phone lies face-down on the desk, buzzing once, then going still.
 
 Inner Voice:
-Hmm.
+Fell asleep in the chair again. Third time this week, maybe fourth — you've stopped counting, which is probably the more telling detail. The CCTV's been rolling all night and you have no idea what's on it.
 
 🌤️ The sky is clear.
 
 --- Solo Exploration Mode ---
 📊 Time: Day 1, 9:00 AM
 [MENTION] Initial sync of UA context...
-[CONTEXT SYNC] Restored location from spatial system: Maintenance gallery
+[CONTEXT SYNC] Restored location from spatial system: Rented Office
 [CONTEXT SYNC] ✓ Context synchronized and saved
 
 📊 Status: ROAM mode | Time: Day 1, 9:00 AM
@@ -987,13 +573,13 @@ Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (
 (What do you want to do?): I leave the safehouse and walk to the busiest market street nearby, where people are trading.
 
 🔍 DEBUG: Analyzing input: 'I leave the safehouse and walk to the busiest market street nearby, where people are trading.'
-SYSTEM: Extracted INTENTION mention: Ines Kalder, the Quiet Ledger intends to go to the
+SYSTEM: Extracted INTENTION mention: Nadia Okonkwo intends to go to the
 🔍 DEBUG: Calling LLM for inquiry detection...
-🔍 DEBUG: LLM response: {'input_type': 'given_action', 'fallible_subtype': None, 'explicit_movement': True, 'movement_target': 'busiest market street nearby', 'addressed_to': None, 'addressed_type': None, 'confidence': 'high', 'reasoning': 'The input is primarily movement: leaving the safehouse and walking to a nearby market street. No explicit interaction, transaction, or social pressure occurs yet, so it is a given action with explicit movement.'}
+🔍 DEBUG: LLM response: {'input_type': 'given_action', 'fallible_subtype': None, 'explicit_movement': True, 'movement_target': 'busiest market street nearby', 'addressed_to': None, 'addressed_type': None, 'confidence': 'high', 'reasoning': 'The input is primarily movement: leaving the safehouse and walking to a nearby market street. No explicit interaction, transaction, or social pressure is described, so it is a given action with explicit movement.'}
 
 ═══ Continuity Check ═══
 Judgment: Possible
-Reason: Ines Kalder is a human actor in the Echodrome setting, and walking from an interior location to a nearby market street is a normal physical action. Markets are an assumed common place type, and movement toward a location is always possible regardless of exact distance or prior mention.
+Reason: Nadia is an ordinary human in a real-world 2025 setting and can physically leave the rented office/safehouse and walk to a nearby market street. Market streets are an assumed common place type, and walking to one does not violate physics or require special abilities. The time being night is only moderately confident, but night does not prevent walking or a market street existing.
 ✓ Action is possible - proceeding
 [MOVEMENT CHECK] Explicit movement: True
 [MOVEMENT CHECK] Type: llm_detected, Target: busiest market street nearby
@@ -1003,10 +589,10 @@ Reason: Ines Kalder is a human actor in the Echodrome setting, and walking from 
 [DIEGETIC] Analyzing intent scope for: 'I leave the safehouse and walk to the busiest market street nearby, where people are trading.'
 [DIEGETIC] Analysis complete:
   Scope: atomic
-  Reasoning: Leaving the safehouse and walking to a nearby market street is a single movement to an adjacent location, fitting a 3-minute atomic action.
+  Reasoning: Leaving the safehouse and walking to a nearby market street is a single continuous movement to an adjacent location, fitting a 3-minute atomic action.
   Estimated Steps: 1
   Needs Breakdown: False
-[TRAVEL] Inferred common destination from intent: Street (San Francisco, USA (The Echo Front))
+[TRAVEL] Inferred common destination from intent: Street (London)
 [DIEGETIC] Travel intent detected - deferring to Journey system
 [INPUT ANALYSIS] Using interpreter classification
 [AVAILABILITY SKIP] Travel/Departure action detected - deferring to Journey System
@@ -1014,80 +600,43 @@ Reason: Ines Kalder is a human actor in the Echodrome setting, and walking from 
 ═══ Intent Availability Check ═══
 Availability: exist
 Reason: In-scene action targeting present object/person
-[NOTABLE] Memory Saved: Busy Market Street [notable]
-
-════════════════════════════════════════════════════════════
-🔍 MEMORY UNCOVERED
-════════════════════════════════════════════════════════════
-
-📝 Busy Market Street
-Just a short walk from the safehouse is the busiest market street in the district. Vendors hawk everything from produce to black-market goods, and the crowd never thins. It's the perfect place to lose a tail or pick up supplies unnoticed.
-
-════════════════════════════════════════════════════════════
-
 ✓ Intent is available - proceeding with action
 [TRAVEL DEBUG] Getter: None (Context ID: <BIGINT>)
 
 ═══ Action Classification ═══
 Type: GIVEN ACTION
-Reasoning: The input is primarily movement: leaving the safehouse and walking to a nearby market street. No explicit interaction, transaction, or social pressure occurs yet, so it is a given action with explicit movement.
+Reasoning: The input is primarily movement: leaving the safehouse and walking to a nearby market street. No explicit interaction, transaction, or social pressure is described, so it is a given action with explicit movement.
 [TRAVEL DEBUG] Getter: None (Context ID: <BIGINT>)
-[TRAVEL TIME] Could not calculate, defaulting to 3 minutes
-[LOCATION] Moving to Busiest market street (instant)
-[LOCATION] Cleared NPCs from previous location
-🏛️ ARCHITECT Space: street | Size: 30m × 20m | Capacity: 150
-[RAG] Retrieved 3335 chars of worldbuilding context
-[CONTEXT] Setting NUAs: None
-[CONTEXT] ✓ NUAs saved: 0 present
-[CONTEXT] Updating location: Busiest market street
-[CONTEXT] Saved state for 'Maintenance gallery': 0 NUAs
-[CONTEXT] Previous location saved: Maintenance gallery
-[CONTEXT] ✓ Location saved: Busiest market street
+[TRAVEL TIME] Rented Office → Busiest Market Street: 12 minutes (Exiting the office building and walking to a busy market street in the same urban neighborhood typically takes about 10–15 minutes, accounting for door-to-street access, crossings, and pedestrian congestion.)
+DEBUG: JOURNEY STARTING to Busiest Market Street (12m)
+[TRAVEL DEBUG] Setter: {'destination': 'Busiest Market Street', 'origin': 'Rented Office', 'total_segments': 4, 'current_segment': 0, 'segment_duration': 3, 'total_minutes': 12, 'intermediate_locations': ['Passage (Southeast)', 'Corridor', 'Walkway', 'Busiest Market Street'], 'current_location': 'Rented Office', 'direction': 'SE', 'world_distance': 600, 'is_outdoor': False} (Context ID: <BIGINT>)
+[WORLD] Busiest Market Street is SE of Rented Office (~600 units)
+[TRAVEL] Journey to Busiest Market Street will take 12 minutes (4 segments)
+[RAG] Retrieved 3303 chars of worldbuilding context
+
+You grab your phone off the desk and shoulder through the office door, the stairwell's cold stale air closing around you as you descend. Outside, the high street is quiet enough that the fox only glances up before slipping past the shuttered betting shop, and the pavement feels gritty underfoot as you turn toward the market.
+
 💾 WORLD SAVED: simulation_data/sessions/session_b8b9c53f-72d7-4444-a8c4-a5061b3af871.json
-[SPATIAL] Created location: Busiest Market Street (30.0x20.0 units)
-[SPATIAL] Current location: Busiest Market Street
-[SPATIAL] Added Ines Kalder, the Quiet Ledger at (15.0, 3.0)
-[PMAP] Cleared all layout cache (0 entries)
-[LOCATION] No NPCs present at Busiest market street
-[SPARKS] Generating sparks for arrival at Busiest market street...
-[SPARKS] Generated 0 spark(s)
-
-The stink hits before the light does   - hot plastic and cheap protein, the smell of a street that's been running since before dawn and hasn't been hosed down since. Overhead, the market's canopy rigging sags between poles, strung with dead tag-readers and sun-bleached yield boards, their numbers faded to ghosts. Somewhere down the row a compressor coughs and shudders, then settles back into its rattle.
-
+[INTERNAL VOICE] ⚠️ DESCRIBING DETECTED in MEMORY (attempt 1): 'meta: ui'
+[INTERNAL VOICE] 🔄 Regenerating with stricter constraints...
+⚠️ [VOICE_MEMORY] Empty response (attempt 1/10), retrying in 0.1s...
 
 Inner Voice:
-Hmm.
-[TASK DEBUG] User action: 'I leave the safehouse and walk to the busiest market street nearby, where people are trading.'
-[TASK DEBUG] Action desc: 'i leave the safehouse and walk to the busiest market street nearby, where people are trading.'
-[TASK DEBUG] Action noun: 'i'
+That corkboard again. Red string, photographs, the whole thing — same setup as the Hollis case, and that one went sideways because a detail got pinned in the wrong column. Same pattern here, maybe the same blind spot.
+Describe your first action as you begin traveling...
+[SPATIAL] Moved Nadia Okonkwo: (6.0, 1.5) → (6.0, 4.8) | Trail: 3.3m | Speed: 0.0m/s
+🚶 JOURNEY START: (6,2) → (6,5) [AT EXIT]
+[JOURNEY] Attempting pygame map sync...
+[JOURNEY] Map instance exists: False, running: N/A
 
-═══ Task Interpretation ═══
-Inferred Intent: I leave the safehouse and walk to the busiest market street nearby, where people are trading.
-Reasoning: Rule-based inference from action interpretation
-═══════════════════════════
-
-⏰ Time advanced: +60s | Clock: Day 1, 9:01 AM | Elapsed: 3s
-[SPATIAL] Moved Ines Kalder, the Quiet Ledger: (15.0, 3.0) → (10.5, 15.0) | Trail: 12.8m | Speed: 0.0m/s
-🏛️ ARCHITECT Walk to 'busiest market street nearby': (15.0, 3.0) → (10.5, 15.0)
-[MOVEMENT] Distance: 12.8 units | Time: 0.3s (1 UT) | Speed: WALK
-⚠️ Time synchronization warning: 0.032 hour discrepancy
-[TIME] Advanced 60s
-[CONTEXT] Updating scene description (406 chars)
-[CONTEXT] ✓ Scene description saved
-[INVENTORY] Checking for item acquisition in: 'I leave the safehouse and walk to the busiest market street nearby, where people are trading.'
-[INVENTORY] No item acquisition detected
-
-📊 Status: ROAM mode | Time: Day 1, 9:02 AM
-⚠️ Time synchronization warning: 0.032 hour discrepancy
-⚠️ Time synchronization warning: 0.032 hour discrepancy
+📊 Status: ROAM mode | Time: Day 1, 9:00 AM
 
 Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (rich), '/pmap' (pygame), '/dist', 'worldmap', '/travel <loc>', '/nearby'
 
 (What do you want to do?): people
 No one else is currently nearby.
 
-📊 Status: ROAM mode | Time: Day 1, 9:02 AM
-⚠️ Time synchronization warning: 0.032 hour discrepancy
+📊 Status: ROAM mode | Time: Day 1, 9:00 AM
 
 Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (rich), '/pmap' (pygame), '/dist', 'worldmap', '/travel <loc>', '/nearby'
 
@@ -1095,11 +644,11 @@ Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (
 
 🔍 DEBUG: Analyzing input: 'I walk up to the closest vendor, greet them politely and ask how business is today.'
 🔍 DEBUG: Calling LLM for inquiry detection...
-🔍 DEBUG: LLM response: {'input_type': 'inquiry', 'fallible_subtype': None, 'explicit_movement': True, 'movement_target': 'closest vendor', 'addressed_to': None, 'addressed_type': None, 'confidence': 'high', 'reasoning': "The action explicitly moves toward the closest vendor and then asks a simple informational/social question ('how business is today'), with no transaction or social pressure, so it is an inquiry with explicit movement."}
+🔍 DEBUG: LLM response: {'input_type': 'inquiry', 'fallible_subtype': 'inquiry', 'explicit_movement': True, 'movement_target': 'closest vendor', 'addressed_to': None, 'addressed_type': None, 'confidence': 'high', 'reasoning': 'The input explicitly walks up to the closest vendor and asks a simple informational question about business, with no transaction or social pressure. Movement is required to approach the vendor.'}
 
 ═══ Continuity Check ═══
 Judgment: Possible
-Reason: The scene is an active market street with vendors present, and Ines is a normal human actor. Walking to a nearby vendor, greeting them, and speaking a short question are all physically performable actions requiring no special abilities. Movement toward a target is always possible regardless of distance, and once adjacent, normal speech is well within range. No physics violations or endowment powers are involved.
+Reason: Walking to a nearby vendor, greeting them, and asking a question are all ordinary human actions available to Nadia in this early-2025 real-world setting. Movement toward a target is always possible regardless of distance, and normal speech is well within human capability. No special abilities or technology are required, and the market setting plausibly contains vendors even though none were explicitly named.
 ✓ Action is possible - proceeding
 [MOVEMENT CHECK] Explicit movement: True
 [MOVEMENT CHECK] Type: llm_detected, Target: closest vendor
@@ -1107,7 +656,7 @@ Reason: The scene is an active market street with vendors present, and Ines is a
 [DIEGETIC] Analyzing intent scope for: 'I walk up to the closest vendor, greet them politely and ask how business is today.'
 [DIEGETIC] Analysis complete:
   Scope: atomic
-  Reasoning: Walking to a nearby vendor and exchanging a brief greeting/question is a single interaction at one location, fitting a 3-minute atomic action.
+  Reasoning: Walking to a nearby vendor and exchanging a brief greeting/question is a single 3-minute interaction, not a multi-location sweeping action.
   Estimated Steps: 1
   Needs Breakdown: False
 ═══ Continuity Check ═══
@@ -1115,22 +664,33 @@ Judgment: Not Possible
 Reason: That destination does not exist in this world: closest vendor
 ✗ Travel denied (unknown destination)
 Known cities (from lore):
-**Major Cities of the Echodrome** [Cities] (excerpt):
+**Default Cities of Distortia** [Cities] (excerpt):
 
-# Major Cities of the Echodrome (2026)
+# Default Cities of Distortia (early 2025)
+Any real city exists in Distortia. These are the default starting cities; each is the real city as it is in early 2025.
 
-**San Francisco, USA (The Echo Front)**
-- Description: The City by the Bay has become the primary theater for cognitive warfare in the Global Yield. Beneath its progressive façade lies a battleground where BRIC algorithms wage silent war against American sovereignty, harvesting data and rewriting social reality through predictive behavioral modeling. The fog still rolls in from the Pacific, but now it carries the electromagnetic hum of...
+**New York**
+- United States. Huge, fast and expensive; the subway, yellow cabs and five boroughs.
+
+**Los Angeles**
+- United States. Spread out and car-dependent; the film industry, sunshine and traffic.
+
+**Chicago**
+- United States. On Lake Michigan, with cold winters, the L trains and strong neighbourhoods.
+
+**L...
 
 You start to move with purpose, then slow. The name 'closest vendor' doesn't match any sign, route, or habit you know. After a few uncertain steps, you stop and re-check your bearings, realizing you can't set out for a place that you don't even know exists.
 
-⚠️ Time synchronization warning: 0.032 hour discrepancy
+[INTERNAL VOICE] ⚠️ DESCRIBING DETECTED in SOLUTION (attempt 1): 'meta: ui'
+[INTERNAL VOICE] 🔄 Regenerating with stricter constraints...
+[INTERNAL VOICE] ⚠️ DESCRIBING DETECTED in SOLUTION (attempt 2): 'meta: ui'
+[INTERNAL VOICE] 🔄 Regenerating with stricter constraints...
 
 Inner Voice:
-Of course it spat the name back — 'closest vendor' isn't a place, it's a description, and nothing on the other end knows what to do with a description. So stop feeding it abstractions. Pick something concrete that actually sits in the world — one of the exits, the one at the far end of the row, maybe — and let the walking do the sorting once you're standing somewhere real.
+Right. The destination doesn't exist—so you're not looking for a place, you're looking for a pattern. Maybe the closest vendor isn't a location at all but a starting point; work backward from what's known and see where the gaps line up.
 
-📊 Status: ROAM mode | Time: Day 1, 9:02 AM
-⚠️ Time synchronization warning: 0.032 hour discrepancy
+📊 Status: ROAM mode | Time: Day 1, 9:00 AM
 
 Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (rich), '/pmap' (pygame), '/dist', 'worldmap', '/travel <loc>', '/nearby'
 
@@ -1138,49 +698,47 @@ Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (
 
 🔍 DEBUG: Analyzing input: 'I ask the vendor if they know anyone who is buying or selling information.'
 🔍 DEBUG: Calling LLM for inquiry detection...
-🔍 DEBUG: LLM response: {'input_type': 'inquiry', 'fallible_subtype': 'inquiry', 'explicit_movement': False, 'movement_target': None, 'addressed_to': None, 'addressed_type': None, 'confidence': 'high', 'reasoning': 'The input is a simple information-seeking question to the vendor about who buys or sells information. No explicit approach or movement is stated, so explicit_movement is false.'}
+🔍 DEBUG: LLM response: {'input_type': 'inquiry', 'fallible_subtype': 'inquiry', 'explicit_movement': True, 'movement_target': 'vendor', 'addressed_to': None, 'addressed_type': None, 'confidence': 'high', 'reasoning': 'Asking the vendor a simple question for information is an inquiry. Since the vendor is not listed nearby and Nadia is only heading toward the market, reaching the vendor implies movement.'}
 
 ═══ Continuity Check ═══
 Judgment: Possible
-Reason: Ines is in a busy market street with vendors present. Asking a vendor a question is a normal human speech action, well within the 8-unit speech range and requiring no special abilities. The vendor need not have been previously mentioned; people can exist in the scene. Whether the vendor actually knows anything is irrelevant to the attempt.
+Reason: Nadia is walking toward the market, where a vendor would plausibly be present. Asking a vendor a question is ordinary speech, well within human capability and the normal-speech distance constraint. No special abilities or technology are required, and the vendor need not have been previously mentioned for the action to be attempted.
 ✓ Action is possible - proceeding
-[MOVEMENT CHECK] Explicit movement: False
+[MOVEMENT CHECK] Explicit movement: True
+[MOVEMENT CHECK] Type: llm_detected, Target: vendor
 [ACTION TYPE] Quick check: inquiry
 [DIEGETIC] Analyzing intent scope for: 'I ask the vendor if they know anyone who is buying or selling information.'
 [DIEGETIC] Analysis complete:
   Scope: atomic
-  Reasoning: Asking the vendor a single question is a brief conversation/interaction that can execute immediately as one atomic action.
+  Reasoning: Asking the vendor a single question is a brief spoken interaction, fitting a 3-second action.
   Estimated Steps: 1
   Needs Breakdown: False
+[MOVEMENT] Treating target as LOCAL scene feature (not world travel): vendor
 [DIEGETIC] Atomic intent - proceeding with normal flow
 [INPUT ANALYSIS] Using interpreter classification
-⚠️ Time synchronization warning: 0.032 hour discrepancy
-[TRAVEL DEBUG] Getter: None (Context ID: <BIGINT>)
+[TRAVEL DEBUG] Getter: {'destination': 'Busiest Market Street', 'origin': 'Rented Office', 'total_segments': 4, 'current_segment': 0, 'segment_duration': 3, 'total_minutes': 12, 'intermediate_locations': ['Passage (Southeast)', 'Corridor', 'Walkway', 'Busiest Market Street'], 'current_location': 'Rented Office', 'direction': 'SE', 'world_distance': 600, 'is_outdoor': False} (Context ID: <BIGINT>)
 
 📋 INQUIRY DETECTED
 Question: I ask the vendor if they know anyone who is buying or selling information.
-💭 Relevant memories found: 5
-  - Secrets: She has never told anyone that she once reported...: She has never told anyone that she once reported a discrepancy she was not certa...
-  - Relationship: Cass took a rotation into a distant vault and...: Cass took a rotation into a distant vault and promised the relay would keep them...
-  - Secrets: She keeps a private copy of the Varga...: She keeps a private copy of the Varga traitor-proof on a jailbroken stack that h...
-[SPATIAL] Querying for actor 'Ines Kalder, the Quiet Ledger' with query 'I ask the vendor if they know anyone who is buying or selling information.'
+💭 Relevant memories found: 4
+  - Family: Her younger brother Tunde rang her at 11pm from a...: Her younger brother Tunde rang her at 11pm from a night bus in Camberwell, broke...
+  - Relationship: For fourteen months there was Michael, a sound...: For fourteen months there was Michael, a sound engineer who made her tea in the ...
+  - Childhood: She was the child who read the back of cereal...: She was the child who read the back of cereal boxes at breakfast and asked her f...
+[SPATIAL] Querying for actor 'Nadia Okonkwo' with query 'I ask the vendor if they know anyone who is buying or selling information.'
 [SPATIAL] Found:
 SPATIAL INFORMATION:
-- Ines Kalder, the Quiet Ledger: ~0 meters to the north
-⚠️ Time synchronization warning: 0.032 hour discrepancy
-[RAG] Retrieved 3333 chars of worldbuilding context
+- Nadia Okonkwo: ~0 meters north
+[RAG] Retrieved 3303 chars of worldbuilding context
 
 Perception:
-You still your hands over the vendor's tray, your gaze going unfocused as the question turns over behind your eyes.
-⚠️ Time synchronization warning: 0.032 hour discrepancy
+You go still, your gaze drifting unfocused as the question settles into your thoughts.
 
 Inner Voice:
-Vendors trade in gossip before goods — if anyone knows who's moving data on this row, it's the one with the loudest mouth and the emptiest stall. You'll ask plain and watch for the tell, the pause before the answer that says the number is already being counted. If it comes back thin, the fog line on the western piers is a better place to think than here.
+A shopkeeper's a decent bet — newsagents and the like hear everything, and they've got no loyalty to anyone but the till. Whether they'd actually part with it is another question; you'd probably need to buy something first and let them size you up.
 
 (Inquiry complete - no action taken)
 
-📊 Status: ROAM mode | Time: Day 1, 9:02 AM
-⚠️ Time synchronization warning: 0.032 hour discrepancy
+📊 Status: ROAM mode | Time: Day 1, 9:00 AM
 
 Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (rich), '/pmap' (pygame), '/dist', 'worldmap', '/travel <loc>', '/nearby'
 
@@ -1188,65 +746,43 @@ Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (
 
 🔍 DEBUG: Analyzing input: 'I try to talk the vendor into giving me a better price by flattering their goods.'
 🔍 DEBUG: Calling LLM for inquiry detection...
-🔍 DEBUG: LLM response: {'input_type': 'contested_action', 'fallible_subtype': None, 'explicit_movement': False, 'movement_target': None, 'addressed_to': 'vendor', 'addressed_type': 'nua', 'confidence': 'high', 'reasoning': 'The input is a social persuasion attempt to haggle over price, which is a contested transactional/social action. No explicit movement is described; Ines is already engaging the vendor.'}
+🔍 DEBUG: LLM response: {'input_type': 'contested_action', 'fallible_subtype': None, 'explicit_movement': True, 'movement_target': 'vendor', 'addressed_to': 'vendor', 'addressed_type': 'nua', 'confidence': 'high', 'reasoning': 'Haggling with the vendor by flattering their goods is a social/transactional persuasion attempt, so it is a contested action. The vendor is not listed among nearby actors, so reaching them likely requires movement.'}
 
 ═══ Continuity Check ═══
 Judgment: Possible
-Reason: Ines is in an active market street with vendors present. Haggling via flattery is a purely verbal, physically performable action requiring no special abilities, technology, or endowment powers. The vendor is within normal speech range in the market setting, and the action does not depend on success or wisdom—only that it can be attempted.
+Reason: Nadia is walking toward the market, where a vendor can reasonably exist. Haggling by flattering goods is an ordinary verbal action a human can perform in early-2025 Distortia, requiring no special abilities or equipment. No distance constraint applies since she is heading to the market to engage the vendor.
 ✓ Action is possible - proceeding
-[MOVEMENT CHECK] Explicit movement: False
+[MOVEMENT CHECK] Explicit movement: True
+[MOVEMENT CHECK] Type: llm_detected, Target: vendor
 [ACTION TYPE] Quick check: contested_action
 [DIEGETIC] Contested action detected - skipping diegetic analysis
 [INPUT ANALYSIS] Using interpreter classification
-⚠️ Time synchronization warning: 0.032 hour discrepancy
-[TRAVEL DEBUG] Getter: None (Context ID: <BIGINT>)
+[TRAVEL DEBUG] Getter: {'destination': 'Busiest Market Street', 'origin': 'Rented Office', 'total_segments': 4, 'current_segment': 0, 'segment_duration': 3, 'total_minutes': 12, 'intermediate_locations': ['Passage (Southeast)', 'Corridor', 'Walkway', 'Busiest Market Street'], 'current_location': 'Rented Office', 'direction': 'SE', 'world_distance': 600, 'is_outdoor': False} (Context ID: <BIGINT>)
+[TRAVEL DEBUG] Getter: {'destination': 'Busiest Market Street', 'origin': 'Rented Office', 'total_segments': 4, 'current_segment': 0, 'segment_duration': 3, 'total_minutes': 12, 'intermediate_locations': ['Passage (Southeast)', 'Corridor', 'Walkway', 'Busiest Market Street'], 'current_location': 'Rented Office', 'direction': 'SE', 'world_distance': 600, 'is_outdoor': False} (Context ID: <BIGINT>)
+[TRAVEL DEBUG] Setter: {'destination': 'Busiest Market Street', 'origin': 'Rented Office', 'total_segments': 4, 'current_segment': 1, 'segment_duration': 3, 'total_minutes': 12, 'intermediate_locations': ['Passage (Southeast)', 'Corridor', 'Walkway', 'Busiest Market Street'], 'current_location': 'Passage (Southeast)', 'direction': 'SE', 'world_distance': 600, 'is_outdoor': False} (Context ID: <BIGINT>)
+[TRAVEL DEBUG] Getter: {'destination': 'Busiest Market Street', 'origin': 'Rented Office', 'total_segments': 4, 'current_segment': 1, 'segment_duration': 3, 'total_minutes': 12, 'intermediate_locations': ['Passage (Southeast)', 'Corridor', 'Walkway', 'Busiest Market Street'], 'current_location': 'Passage (Southeast)', 'direction': 'SE', 'world_distance': 600, 'is_outdoor': False} (Context ID: <BIGINT>)
+[TRAVEL] Segment 1/4: Now in Passage (Southeast) (heading SE)
+[TRAVEL DEBUG] Getter: {'destination': 'Busiest Market Street', 'origin': 'Rented Office', 'total_segments': 4, 'current_segment': 1, 'segment_duration': 3, 'total_minutes': 12, 'intermediate_locations': ['Passage (Southeast)', 'Corridor', 'Walkway', 'Busiest Market Street'], 'current_location': 'Passage (Southeast)', 'direction': 'SE', 'world_distance': 600, 'is_outdoor': False} (Context ID: <BIGINT>)
+[SPATIAL] Created location: Passage (Southeast) (12.0x10.0 units)
+[SPATIAL] Added obstacle 'left_wall' to Passage (Southeast)
+[SPATIAL] Added obstacle 'right_wall' to Passage (Southeast)
+[SPATIAL] Added zone 'passage_to_busiest_market_street' to Passage (Southeast)
+[SPATIAL] Current location: Passage (Southeast)
+[SPATIAL] Warning: Position (125, 180) out of bounds, clamping
+[SPATIAL] Added Nadia Okonkwo at (12.0, 10.0)
+🚶 JOURNEY Entered: Passage (Southeast)
+[PMAP] Cleared all layout cache (0 entries)
 
-═══ Action Classification ═══
-Type: EXPLORATION ACTION
-Reasoning: The input is a social persuasion attempt to haggle over price, which is a contested transactional/social action. No explicit movement is described; Ines is already engaging the vendor.
+You step out of the passage's shadow into a wash of grey morning light, the pavement gritty underfoot. Ahead, the street widens toward the market—you hear shutters rattling up, a van idling, voices calling prices. The air carries diesel and wet cardboard, and a cold breeze slips under your collar.
 
-🚶 EXPLORATION ACTION
-SYSTEM: Failed to parse fallible action interpretation JSON
-SYSTEM: Raw response: We need answer JSON only. Need analyze action: Ines tries to talk vendor into better price by flattering goods. Need UTAS. Need consider context: market street, vendor, reflective. Action is persuasio
-SYSTEM: Error interpreting fallible action: 'InterpreterAgent' object has no attribute '_create_fallback_interpretation'
-[RAG] Retrieved 3334 chars of worldbuilding context
-[TASK DEBUG] User action: 'I try to talk the vendor into giving me a better price by flattering their goods.'
-[TASK DEBUG] Action desc: 'i try to talk the vendor into giving me a better price by flattering their goods.'
-[TASK DEBUG] Action noun: 'try'
-
-═══ Task Interpretation ═══
-Inferred Intent: I try to talk the vendor into giving me a better price by flattering their goods.
-Reasoning: Rule-based inference from action interpretation
-═══════════════════════════
-
-
-📊 DETAILED CALCULATIONS
-S-Trait: Shadow (1)
-Skill: none (0)
-Serendipity: 1
-Stress Level: 3
-Total Success: 3
-🎯 Success Level: with an AVERAGE success attempt
-
-📖 ACTION RESULT
-[RAG] Retrieved 3333 chars of worldbuilding context
-You lean into the pitch, praising the vendor's protein cakes as if they were delicacies, and the woman's scowl softens into a grudging nod as she knocks a few credits off the tag. She gestures toward a battered tray of pale, gelatinous cubes—yield-gel, she claims, cut with real fruit pulp—and mutters that the morning batch is going fast.
-⚠️ Time synchronization warning: 0.032 hour discrepancy
 
 Inner Voice:
-Something about this feels familiar...
-[INVENTORY] Checking for item acquisition in: 'I try to talk the vendor into giving me a better price by flattering their goods.'
-[INVENTORY] No item acquisition detected
-⚠️ Time synchronization warning: 0.048 hour discrepancy
-⏰ Time advanced: +60s | Clock: Day 1, 9:03 AM | Elapsed: 9s
-* Ines Kalder, the Quiet Ledger's goal progress updated: Track a compromised route in a data-slum processing hub without losing your last trusted witness. -> 1%
-
-📈 Goal Progress: 0% → 1% (+1%)
-Reason: The vendor is a gossip source on the row and the flattery earned a discount plus a rapport opening; this is preparatory groundwork for extracting information about the compromised route, but no route intel has been gained yet.
+Market's already at it—everyone yelling prices like volume makes them true. Fine by you, though. Loud crowds mean fewer eyes on any one person.
+[WORLD MAP] Discovered new location: Market
+[WORLD MAP] Discovered new location: Passage (Southeast)
+[WORLD MAP] Recorded route: Passage (Southeast) → Market (9.0 min walking)
 
 📊 Status: ROAM mode | Time: Day 1, 9:03 AM
-⚠️ Time synchronization warning: 0.048 hour discrepancy
-⚠️ Time synchronization warning: 0.048 hour discrepancy
 
 Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (rich), '/pmap' (pygame), '/dist', 'worldmap', '/travel <loc>', '/nearby'
 
@@ -1254,89 +790,54 @@ Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (
 
 🔍 DEBUG: Analyzing input: 'I quietly try to slip a small item off the vendor's table while they are distracted.'
 🔍 DEBUG: Calling LLM for inquiry detection...
-🔍 DEBUG: LLM response: {'input_type': 'fallible_action', 'fallible_subtype': 'physical', 'explicit_movement': False, 'movement_target': None, 'addressed_to': None, 'addressed_type': None, 'confidence': 'medium', 'reasoning': "The action is a physical sleight-of-hand attempt against the environment (stealing an item from the vendor's table), not a social/transactional contest. It implies immediate interaction with the nearby table rather than approaching a distant target, so no explicit movement is required."}
+🔍 DEBUG: LLM response: {'input_type': 'fallible_action', 'fallible_subtype': 'physical', 'explicit_movement': True, 'movement_target': "vendor's table", 'addressed_to': None, 'addressed_type': None, 'confidence': 'medium', 'reasoning': "Quietly stealing an item from the vendor's table is a physical skill/stealth action against the environment rather than a social or transactional contest. Movement is implied because Nadia likely needs to be at the vendor's table to slip the item off it."}
 
 ═══ Continuity Check ═══
 Judgment: Possible
-Reason: Ines is in an active market street with vendor tables and goods present. A normal human can quietly reach toward a vendor’s table and attempt to slip away a small item while the vendor is distracted; success, detection, or item specifics do not affect whether the attempt itself is physically possible.
+Reason: Nadia is an ordinary human in an early-2025 real-world setting, and the scene places her on the high street heading toward the market where vendor tables would exist. Quietly lifting a small item from a table while a vendor is distracted requires only normal human dexterity and stealth — no special abilities, technology, or physics violations. Whether the theft actually succeeds is irrelevant to the judgment.
 ✓ Action is possible - proceeding
-[MOVEMENT CHECK] Explicit movement: False
+[MOVEMENT CHECK] Explicit movement: True
+[MOVEMENT CHECK] Type: llm_detected, Target: vendor's table
 [ACTION TYPE] Quick check: fallible_action
 [DIEGETIC] Analyzing intent scope for: 'I quietly try to slip a small item off the vendor's table while they are distracted.'
 [DIEGETIC] Analysis complete:
   Scope: atomic
-  Reasoning: The action is a single immediate interaction: quietly slipping a small item off the vendor's table while distracted. It does not require multiple distinct locations or a multi-step process.
+  Reasoning: The action is a single stealthy interaction: taking a small item from the vendor's table while they are distracted. It does not require multiple distinct locations or a complex multi-step process.
   Estimated Steps: 1
   Needs Breakdown: False
-[DIEGETIC] Atomic intent - proceeding with normal flow
-[INPUT ANALYSIS] Using interpreter classification
+═══ Continuity Check ═══
+Judgment: Not Possible
+Reason: That destination does not exist in this world: vendor's table
+✗ Travel denied (unknown destination)
+Known cities (from lore):
+**Default Cities of Distortia** [Cities] (excerpt):
 
-═══ Intent Availability Check ═══
-Availability: exist
-Reason: No reasoning provided
-✓ Intent is available - proceeding with action
-⚠️ Time synchronization warning: 0.048 hour discrepancy
-[TRAVEL DEBUG] Getter: None (Context ID: <BIGINT>)
-[TRAVEL DEBUG] Getter: None (Context ID: <BIGINT>)
-[LOCATION] Target contains 'table' - treating as within-room movement
-SYSTEM: Failed to parse fallible action interpretation JSON
-SYSTEM: Raw response: We need answer only JSON. Need analyze action: "I quietly try to slip a small item off the vendor's table while they are distracted." Character Ines, stealthy, shadow 4, stealth 3, perception 3, inves
-SYSTEM: Error interpreting fallible action: 'InterpreterAgent' object has no attribute '_create_fallback_interpretation'
+# Default Cities of Distortia (early 2025)
+Any real city exists in Distortia. These are the default starting cities; each is the real city as it is in early 2025.
 
-📊 DETAILED CALCULATIONS
-S-Trait: Shadow (4)
-Skill: N/A (0)
-Serendipity: 0
-Stress Level: 3
-Total Success: 4
-🎯 Success Level: with an EXTRAORDINARY success attempt
+**New York**
+- United States. Huge, fast and expensive; the subway, yellow cabs and five boroughs.
 
-Result: SUCCESS ✓
-══════════════════════════════════════════════════════════════════════
+**Los Angeles**
+- United States. Spread out and car-dependent; the film industry, sunshine and traffic.
 
-⚠️ Time synchronization warning: 0.048 hour discrepancy
+**Chicago**
+- United States. On Lake Michigan, with cold winters, the L trains and strong neighbourhoods.
 
-Perception:
-Your fingers dip beneath the tarp's edge, brushing cold, gritty metal—a small tag-reader, its casing cracked. You palm it and draw your hand back slow, the vendor still frowning down at her tray of gelatinous cubes.
-[NPC PARSER] Starting auto-spawn analysis...
-[NPC PARSER] Scene length: 215 characters
-[NPC PARSER] Calling LLM to extract NPCs from scene...
-[NPC PARSER] LLM response received: 303 characters
-[NPC PARSER] Raw NPC count from LLM: 1
-[NPC PARSER] Valid NPC count after filtering: 1
-[NPC PARSER]   - Vendor
-[NPC PARSER] Detected 1 NPC(s) in scene
-[NPC PARSER] Spawn validation passed for A female vendor tending a tray of gelatinous cubes.: No mention history for Vendor
-[NPC PARSER] Detected mentioned NPC: A female vendor tending a tray of gelatinous cubes. (vendor)
-SYSTEM: Generating new NUA...
-⚠️ Time synchronization warning: 0.048 hour discrepancy
-SYSTEM: DEBUG: Raw NUA API response (attempt 1): ```json
-{
-    "name": "Adaeze the Tray-Tender",
-    "age": 34,
-    "location": "Tarp stalls, market row off the Extraction Ward, Echodrome",
-    "occupation": "Biological Support",
-    "faction": "The...
-SYSTEM: Generated personality profile for Adaeze the Tray-Tender
-SYSTEM: Successfully generated NUA: Adaeze the Tray-Tender with 5 skills
-SYSTEM: Recorded mention for NUA: Adaeze the Tray-Tender at Unknown (mention_id: mention_1_<BIGINT>.906)
-✓ Auto-spawned NPC: A female vendor tending a tray of gelatinous cubes. (Role: vendor)
-[SPATIAL] Warning: Position (88.<BIGINT>, 48.<BIGINT>) out of bounds, clamping
-⚠️ Time synchronization warning: 0.048 hour discrepancy
-[SPATIAL] Added Adaeze the Tray-Tender at (30.0, 20.0)
-⚠️ Time synchronization warning: 0.048 hour discrepancy
-[SPATIAL] Added auto-spawned NPC to map: A female vendor tending a tray of gelatinous cubes.
-⚠️ Time synchronization warning: 0.048 hour discrepancy
+**L...
+
+You start to move with purpose, then slow. The name "vendor's table" doesn't match any sign, route, or habit you know. After a few uncertain steps, you stop and re-check your bearings, realizing you can't set out for a place that you don't even know exists.
+
 
 Inner Voice:
-Hmm.
-⚠️ Time synchronization warning: 0.047 hour discrepancy
-⏰ Time advanced: +180s | Clock: Day 1, 9:06 AM | Elapsed: 3m 9s
+Fine. So the name's wrong, not the errand. Stop guessing at labels and work backwards — what does the thing actually need to do? A high street means there's a shop or a stall within walking distance; you could just look out the blinds, or better, pull up the camera feed and see what's actually down there before committing to a direction. If that turns up nothing, someone local will know — the shutters on the betting shop suggest somebody's been here longer than you have.
+[WORLD MAP] Discovered new location: Shop
+[WORLD MAP] Recorded route: Passage (Southeast) → Shop (9.0 min walking)
+[WORLD MAP] Recorded route: Passage (Southeast) → Shop (9.0 min walking)
+[WORLD MAP] Discovered new location: Street
+[WORLD MAP] Recorded route: Passage (Southeast) → Street (9.0 min walking)
 
-📊 Status: ROAM mode | Time: Day 1, 9:06 AM
-⚠️ Time synchronization warning: 0.047 hour discrepancy
-⚠️ Time synchronization warning: 0.047 hour discrepancy
-👥 Present: a biological support
+📊 Status: ROAM mode | Time: Day 1, 9:03 AM
 
 Commands: 'ua' (sheet), 'people' (list), 'look' (scene), 'map' (local), '/map' (rich), '/pmap' (pygame), '/dist', 'worldmap', '/travel <loc>', '/nearby'
 
