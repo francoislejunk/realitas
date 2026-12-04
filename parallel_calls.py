@@ -12,6 +12,8 @@ the start run independent jobs together:
 - slot() is held around an AI call made outside run_together while background
   work may be calling the AI too, so START_CONCURRENCY really is the most AI
   calls in flight at once.
+- map_at_pick() says whether the map work starts in the background right after
+  the Vessel pick (REALITAS_MAP_AT_PICK, on unless 0).
 
 Everything runs one after another, in the order given, when:
 - REALITAS_PARALLEL_START is 0 (the kill switch: the start runs as it did
@@ -36,8 +38,10 @@ from typing import Any, Callable, List, Optional, Sequence
 
 PARALLEL_ENV = "REALITAS_PARALLEL_START"
 CONCURRENCY_ENV = "REALITAS_START_CONCURRENCY"
+# Idea 2: the map work starts in the background right after the Vessel pick; 0 = the previous order.
+MAP_AT_PICK_ENV = "REALITAS_MAP_AT_PICK"
 # The most AI calls the start makes at the same time; lower it with REALITAS_START_CONCURRENCY.
-START_CONCURRENCY = 4
+START_CONCURRENCY = 5
 
 _OFF_WORDS = ("0", "false", "no", "off")
 _slots_lock = threading.Lock()
@@ -63,6 +67,16 @@ def replay_tool_running() -> bool:
 def can_overlap() -> bool:
     """True when jobs may really run at the same time."""
     return switch_on() and not replay_tool_running()
+
+
+def map_at_pick() -> bool:
+    """True when the map work starts in the background right after the Vessel pick (card #398, idea 2).
+
+    False with REALITAS_MAP_AT_PICK=0 (the previous order: the opening scene seed the map is
+    drawn from is made after the start is set up), and whenever jobs may not overlap.
+    """
+    value = str(os.environ.get(MAP_AT_PICK_ENV, "") or "").strip().lower()
+    return value not in _OFF_WORDS and can_overlap()
 
 
 def start_concurrency() -> int:

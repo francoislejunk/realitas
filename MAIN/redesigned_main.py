@@ -722,6 +722,12 @@ def start_voice_interpretation(actor, scene_description: str, user_action: str, 
     return parallel_calls.start_in_background(interpret, name="opening-voice-interpreter")
 
 
+def make_opening_scene_seed(scene_creator, actor):
+    """The opening scene seed (start_new_simulation). Its text is what the map is drawn from."""
+    with parallel_calls.slot():
+        return scene_creator.start_new_simulation(actor)
+
+
 def take_voice_interpretation(started, scene_description: str) -> Optional[Dict[str, Any]]:
     """The interpretation started by start_voice_interpretation(), if it was made for this scene text."""
     if started is None:
@@ -8746,6 +8752,22 @@ def main():
     except Exception:
         pass
 
+    # Faster start (card #398, idea 2): the map work starts here, right after the Vessel pick.
+    # The map is drawn from the opening scene seed's text, so the seed is made in the background
+    # now, while the rest of the start is set up below; the map is drawn from it as soon as the
+    # set-up it needs (spatial manager, time, save coordinator) is in place, still before the
+    # opening Inner Voice. REALITAS_MAP_AT_PICK=0 (or no overlap) keeps the previous order.
+    # Everything set on scene_creator and actor.sheet is set before that start, so the seed
+    # never runs while the start changes them.
+    scene_creator.narrative_context_manager = narrative_context_manager
+    # Initialize actor with survival system
+    actor.sheet.survival = SurvivalManager()
+    _opening_seed = None
+    if not resuming_session and parallel_calls.map_at_pick():
+        _opening_seed = parallel_calls.start_in_background(
+            lambda creator=scene_creator, chosen=actor: make_opening_scene_seed(creator, chosen),
+            name="opening-scene-seed")
+
     # NOTE: Key Memories System was initialized earlier (before vessel selection)
     # so that initial memories can be saved during character creation.
     # Initial memories are created by VesselSelectionSystem._create_initial_memories()
@@ -8796,7 +8818,7 @@ def main():
     
     # Connect narrative context manager to narrator agent and scene creator
     narrator.narrative_context_manager = concrete_details_manager  # Use concrete details manager for narrator
-    scene_creator.narrative_context_manager = narrative_context_manager
+    # scene_creator.narrative_context_manager is set before the opening scene seed starts (card #398).
     # Ensure Interpreter/Narrator under Conductor have access to full narrative context
     try:
         conductor.set_narrative_context_manager(narrative_context_manager)
@@ -8953,8 +8975,7 @@ def main():
     # Initialize NUA context manager for escalation tracking
     nua_context_manager = NUAContextManager()
     
-    # Initialize actor with survival system
-    actor.sheet.survival = SurvivalManager()
+    # actor.sheet.survival is set before the opening scene seed starts (card #398).
     
     # Check for critical survival needs at start
     critical_actions = get_critical_survival_actions(actor.sheet)
@@ -8987,8 +9008,11 @@ def main():
         # Generate initial exploration scene (NO NPCs)
         # The AI calls from here to the opening Inner Voice may overlap the initial memories
         # (card #398); each holds a place so REALITAS_START_CONCURRENCY is kept.
-        with parallel_calls.slot():
-            scene_data = scene_creator.start_new_simulation(actor)
+        if _opening_seed is not None:
+            scene_data = _opening_seed.wait()  # started right after the Vessel pick (idea 2)
+            _opening_seed = None
+        else:
+            scene_data = make_opening_scene_seed(scene_creator, actor)
         if not scene_data:
             print(f"{Color.ERROR}Failed to generate initial scene. Exiting.{Color.RESET}")
             return

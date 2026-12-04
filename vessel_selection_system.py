@@ -216,12 +216,15 @@ class VesselSelectionSystem:
         Generate three different UA character options using the creator agent
         Ensures each character has a DIFFERENT occupation for varied experiences
 
-        Faster start (card #398): the options are made at the same time. On the
-        first try no option sees the others' cities or jobs; today's duplicate
-        checks then run in option order 1 -> 2 -> 3, and an option that clashes
-        with an earlier one is made again with today's full prompt (the cities
-        and jobs already used). REALITAS_PARALLEL_START=0 makes them one after
-        another, each seeing the ones before it, as before.
+        Faster start (card #398): one short call first picks a clearly different
+        role and city for every option (the cast list); the options are then made
+        at the same time, each told its own role and the other options' roles
+        (those count as already used). Today's duplicate checks then run in option
+        order 1 -> 2 -> 3, and an option that still clashes with an earlier one is
+        made again with today's full prompt (the cities and jobs already used).
+        Without a usable cast list the options are made at the same time without
+        one. REALITAS_PARALLEL_START=0 makes them one after another, each seeing
+        the ones before it, with no cast list, as before.
         
         Returns list of character data dictionaries
         """
@@ -315,12 +318,16 @@ class VesselSelectionSystem:
             },
         ]
         
-        def make_option(i, used_occupations, used_locations, used_factions):
+        def make_option(i, used_occupations, used_locations, used_factions, cast=None):
             """Make option i (0-based) as before card #398. Returns its vessel data, or None if every attempt failed.
 
             used_occupations, used_locations and used_factions hold the options accepted
             before this one: the prompt and the duplicate checks see them, and this
             option is added to them when it is accepted.
+
+            cast (card #398, idea 1) is this option's line of the cast list: its own role and
+            the other two Vessels' roles, made at the same time. The other roles are then in
+            the used lists, and the prompt names all three.
             """
             nonlocal allowed_occupations
             self.logger.info(f"Generating character option {i+1}/{num_options}")
@@ -415,6 +422,9 @@ class VesselSelectionSystem:
                         rng = random.Random(seed)
                         rng.shuffle(remaining)
                         shortlist = remaining[:25] if remaining else allowed_occupations[:25]
+                        # The cast list's occupation for this Vessel is always on its shortlist.
+                        if cast and cast["role"]["occupation"] in remaining and cast["role"]["occupation"] not in shortlist:
+                            shortlist = [cast["role"]["occupation"]] + shortlist[:24]
                         occ_lines = "\n".join([f"- {o}" for o in shortlist])
                         occ_block = f"""
 
@@ -523,6 +533,9 @@ class VesselSelectionSystem:
 - Already used locations: {used_locations_str}
 - Choose a DIFFERENT city/location from those already used
 - Do NOT invent modern or out-of-setting cities; only use locations explicitly supported by the WORLD CONTEXT"""
+
+            if cast:
+                context_hint = (context_hint or "").rstrip() + "\n\n" + self._cast_note(cast)
             
             for retry in range(max_retries_per_option):
                 try:
@@ -690,9 +703,29 @@ class VesselSelectionSystem:
                 if vessel_data is not None:
                     vessel_options.append(vessel_data)
         else:
-            # All options at the same time; none sees the others' cities or jobs on this first try.
+            # Idea 1: one short call first picks clearly different roles and cities for all
+            # options (the cast list). Each option then knows the other two roles, as if they
+            # were already used, so near-copies rarely come back and remakes rarely run.
+            cast = self._plan_vessel_cast(
+                num_options,
+                occupations=list(allowed_occupations or []),
+                cities=list(allowed_city_names or []),
+                archetypes=[archetype_specs[i % len(archetype_specs)]['label'] for i in range(num_options)],
+                factions=list(desired_factions),
+            )
+
+            def first_try(i):
+                if not cast:
+                    # No cast list: the first try sees no other option's city or job.
+                    return make_option(i, set(), set(), set())
+                others = [role for j, role in enumerate(cast) if j != i]
+                return make_option(i, {role["occupation"].lower() for role in others},
+                                   {role["city"].lower() for role in others}, set(),
+                                   cast={"role": cast[i], "others": others})
+
+            # All options at the same time.
             first_tries = parallel_calls.run_together(
-                [lambda i=i: make_option(i, set(), set(), set()) for i in range(num_options)],
+                [lambda i=i: first_try(i) for i in range(num_options)],
                 name="vessel-option",
             )
             # Today's duplicate checks, in option order 1 -> 2 -> 3.
@@ -716,6 +749,119 @@ class VesselSelectionSystem:
 
         self.generated_options = vessel_options
         return vessel_options
+
+    def _plan_vessel_cast(self, num_options: int, *, occupations: List[str], cities: List[str],
+                          archetypes: List[str], factions: List[Optional[str]]) -> Optional[List[Dict[str, str]]]:
+        """Idea 1 of card #398: one short call picks a clearly different role and city per option.
+
+        Returns [{"occupation", "city"}, ...] in option order, or None (no cast list: the options
+        are then made without one, as in the first build of #398) when there is no lore list
+        to choose from, no AI client, or the answer is not a usable cast list.
+        """
+        client = getattr(self.creator_agent, 'client', None)
+        if client is None or not (occupations or cities):
+            return None
+        try:
+            from openrouter_config import OpenRouterConfig, RetryConfig, robust_llm_call
+            import parallel_calls
+
+            lines = []
+            for i in range(num_options):
+                faction = factions[i] if i < len(factions) and factions[i] else "any"
+                lines.append(f"{i + 1}. {archetypes[i]} (faction: {faction})")
+            occupation_block = "\n".join(f"- {o}" for o in occupations[:80]) or "- (choose ones that fit the world)"
+            city_block = "\n".join(f"- {c}" for c in cities[:40]) or "- (choose ones that fit the world)"
+            prompt = f"""Plan the cast for the start of a reality simulation: {num_options} Vessels (people the User may choose to live as) are about to be written at the same time, and they must be clearly different people.
+
+**THE VESSELS:**
+{chr(10).join(lines)}
+
+**OCCUPATIONS (copy/paste exactly one per Vessel):**
+{occupation_block}
+
+**CITIES (copy/paste exactly one per Vessel):**
+{city_block}
+
+**RULES:**
+- Give every Vessel a different occupation that fits its archetype. No two occupations may share a word or be near-copies (for example two kinds of investigator, or two kinds of server).
+- Give every Vessel a different city.
+
+Respond with ONLY a JSON object, the Vessels in the order above:
+{{"vessels": [{{"occupation": "...", "city": "..."}}]}}"""
+            model = getattr(self.creator_agent, 'model', None) or OpenRouterConfig.get_model_for_role("scene_creation")
+            with parallel_calls.slot():
+                answer = robust_llm_call(
+                    client=client,
+                    messages=[{"role": "user", "content": prompt}],
+                    model=model,
+                    temperature=0.9,
+                    max_tokens=400,
+                    max_retries=RetryConfig.QUICK_MAX_RETRIES,
+                    call_name="VESSEL_CAST_LIST"
+                )
+            cast = self._read_vessel_cast(answer, num_options, occupations, cities)
+        except Exception as e:
+            self.logger.warning(f"Vessel cast list failed: {e}")
+            cast = None
+        if cast:
+            self.logger.info("Vessel cast list: " + "; ".join(f"{r['occupation']} in {r['city']}" for r in cast))
+        else:
+            self.logger.warning("No usable Vessel cast list; the options are made without one")
+        return cast
+
+    @staticmethod
+    def _read_vessel_cast(answer: Optional[str], num_options: int, occupations: List[str],
+                          cities: List[str]) -> Optional[List[Dict[str, str]]]:
+        """The cast list in the answer, checked like today's duplicate checks; None if it is not usable."""
+        from json_utils import extract_and_parse_json
+
+        def norm(text: str) -> str:
+            text = " ".join(str(text or "").split()).strip().lower()
+            return text[4:] if text.startswith("the ") else text
+
+        data = extract_and_parse_json(answer or "")
+        vessels = data.get("vessels") if isinstance(data, dict) else data
+        if not isinstance(vessels, list) or len(vessels) < num_options:
+            return None
+        cast: List[Dict[str, str]] = []
+        used_words: List[set] = []
+        used_cities = set()
+        for entry in vessels[:num_options]:
+            if not isinstance(entry, dict):
+                return None
+            occupation = str(entry.get("occupation") or "").strip()
+            city = str(entry.get("city") or "").strip()
+            if not occupation or not city:
+                return None
+            if occupations:
+                occupation = next((o for o in occupations if norm(o) == norm(occupation)), None)
+                if occupation is None:
+                    return None
+            if cities:
+                city = next((c for c in cities if norm(c) == norm(city)), None)
+                if city is None:
+                    return None
+            words = set(occupation.lower().split())
+            if any(words & used for used in used_words) or city.lower() in used_cities:
+                return None  # a near-copy inside the cast list itself
+            used_words.append(words)
+            used_cities.add(city.lower())
+            cast.append({"occupation": occupation, "city": city})
+        return cast
+
+    @staticmethod
+    def _cast_note(cast: Dict[str, Any]) -> str:
+        """The cast-list lines added to an option's prompt: its own role and the other Vessels' roles."""
+        role = cast["role"]
+        lines = [
+            "**CAST LIST (these Vessels are being made at the same time; they must be clearly different people):**",
+            f"- This Vessel: {role['occupation']} in {role['city']}",
+        ]
+        for other in cast["others"]:
+            lines.append(f"- Another Vessel: {other['occupation']} in {other['city']}")
+        lines.append("- Make this Vessel the role the cast list gives it. Do NOT give it the occupation, "
+                     "a similar occupation, or the city of another Vessel.")
+        return "\n".join(lines)
 
     @staticmethod
     def _option_keys(vessel_data: Dict[str, Any]):
