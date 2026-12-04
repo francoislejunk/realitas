@@ -722,6 +722,16 @@ def start_voice_interpretation(actor, scene_description: str, user_action: str, 
     return parallel_calls.start_in_background(interpret, name="opening-voice-interpreter")
 
 
+def show_opening_scene(scene_text: str) -> str:
+    """Show the Describer's opening scene: the terminal heading and the scene in the story window.
+
+    Returns the text shown, so the start can tell it has been shown (card #398, round 3).
+    """
+    print(f"\n{Color.SCENE}🎬 SCENE DESCRIPTION:{Color.RESET}")
+    display_scene_text(scene_text, leading_newline=False, trailing_newline=False)
+    return scene_text
+
+
 def make_opening_scene_seed(scene_creator, actor):
     """The opening scene seed (start_new_simulation). Its text is what the map is drawn from."""
     with parallel_calls.slot():
@@ -8486,6 +8496,7 @@ def main():
     conductor = None  # Will be initialized after narrator is created
     _initial_memories = None  # New session: the initial memories, written in the background (card #398)
     _opening_interpretation = None  # New session: the opening Inner Voice's interpreter call (card #398)
+    _opening_scene_shown = None  # New session: the opening scene text, once shown early (card #398, round 3)
     
     # Initialize monetary processor
     monetary_processor = EnhancedMonetaryProcessor(tracker_agent=tracker)
@@ -9054,11 +9065,18 @@ def main():
         except Exception:
             # Fallback to simple setting text if framed intro fails
             scene_description = scene_setting
+        # The scene text is final here; the player reads it in the second person.
+        _opening_scene_text = _convert_ua_to_second_person(scene_description, actor.sheet.name)
+        # Faster start (card #398, round 3): the Describer's opening scene is shown now, before
+        # the place is analysed, the map is drawn and the memories are awaited; the opening Inner
+        # Voice still waits for all of those. REALITAS_PARALLEL_START=0 shows it later, as before.
+        if parallel_calls.switch_on():
+            _opening_scene_shown = show_opening_scene(_opening_scene_text)
         # Faster start (card #398): the opening Inner Voice's interpreter call reads only this
         # scene text (as the player will read it), the actor sheet and the goal, not the map,
         # so it runs while the place is built below. The voice call itself waits for the map.
         _opening_interpretation = start_voice_interpretation(
-            actor, _convert_ua_to_second_person(scene_description, actor.sheet.name),
+            actor, _opening_scene_text,
             "waking up", "The simulation begins")
         # Persist scene description back into conductor for future scene seeding
         try:
@@ -9692,8 +9710,9 @@ Location name:"""
     # Display the scene description (already narrative text)
     # Convert any third-person UA references to second person
     scene_description = _convert_ua_to_second_person(scene_description, actor.sheet.name)
-    print(f"\n{Color.SCENE}🎬 SCENE DESCRIPTION:{Color.RESET}")
-    display_scene_text(scene_description, leading_newline=False, trailing_newline=False)
+    if _opening_scene_shown != scene_description:  # not shown early (resumed run, or the switch is off)
+        show_opening_scene(scene_description)
+    _opening_scene_shown = None
 
     # Faster start (card #398): the initial memories, written in the background since the
     # vessel was chosen, are complete before the opening Inner Voice and everything after it.
