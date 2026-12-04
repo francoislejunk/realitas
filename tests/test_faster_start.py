@@ -37,7 +37,7 @@ REPLAY_INPUTS = REPO / "tests" / "fixtures" / "replay" / "inputs.txt"
 SCRATCH_ROOT = REPO / "replay" / "runs" / "_tests"
 FAKE_KEY = "rfl-" + "f4k3" * 12
 SWITCHES = ("REALITAS_PARALLEL_START", "REALITAS_START_CONCURRENCY", "REALITAS_INITIAL_MEMORY_PIECES",
-            "REALITAS_STRICT_GROUNDING")
+            "REALITAS_STRICT_GROUNDING", "REALITAS_MAP_AT_PICK")
 # Like tests/test_replay.py: without openai these tests fail, unless REPLAY_ALLOW_SKIP=1.
 ALLOW_SKIP = os.environ.get("REPLAY_ALLOW_SKIP") == "1"
 WAIT = 10  # seconds a barrier waits before it counts as "the calls did not overlap"
@@ -120,12 +120,12 @@ class Clock:
 
 class ParallelHelperTests(StartCase):
     def test_settings_and_their_defaults(self):
-        self.assertEqual(parallel_calls.START_CONCURRENCY, 4)
+        self.assertEqual(parallel_calls.START_CONCURRENCY, 5)
         self.assertEqual(parallel_calls.CONCURRENCY_ENV, "REALITAS_START_CONCURRENCY")
         self.assertEqual(parallel_calls.PARALLEL_ENV, "REALITAS_PARALLEL_START")
-        self.assertEqual(parallel_calls.start_concurrency(), 4)
+        self.assertEqual(parallel_calls.start_concurrency(), 5)
         self.assertTrue(parallel_calls.switch_on())
-        for value, expected in (("2", 2), ("0", 4), ("-1", 4), ("many", 4)):
+        for value, expected in (("2", 2), ("0", 5), ("-1", 5), ("many", 5)):
             os.environ["REALITAS_START_CONCURRENCY"] = value
             self.assertEqual(parallel_calls.start_concurrency(), expected, value)
         for value in ("0", "false", "OFF", "no"):
@@ -133,6 +133,18 @@ class ParallelHelperTests(StartCase):
             self.assertFalse(parallel_calls.switch_on(), value)
         os.environ["REALITAS_PARALLEL_START"] = "1"
         self.assertTrue(parallel_calls.switch_on())
+
+    def test_map_at_pick_switch(self):
+        self.assertEqual(parallel_calls.MAP_AT_PICK_ENV, "REALITAS_MAP_AT_PICK")
+        self.assertTrue(parallel_calls.map_at_pick())  # on by default
+        os.environ["REALITAS_MAP_AT_PICK"] = "0"
+        self.assertFalse(parallel_calls.map_at_pick())  # the previous order
+        os.environ["REALITAS_MAP_AT_PICK"] = "1"
+        os.environ["REALITAS_PARALLEL_START"] = "0"
+        self.assertFalse(parallel_calls.map_at_pick())  # the kill switch: everything as before #398
+        os.environ.pop("REALITAS_PARALLEL_START")
+        with mock.patch.object(ai_thinking, "run_mode", lambda: "replay"):
+            self.assertFalse(parallel_calls.map_at_pick())  # the replay tool keeps one fixed order
 
     def test_jobs_overlap_and_results_keep_job_order(self):
         barrier = threading.Barrier(3, timeout=WAIT)
@@ -262,12 +274,44 @@ def fake_vessel(option, city):
     return SimpleNamespace(sheet=sheet)
 
 
+ALLOWED_OCCUPATIONS = ["Lamplighter", "Ferryman", "Bookbinder", "Night Lamplighter"]
+ALLOWED_CITIES = ["Vellmar", "Kesh", "Orrin", "Dunmore"]
+CAST = [("Lamplighter", "Vellmar"), ("Ferryman", "Kesh"), ("Bookbinder", "Orrin")]
+
+
+class FakeCastAI:
+    """chat.completions.create() for the cast-list call; answers with ``roles``."""
+
+    def __init__(self, roles=CAST):
+        self.roles = roles
+        self.prompts = []
+        self.models = []
+        self.expected_model = None  # the model of the Vessel calls (set by FakeCreator)
+        self.ended = None
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
+
+    def create(self, **kwargs):
+        self.models.append(kwargs["model"])
+        # The cast-list call uses the same model as the Vessel calls (CreatorAgent.model).
+        assert kwargs["model"] == self.expected_model, (kwargs["model"], self.expected_model)
+        self.prompts.append(kwargs["messages"][0]["content"])
+        content = json.dumps({"vessels": [{"occupation": o, "city": c} for o, c in self.roles]})
+        self.ended = time.monotonic()
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=content), finish_reason="stop")],
+                               usage=None)
+
+
 class FakeCreator:
     """generate_user_actor() for the vessel options; ``cities`` gives each option's city per try."""
 
-    def __init__(self, cities, barrier=None, fail_remakes=()):
+    def __init__(self, cities, barrier=None, fail_remakes=(), client=None):
         self.cities = cities
         self.barrier = barrier
+        self.client = client  # the AI client the cast-list call uses (None: no cast list)
+        # Like CreatorAgent.__init__ (agents/creator_agent.py:29-30): the role model of the Vessel calls.
+        self.model = oc.OpenRouterConfig.get_model_for_role("scene_creation")
+        if client is not None:
+            client.expected_model = self.model
         self.fail_remakes = set(fail_remakes)  # options whose every try after the first fails
         self.clock = Clock()
         self.tries = {}
@@ -290,11 +334,15 @@ class FakeCreator:
 
 
 class CharacterTests(StartCase):
-    def make(self, creator):
+    def make(self, creator, lore_lists=False):
         no_canon = mock.patch.object(vss, "load_generated_cities", lambda: [])
         no_canon.start()
         self.addCleanup(no_canon.stop)
-        return vss.VesselSelectionSystem(creator, self.scratch, rag_system=None)
+        system = vss.VesselSelectionSystem(creator, self.scratch, rag_system=None)
+        if lore_lists:  # the occupations and cities the lore allows
+            system._get_allowed_occupations = lambda: list(ALLOWED_OCCUPATIONS)
+            system._get_allowed_city_names = lambda: list(ALLOWED_CITIES)
+        return system
 
     def assert_shape(self, options):
         for number, option in enumerate(options, 1):
@@ -335,11 +383,78 @@ class CharacterTests(StartCase):
         self.assertEqual([o["actor"].sheet.location for o in options], ["Vellmar", "Vellmar", "Orrin"])
         self.assertEqual(creator.tries, {1: 1, 2: 6, 3: 1})  # the first try, then 5 failed tries to make it again
 
+    def test_a_cast_list_comes_first_and_every_vessel_is_told_the_other_two_roles(self):
+        cast_ai = FakeCastAI()
+        creator = FakeCreator({1: ["Vellmar"], 2: ["Kesh"], 3: ["Orrin"]},
+                              barrier=threading.Barrier(3, timeout=WAIT), client=cast_ai)
+        options = self.make(creator, lore_lists=True).generate_vessel_options(num_options=3)
+        self.assert_shape(options)
+        self.assertEqual(creator.tries, {1: 1, 2: 1, 3: 1})  # no near-copies, so no remakes
+
+        self.assertEqual(len(cast_ai.prompts), 1)  # one short call, before every Vessel call
+        self.assertEqual(cast_ai.models, [creator.model])  # the Vessel calls' model, unchanged
+        starts = creator.clock.of("start")
+        self.assertLessEqual(cast_ai.ended, min(s["at"] for s in starts))
+        for name in ALLOWED_OCCUPATIONS + ALLOWED_CITIES:
+            self.assertIn(f"- {name}", cast_ai.prompts[0])
+        for label in ("Stealth-focused runner", "Social connector", "Tough problem-solver"):
+            self.assertIn(label, cast_ai.prompts[0])
+
+        for start in starts:  # the cast list reaches every Vessel call
+            number = start["option"]
+            occupation, city = CAST[number - 1]
+            self.assertIn("CAST LIST", start["context"])
+            self.assertIn(f"- This Vessel: {occupation} in {city}", start["context"])
+            used = start["context"].split("Already used locations:")[1].splitlines()[0]
+            for other, (other_occupation, other_city) in enumerate(CAST, 1):
+                if other != number:
+                    self.assertIn(f"- Another Vessel: {other_occupation} in {other_city}", start["context"])
+                    self.assertIn(other_city.lower(), used)  # the other roles count as already used
+
+    def test_a_near_copy_of_another_cast_role_is_still_caught(self):
+        # Option 2 first comes back in option 1's city: its own duplicate check makes it again.
+        creator = FakeCreator({1: ["Vellmar"], 2: ["Vellmar", "Kesh"], 3: ["Orrin"]},
+                              barrier=threading.Barrier(3, timeout=WAIT), client=FakeCastAI())
+        options = self.make(creator, lore_lists=True).generate_vessel_options(num_options=3)
+        self.assert_shape(options)
+        self.assertEqual([o["actor"].sheet.location for o in options], ["Vellmar", "Kesh", "Orrin"])
+        self.assertEqual(creator.tries, {1: 1, 2: 2, 3: 1})
+        for start in creator.clock.of("start"):
+            self.assertIn("CAST LIST", start["context"])
+
+    def test_a_near_copy_outside_the_cast_list_is_still_caught_in_option_order(self):
+        # Options 2 and 3 both leave the cast list for the same city: option 3 is made again
+        # one at a time with today's full prompt (the cities really used before it).
+        creator = FakeCreator({1: ["Vellmar"], 2: ["Dunmore"], 3: ["Dunmore", "Orrin"]},
+                              barrier=threading.Barrier(3, timeout=WAIT), client=FakeCastAI())
+        options = self.make(creator, lore_lists=True).generate_vessel_options(num_options=3)
+        self.assert_shape(options)
+        self.assertEqual([o["actor"].sheet.location for o in options], ["Vellmar", "Dunmore", "Orrin"])
+        self.assertEqual(creator.tries, {1: 1, 2: 1, 3: 2})
+        remake = [s for s in creator.clock.of("start") if s["attempt"] == 2][0]
+        self.assertNotIn("CAST LIST", remake["context"])
+        used = remake["context"].split("Already used locations:")[1].splitlines()[0]
+        self.assertIn("vellmar", used)
+        self.assertIn("dunmore", used)
+
+    def test_a_cast_list_with_near_copies_is_not_used(self):
+        cast_ai = FakeCastAI([("Lamplighter", "Vellmar"), ("Night Lamplighter", "Kesh"), ("Bookbinder", "Orrin")])
+        creator = FakeCreator({1: ["Vellmar"], 2: ["Kesh"], 3: ["Orrin"]},
+                              barrier=threading.Barrier(3, timeout=WAIT), client=cast_ai)
+        options = self.make(creator, lore_lists=True).generate_vessel_options(num_options=3)
+        self.assert_shape(options)
+        self.assertEqual(len(cast_ai.prompts), 1)
+        for start in creator.clock.of("start"):
+            self.assertNotIn("CAST LIST", start["context"])
+            self.assertIn("Already used locations: None yet", start["context"])
+
     def test_kill_switch_makes_them_one_after_another_as_before(self):
         os.environ["REALITAS_PARALLEL_START"] = "0"
-        creator = FakeCreator({1: ["Vellmar"], 2: ["Kesh"], 3: ["Orrin"]})
-        options = self.make(creator).generate_vessel_options(num_options=3)
+        cast_ai = FakeCastAI()
+        creator = FakeCreator({1: ["Vellmar"], 2: ["Kesh"], 3: ["Orrin"]}, client=cast_ai)
+        options = self.make(creator, lore_lists=True).generate_vessel_options(num_options=3)
         self.assert_shape(options)
+        self.assertEqual(cast_ai.prompts, [])  # no cast list, as before card #398
         starts, ends = creator.clock.of("start"), creator.clock.of("end")
         self.assertEqual([s["option"] for s in starts], [1, 2, 3])
         for before, after in zip(ends, starts[1:]):
@@ -630,7 +745,7 @@ class OpeningOrderTests(unittest.TestCase):
         for node in ast.walk(self.main):
             if (isinstance(node, ast.If) and isinstance(node.test, ast.UnaryOp)
                     and getattr(node.test.operand, "id", None) == "resuming_session"
-                    and any(isinstance(n, ast.Call) and _call_name(n) == "start_new_simulation" for n in ast.walk(node))):
+                    and any(isinstance(n, ast.Call) and _call_name(n) == "make_opening_scene_seed" for n in ast.walk(node))):
                 return node
         raise AssertionError("the new-session opening block was not found in main()")
 
@@ -654,7 +769,7 @@ class OpeningOrderTests(unittest.TestCase):
         memories = next(n.lineno for n in ast.walk(self.main) if isinstance(n, ast.Call)
                         and _call_name(n) == "start_in_background"
                         and "create_memories_for_actor" in ast.unparse(n))
-        seed = self.first_line(block, "start_new_simulation")
+        seed = self.first_line(block, "make_opening_scene_seed")
         interpreter = self.first_line(block, "start_voice_interpretation")
         draw_map = self.first_line(block, "sync_from_spatial_context")
         memories_done = next(n.lineno for n in ast.walk(self.main) if isinstance(n, ast.Call)
@@ -671,6 +786,73 @@ class OpeningOrderTests(unittest.TestCase):
         # The rest spot is chosen from the drawn map right after it is drawn, before the voice.
         rest_spot = next(n.lineno for n in ast.walk(block) if isinstance(n, ast.Constant) and n.value == "straw")
         self.assertLess(draw_map, rest_spot)
+
+    def early_seed_start(self):
+        """The If that starts the opening scene seed in the background, and the start call in it."""
+        for node in ast.walk(self.main):
+            if isinstance(node, ast.If) and "map_at_pick" in ast.unparse(node.test):
+                for call in ast.walk(node):
+                    if (isinstance(call, ast.Call) and _call_name(call) == "start_in_background"
+                            and "make_opening_scene_seed" in ast.unparse(call)):
+                        return node, call
+        raise AssertionError("the map work is not started behind parallel_calls.map_at_pick() in main()")
+
+    def test_map_work_starts_in_the_background_right_after_the_pick(self):
+        guard, early = self.early_seed_start()
+        self.assertIn("not resuming_session", ast.unparse(guard.test))
+        pick = self.first_line(self.main, "prepare_memories_for_actor")  # just after the Vessel pick
+        ready_for_it = [self.first_line(self.main, "reset_context_manager"), self.first_line(self.main, "_autostart_pmap")]
+        set_up = [self.first_line(self.main, name) for name in
+                  ("initialize_nua_memory_system", "get_spatial_manager", "initialize_master_time_coordinator",
+                   "initialize_save_coordinator", "init_new_voice_systems", "init_immersion_systems")]
+        self.assertLess(pick, early.lineno)
+        self.assertLess(max(ready_for_it), early.lineno)  # context reset and map window are ready
+        self.assertLess(early.lineno, min(set_up))  # before the rest of the start is set up
+
+        # The map is drawn from that seed: its result is awaited, then the map is drawn and the strip
+        # filled (sync_from_spatial_context sends the map state), all before the opening Inner Voice.
+        block = self.new_session_block()
+        awaited = next(n.lineno for n in ast.walk(block) if isinstance(n, ast.Call)
+                       and _call_name(n) == "wait" and "_opening_seed" in ast.unparse(n.func))
+        draw_map = self.first_line(block, "sync_from_spatial_context")
+        self.assertLess(awaited, draw_map)
+        self.assertLess(draw_map, self.opening_voice_call().lineno)
+
+        seed = _function(self.tree, "make_opening_scene_seed")
+        self.assertIn("start_new_simulation", _identifiers(seed))  # the same seed call as before
+
+    def test_scene_creator_and_sheet_are_set_before_the_background_seed_starts(self):
+        _, early = self.early_seed_start()
+        assigned = []
+        for node in ast.walk(self.main):
+            if isinstance(node, ast.Assign):
+                targets = node.targets
+            elif isinstance(node, (ast.AugAssign, ast.AnnAssign)):
+                targets = [node.target]
+            else:
+                continue
+            for target in targets:
+                if isinstance(target, ast.Attribute):
+                    text = ast.unparse(target)
+                    if text.startswith("scene_creator.") or text.startswith("actor.sheet."):
+                        assigned.append((target.lineno, text))
+        names = {text for _, text in assigned}
+        self.assertIn("scene_creator.narrative_context_manager", names)
+        self.assertIn("actor.sheet.survival", names)
+        self.assertEqual([(line, text) for line, text in assigned if line > early.lineno], [])
+
+    def test_map_switch_off_keeps_the_previous_order(self):
+        # With REALITAS_MAP_AT_PICK=0 nothing is started early (parallel_calls.map_at_pick() is False,
+        # see ParallelHelperTests): the seed is made where it always was, after the start's set-up.
+        block = self.new_session_block()
+        choice = next(n for n in ast.walk(block) if isinstance(n, ast.If)
+                      and ast.unparse(n.test) == "_opening_seed is not None")
+        inline = [n for stmt in choice.orelse for n in ast.walk(stmt)
+                  if isinstance(n, ast.Call) and _call_name(n) == "make_opening_scene_seed"]
+        self.assertEqual(len(inline), 1)
+        self.assertGreater(inline[0].lineno, self.first_line(self.main, "init_immersion_systems"))
+        _, early = self.early_seed_start()
+        self.assertEqual(_call_name(early.args[0].body), "make_opening_scene_seed")
 
     def test_memory_prompts_are_built_before_the_background_job_starts(self):
         start = next(n for n in ast.walk(self.main) if isinstance(n, ast.Call)
@@ -710,6 +892,74 @@ class OpeningOrderTests(unittest.TestCase):
         self.assertEqual(len(prompts), 1, "waking up must reach the interpreter's AI call")
         facts.assert_not_called()
         self.assertNotIn("Straw Pallet", prompts[0])
+
+
+class BlockingSeedCreator:
+    """A scene_creator whose opening scene seed waits until the test releases it."""
+
+    SEED = {"scene_elements": {"setting": "Your eyes open under a low roof."}}
+
+    def __init__(self):
+        self.release = threading.Event()
+        self.threads = []
+
+    def start_new_simulation(self, actor):
+        self.threads.append(threading.current_thread().name)
+        if not self.release.wait(WAIT):
+            raise AssertionError("the seed was never released")
+        return self.SEED
+
+
+class SeedAtPickRuntimeTests(StartCase):
+    """main()'s own statements for idea 2, compiled from MAIN/redesigned_main.py and run with fakes."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tree = ast.parse(MAIN_FILE.read_text(encoding="utf-8"))
+        main = _function(cls.tree, "main")
+        cls.seed_function = _function(cls.tree, "make_opening_scene_seed")
+        cls.guard = next(node for node in ast.walk(main) if isinstance(node, ast.If)
+                         and "map_at_pick" in ast.unparse(node.test))
+        cls.choice = next(node for node in ast.walk(main) if isinstance(node, ast.If)
+                          and ast.unparse(node.test) == "_opening_seed is not None")
+
+    def run_statements(self, nodes, namespace):
+        exec(compile(ast.Module(body=list(nodes), type_ignores=[]), str(MAIN_FILE), "exec"), namespace)
+
+    def namespace(self, creator):
+        namespace = {"parallel_calls": parallel_calls, "scene_creator": creator,
+                     "actor": SimpleNamespace(sheet=SimpleNamespace(name=ACTOR)),
+                     "resuming_session": False, "_opening_seed": None}
+        self.run_statements([self.seed_function], namespace)
+        return namespace
+
+    def test_switch_on_the_seed_runs_in_the_background_while_set_up_continues(self):
+        creator = BlockingSeedCreator()
+        namespace = self.namespace(creator)
+        self.run_statements([self.guard], namespace)  # the start at the pick
+        seed = namespace["_opening_seed"]
+        self.assertIsNotNone(seed)
+        self.assertTrue(seed.in_background)
+        # main() is back and goes on with the set-up while the seed is still being made.
+        self.assertFalse(seed.done())
+        creator.release.set()
+        self.run_statements([self.choice], namespace)  # the opening block takes the seed
+        self.assertEqual(namespace["scene_data"], BlockingSeedCreator.SEED)
+        self.assertIsNone(namespace["_opening_seed"])
+        self.assertEqual(len(creator.threads), 1)
+        self.assertNotEqual(creator.threads[0], threading.current_thread().name)
+
+    def test_switch_off_the_seed_runs_in_place_as_before(self):
+        os.environ["REALITAS_MAP_AT_PICK"] = "0"
+        creator = BlockingSeedCreator()
+        creator.release.set()
+        namespace = self.namespace(creator)
+        self.run_statements([self.guard], namespace)  # nothing starts at the pick
+        self.assertIsNone(namespace["_opening_seed"])
+        self.assertEqual(creator.threads, [])
+        self.run_statements([self.choice], namespace)  # made here, in place, on this thread
+        self.assertEqual(namespace["scene_data"], BlockingSeedCreator.SEED)
+        self.assertEqual(creator.threads, [threading.current_thread().name])
 
 
 # -- thinking settings and the private thinking log ------------------------------------------------
