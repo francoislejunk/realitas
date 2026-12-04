@@ -15,6 +15,7 @@ from actors import UserActor
 from actor_sheet import ActorSheet, SFactors, SFactorType, Item, StatusType
 
 from worldbuilding_helpers import load_generated_cities, register_generated_city
+import parallel_calls
 
 # Import internal voice creator for initial memory generation
 try:
@@ -61,17 +62,15 @@ class VesselSelectionSystem:
             return []
 
     def _meets_archetype(self, actor: UserActor, archetype_label: str) -> bool:
+        return (self._archetype_s_factors_ok(actor, archetype_label)
+                and self._archetype_skills_ok(actor, archetype_label))
+
+    def _archetype_s_factors_ok(self, actor: UserActor, archetype_label: str) -> bool:
+        """The S-Factor part of _meets_archetype."""
         try:
             sf = actor.sheet.s_factors
-            skills = dict(getattr(actor.sheet, 'skills', {}) or {})
         except Exception:
             return False
-
-        def _skill_level(name: str) -> int:
-            try:
-                return int(skills.get(name, 0) or 0)
-            except Exception:
-                return 0
 
         def _sf_int(t: SFactorType) -> int:
             try:
@@ -91,25 +90,32 @@ class VesselSelectionSystem:
 
         label = (archetype_label or '').strip().lower()
         if 'stealth' in label:
-            if shadow < 4 or swift < 3 or soc > 2:
-                return False
-            if max(_skill_level('Stealth'), _skill_level('Perception'), _skill_level('Investigation')) < 2:
-                return False
-            return True
-
+            return not (shadow < 4 or swift < 3 or soc > 2)
         if 'social' in label:
-            if soc < 4 or shadow > 2:
-                return False
-            if max(_skill_level('Barter'), _skill_level('Perception')) < 2:
-                return False
-            return True
-
+            return not (soc < 4 or shadow > 2)
         # Tough / problem-solver
-        if sturdy < 4 and smarts < 4:
+        return not (sturdy < 4 and smarts < 4)
+
+    def _archetype_skills_ok(self, actor: UserActor, archetype_label: str) -> bool:
+        """The skills part of _meets_archetype."""
+        try:
+            skills = dict(getattr(actor.sheet, 'skills', {}) or {})
+        except Exception:
             return False
-        if max(_skill_level('Endurance'), _skill_level('Crafting'), _skill_level('Investigation')) < 2:
-            return False
-        return True
+
+        def _skill_level(name: str) -> int:
+            try:
+                return int(skills.get(name, 0) or 0)
+            except Exception:
+                return 0
+
+        label = (archetype_label or '').strip().lower()
+        if 'stealth' in label:
+            return max(_skill_level('Stealth'), _skill_level('Perception'), _skill_level('Investigation')) >= 2
+        if 'social' in label:
+            return max(_skill_level('Barter'), _skill_level('Perception')) >= 2
+        # Tough / problem-solver
+        return max(_skill_level('Endurance'), _skill_level('Crafting'), _skill_level('Investigation')) >= 2
 
     def _get_allowed_occupations(self) -> List[str]:
         if not self.rag_system:
@@ -576,7 +582,17 @@ class VesselSelectionSystem:
                     try:
                         archetype = archetype_specs[i % len(archetype_specs)]
                         if not self._meets_archetype(character_actor, archetype.get('label', '')):
-                            if retry < max_retries_per_option - 1:
+                            # Faster start (card #398, round 3): when only the S-Factors miss the archetype
+                            # (the skills fit), keep this Vessel (its cast-list occupation and city, name and
+                            # profile) and make just its S-Factors again, aimed at the archetype's targets.
+                            # A skills miss, or aimed S-Factors that still miss, makes the Vessel again as before.
+                            aimed = None
+                            if (parallel_calls.switch_on()
+                                    and self._archetype_skills_ok(character_actor, archetype.get('label', ''))):
+                                aimed = self._aim_s_factors_at_archetype(character_actor, archetype)
+                            if aimed is not None:
+                                character_actor = aimed
+                            elif retry < max_retries_per_option - 1:
                                 self.logger.info(
                                     f"Vessel {i+1} does not meet archetype '{archetype.get('label', '')}'. Retrying..."
                                 )
@@ -694,8 +710,6 @@ class VesselSelectionSystem:
             self.logger.warning(f"Failed to generate character option {i+1} after {max_retries_per_option} attempts")
             return None
 
-        import parallel_calls
-
         if not parallel_calls.switch_on():
             # REALITAS_PARALLEL_START=0: one option after another, each seeing the ones before it.
             for i in range(num_options):
@@ -763,7 +777,6 @@ class VesselSelectionSystem:
             return None
         try:
             from openrouter_config import OpenRouterConfig, RetryConfig, robust_llm_call
-            import parallel_calls
 
             lines = []
             for i in range(num_options):
@@ -848,6 +861,118 @@ Respond with ONLY a JSON object, the Vessels in the order above:
             used_cities.add(city.lower())
             cast.append({"occupation": occupation, "city": city})
         return cast
+
+    def _aim_s_factors_at_archetype(self, actor: UserActor, archetype: Dict[str, str]) -> Optional[UserActor]:
+        """Round 3 of card #398: one call for S-Factors aimed at the archetype's targets.
+
+        Returns the same Vessel with only those S-Factors, if they are valid (15 points,
+        each 1-5) and meet the archetype; otherwise None (the Vessel is then made again).
+        """
+        client = getattr(self.creator_agent, 'client', None)
+        if client is None:
+            return None
+        label = archetype.get('label', '')
+        try:
+            from openrouter_config import OpenRouterConfig, RetryConfig, robust_llm_call
+
+            sheet = actor.sheet
+            prompt = f"""You are a character designer for a reality simulation. Set the S-Factors of this Vessel (a person the User may choose to live as) so that they fit the archetype the Vessel was made for.
+
+Character Profile:
+- Name: {getattr(sheet, 'name', 'Unknown')}
+- Occupation: {getattr(sheet, 'occupation', 'Unknown')}
+- Personality: {getattr(sheet, 'personality_traits', {})}
+- Goals: {getattr(sheet, 'goals', []) or []}
+- Skills: {dict(getattr(sheet, 'skills', {}) or {})}
+
+**ARCHETYPE (the S-Factors MUST meet these targets):**
+- Archetype: {label}
+{archetype.get('requirements', '')}
+
+**MANDATORY S-FACTOR RULES - FOLLOW EXACTLY:**
+1. **TOTAL POINTS: Must equal exactly 15 points across all five S-Factors**
+2. **RANGE: Each S-Factor must be between 1-5 (no zeros allowed)**
+
+S-Factor Meanings:
+- Swiftness: Speed, agility, reflexes, dexterity
+- Sociability: Charisma, leadership, social skills, influence
+- Sturdiness: Physical strength, endurance, health, resilience
+- Smarts: Intelligence, knowledge, reasoning, problem-solving
+- Shadow: Stealth, cunning, deception, subterfuge
+
+Respond with ONLY a valid JSON object with the keys swiftness, sociability, sturdiness, smarts and shadow. Double-check your math and the archetype targets before responding."""
+            model = getattr(self.creator_agent, 'model', None) or OpenRouterConfig.get_model_for_role("scene_creation")
+            # No parallel_calls.slot() here: this runs inside a counted run_together job, and a second slot could deadlock.
+            answer = robust_llm_call(
+                client=client,
+                messages=[{"role": "user", "content": prompt}],
+                model=model,
+                temperature=0.2,
+                max_tokens=300,
+                max_retries=RetryConfig.QUICK_MAX_RETRIES,
+                call_name="VESSEL_ARCHETYPE_S_FACTORS"
+            )
+            values = self._read_s_factors(answer)
+            if values is None:
+                return None
+            aimed = self._with_s_factors(actor, values)
+        except Exception as e:
+            self.logger.warning(f"Archetype-aimed S-Factors failed: {e}")
+            return None
+        if not self._meets_archetype(aimed, label):
+            return None
+        self.logger.info(f"Vessel kept; S-Factors made again for archetype '{label}': {values}")
+        return aimed
+
+    @staticmethod
+    def _read_s_factors(answer: Optional[str]) -> Optional[Dict[str, int]]:
+        """Five S-Factors of 1-5 adding up to 15, from the answer; None if it has none."""
+        from json_utils import extract_and_parse_json
+
+        data = extract_and_parse_json(answer or "")
+        if not isinstance(data, dict):
+            return None
+        values: Dict[str, int] = {}
+        for factor in SFactorType:
+            key = factor.name.lower()
+            try:
+                value = int(data.get(key))
+            except (TypeError, ValueError):
+                return None
+            if not 1 <= value <= 5:
+                return None
+            values[key] = value
+        return values if sum(values.values()) == 15 else None
+
+    @staticmethod
+    def _with_s_factors(actor: UserActor, values: Dict[str, int]) -> UserActor:
+        """The same Vessel with other S-Factors: its sheet built again exactly as the creator builds it.
+
+        Everything the creator put on the sheet is kept (name, age, occupation, faction, skills,
+        endowments, personality, goals, inventory, city, year, shown endowments); only the
+        S-Factors change, so anything the sheet works out from them is worked out again.
+        """
+        old = actor.sheet
+        sheet = ActorSheet(
+            name=old.name,
+            age=int(getattr(old, 'age', 25) or 25),
+            occupation=getattr(old, 'occupation', 'Traveler'),
+            faction=getattr(old, 'faction', 'None'),
+            s_factors=SFactors(**values),
+            skills=dict(getattr(old, 'skills', {}) or {}),
+            endowments=dict(getattr(old, 'endowments', {}) or {}),
+            personality_traits=getattr(old, 'personality_traits', {}) or {},
+            goals=list(getattr(old, 'goals', []) or []),
+            inventory=list(getattr(old, 'inventory', []) or []),
+            initial_money=None,
+            location=getattr(old, 'location', 'Unknown'),
+            is_user_actor=True,
+            simulation_year=getattr(old, 'simulation_year', None),
+        )
+        revealed = getattr(old, 'revealed_endowments', None)
+        if revealed:
+            sheet.revealed_endowments = set(revealed)
+        return UserActor(sheet)
 
     @staticmethod
     def _cast_note(cast: Dict[str, Any]) -> str:

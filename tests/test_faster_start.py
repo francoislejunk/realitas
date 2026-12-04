@@ -264,37 +264,77 @@ class FakeSFactors:
         return self.values[factor.name.lower()]
 
 
-def fake_vessel(option, city):
-    s_factors, skills = ARCHETYPES[option]
+# Non-default values for every sheet field _with_s_factors keeps (round 4); name, occupation and
+# location come from fake_vessel (Vessel N, its cast occupation, its city).
+FULL_SHEET = {
+    "age": 37,
+    "faction": "Lamp Guild",
+    "skills": {"Stealth": 3, "Perception": 2},
+    "endowments": {"Ember Sight": 1},
+    "personality_traits": {"internal": "watchful and patient", "external": "quiet, dry humour"},
+    "goals": ["Find the drowned archive", "Pay off the lamp debt"],
+    "simulation_year": 1897,
+    "revealed_endowments": {"Ember Sight"},
+}
+KEPT_FIELDS = ("name", "age", "occupation", "faction", "skills", "endowments", "personality_traits", "goals",
+               "location", "simulation_year", "revealed_endowments")
+
+
+def fake_vessel(option, city, s_factors=None, skills=None, faction="None", full=False):
+    archetype_s_factors, archetype_skills = ARCHETYPES[option]
     sheet = SimpleNamespace(
-        name=f"Vessel {option}", occupation=OCCUPATIONS[option], location=city, faction="None",
-        s_factors=FakeSFactors(s_factors), skills=dict(skills),
+        name=f"Vessel {option}", occupation=OCCUPATIONS[option], location=city, faction=faction,
+        s_factors=FakeSFactors(s_factors or archetype_s_factors),
+        skills=dict(archetype_skills if skills is None else skills),
         statuses={status: SimpleNamespace(value=3) for status in (StatusType.STAMINA, StatusType.SPIRIT, StatusType.SUPPLY)},
     )
+    if full:
+        for field, value in FULL_SHEET.items():
+            setattr(sheet, field, value.copy() if hasattr(value, "copy") else value)
+        sheet.inventory = [vss.Item("Brass Lamp", "An old brass lamp that never quite goes out", 2),
+                           vss.Item("Ledger", "A water-stained ledger of debts", 1)]
     return SimpleNamespace(sheet=sheet)
 
 
 ALLOWED_OCCUPATIONS = ["Lamplighter", "Ferryman", "Bookbinder", "Night Lamplighter"]
 ALLOWED_CITIES = ["Vellmar", "Kesh", "Orrin", "Dunmore"]
 CAST = [("Lamplighter", "Vellmar"), ("Ferryman", "Kesh"), ("Bookbinder", "Orrin")]
+# Balanced S-Factors that ignore the archetype, like the live answers (round 3): stealth needs shadow >= 4.
+BALANCED = {"swiftness": 4, "sociability": 2, "sturdiness": 3, "smarts": 3, "shadow": 3}
+STEALTHY = {"swiftness": 4, "sociability": 1, "sturdiness": 3, "smarts": 2, "shadow": 5}  # 15 points, meets it
+AIMED_PROMPT_MARK = "**ARCHETYPE (the S-Factors MUST meet these targets):**"
 
 
 class FakeCastAI:
-    """chat.completions.create() for the cast-list call; answers with ``roles``."""
+    """chat.completions.create() for the cast-list call (answers ``roles``) and the
+    archetype-aimed S-Factor calls (answer ``aimed``)."""
 
-    def __init__(self, roles=CAST):
+    def __init__(self, roles=CAST, aimed=STEALTHY):
         self.roles = roles
-        self.prompts = []
+        self.aimed = aimed
+        self.prompts = []  # cast-list prompts
+        self.s_factor_prompts = []  # archetype-aimed S-Factor prompts
+        self.calls = []  # every call: its kind, the client object it reached and its model
         self.models = []
         self.expected_model = None  # the model of the Vessel calls (set by FakeCreator)
         self.ended = None
+        self.lock = threading.Lock()
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
 
     def create(self, **kwargs):
-        self.models.append(kwargs["model"])
+        prompt = kwargs["messages"][0]["content"]
+        kind = "VESSEL_ARCHETYPE_S_FACTORS" if AIMED_PROMPT_MARK in prompt else "VESSEL_CAST_LIST"
+        with self.lock:
+            self.models.append(kwargs["model"])
+            self.calls.append({"kind": kind, "client": self, "model": kwargs["model"]})
         # The cast-list call uses the same model as the Vessel calls (CreatorAgent.model).
         assert kwargs["model"] == self.expected_model, (kwargs["model"], self.expected_model)
-        self.prompts.append(kwargs["messages"][0]["content"])
+        if AIMED_PROMPT_MARK in prompt:
+            with self.lock:
+                self.s_factor_prompts.append(prompt)
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps(self.aimed)),
+                                                            finish_reason="stop")], usage=None)
+        self.prompts.append(prompt)
         content = json.dumps({"vessels": [{"occupation": o, "city": c} for o, c in self.roles]})
         self.ended = time.monotonic()
         return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=content), finish_reason="stop")],
@@ -304,10 +344,18 @@ class FakeCastAI:
 class FakeCreator:
     """generate_user_actor() for the vessel options; ``cities`` gives each option's city per try."""
 
-    def __init__(self, cities, barrier=None, fail_remakes=(), client=None):
+    def __init__(self, cities, barrier=None, fail_remakes=(), client=None, miss_archetype=(), miss_skills=(),
+                 factions=None, faction_list=None, full_sheet=()):
+        self.full_sheet = set(full_sheet)  # options whose sheets have every kept field set (FULL_SHEET)
+        self.made = {}  # option -> the Vessels made for it, in order
         self.cities = cities
         self.barrier = barrier
         self.client = client  # the AI client the cast-list call uses (None: no cast list)
+        self.miss_archetype = set(miss_archetype)  # options whose first try has BALANCED S-Factors
+        self.miss_skills = set(miss_skills)  # options whose first try has none of the archetype's skills
+        self.factions = factions or {}  # option -> faction per try (default "None")
+        if faction_list is not None:  # like CreatorAgent._get_explicit_faction_whitelist
+            self._get_explicit_faction_whitelist = lambda kind: list(faction_list)
         # Like CreatorAgent.__init__ (agents/creator_agent.py:29-30): the role model of the Vessel calls.
         self.model = oc.OpenRouterConfig.get_model_for_role("scene_creation")
         if client is not None:
@@ -329,8 +377,17 @@ class FakeCreator:
             self.barrier.wait()  # the first tries of all options must be running together
         time.sleep(0.02)
         city = self.cities[option][min(attempt, len(self.cities[option])) - 1]
+        factions = self.factions.get(option, ["None"])
+        faction = factions[min(attempt, len(factions)) - 1]
+        first = attempt == 1
         self.clock.note("end", option=option, attempt=attempt)
-        return fake_vessel(option, city)
+        vessel = fake_vessel(option, city,
+                             s_factors=BALANCED if first and option in self.miss_archetype else None,
+                             skills={} if first and option in self.miss_skills else None,
+                             faction=faction, full=option in self.full_sheet)
+        with self.lock:
+            self.made.setdefault(option, []).append(vessel)
+        return vessel
 
 
 class CharacterTests(StartCase):
@@ -447,6 +504,104 @@ class CharacterTests(StartCase):
         for start in creator.clock.of("start"):
             self.assertNotIn("CAST LIST", start["context"])
             self.assertIn("Already used locations: None yet", start["context"])
+
+    def test_an_archetype_miss_makes_only_the_s_factors_again(self):
+        cast_ai = FakeCastAI()
+        creator = FakeCreator({1: ["Vellmar"], 2: ["Kesh"], 3: ["Orrin"]}, barrier=threading.Barrier(3, timeout=WAIT),
+                              client=cast_ai, miss_archetype={1}, full_sheet={1})
+        system = self.make(creator, lore_lists=True)
+        self.addCleanup(vss.ActorSheet.clear_registry)  # the kept Vessel's sheet is a real ActorSheet
+
+        calls = []  # every AI call the Vessel code makes through robust_llm_call
+        real_call = oc.robust_llm_call
+
+        def recording_call(*args, **kwargs):
+            calls.append({"call_name": kwargs.get("call_name"), "client": kwargs.get("client"),
+                          "model": kwargs.get("model")})
+            return real_call(*args, **kwargs)
+
+        with mock.patch.object(oc, "robust_llm_call", recording_call):
+            options = system.generate_vessel_options(num_options=3)
+        self.assert_shape(options)
+        self.assertEqual(creator.tries, {1: 1, 2: 1, 3: 1})  # zero extra profile calls
+        self.assertEqual(len(cast_ai.s_factor_prompts), 1)  # one archetype-aimed S-Factor call
+        prompt = cast_ai.s_factor_prompts[0]
+        self.assertIn("Stealth-focused runner", prompt)
+        self.assertIn("Shadow >= 4", prompt)
+        self.assertIn("Lamplighter", prompt)
+        self.assertEqual(cast_ai.models, [creator.model, creator.model])  # same model as the Vessel calls
+
+        # The aimed S-Factor call uses the very same client object and model as the cast-list call.
+        cast_calls = [c for c in calls if c["call_name"] == "VESSEL_CAST_LIST"]
+        aimed_calls = [c for c in calls if c["call_name"] == "VESSEL_ARCHETYPE_S_FACTORS"]
+        self.assertEqual((len(cast_calls), len(aimed_calls)), (1, 1))
+        self.assertIs(cast_calls[0]["client"], creator.client)
+        self.assertIs(aimed_calls[0]["client"], cast_calls[0]["client"])
+        self.assertEqual(aimed_calls[0]["model"], cast_calls[0]["model"])
+        reached = {c["kind"]: c for c in cast_ai.calls}  # and both reached that one fake AI
+        self.assertIs(reached["VESSEL_ARCHETYPE_S_FACTORS"]["client"], reached["VESSEL_CAST_LIST"]["client"])
+        self.assertEqual(reached["VESSEL_ARCHETYPE_S_FACTORS"]["model"], reached["VESSEL_CAST_LIST"]["model"])
+
+        first = options[0]["actor"]
+        self.assertTrue(system._meets_archetype(first, "Stealth-focused runner"))  # archetype now met
+        self.assertEqual(options[0]["s_factors"], {name.upper(): value for name, value in STEALTHY.items()})
+
+        # Only the S-Factors changed: every field the remake keeps is equal to the first try's.
+        before, after = creator.made[1][0].sheet, first.sheet
+        self.assertIsNot(after, before)
+        for field in KEPT_FIELDS:
+            self.assertEqual(getattr(after, field), getattr(before, field), field)
+        self.assertEqual([(item.name, item.description, item.supplement_bonus) for item in after.inventory],
+                         [(item.name, item.description, item.supplement_bonus) for item in before.inventory])
+        old_factors = {factor.name.lower(): before.s_factors.get_factor(factor) for factor in SFactorType}
+        new_factors = {factor.name.lower(): after.s_factors.get_factor(factor) for factor in SFactorType}
+        self.assertEqual((old_factors, new_factors), (BALANCED, STEALTHY))
+        # The fields were not left at their defaults, so the equalities above mean something.
+        self.assertEqual((after.name, after.occupation, after.location), ("Vessel 1", "Lamplighter", "Vellmar"))
+        for field, value in FULL_SHEET.items():
+            self.assertEqual(getattr(after, field), value, field)
+
+    def test_aimed_s_factors_that_still_miss_make_the_vessel_again(self):
+        cast_ai = FakeCastAI(aimed=BALANCED)
+        creator = FakeCreator({1: ["Vellmar"], 2: ["Kesh"], 3: ["Orrin"]}, barrier=threading.Barrier(3, timeout=WAIT),
+                              client=cast_ai, miss_archetype={1})
+        self.addCleanup(vss.ActorSheet.clear_registry)
+        options = self.make(creator, lore_lists=True).generate_vessel_options(num_options=3)
+        self.assert_shape(options)
+        self.assertEqual(creator.tries, {1: 2, 2: 1, 3: 1})
+        self.assertEqual(len(cast_ai.s_factor_prompts), 1)
+
+    def test_a_skills_miss_makes_the_vessel_again_as_before(self):
+        # New S-Factors cannot fix missing skills: the whole Vessel is made again, as today.
+        cast_ai = FakeCastAI()
+        creator = FakeCreator({1: ["Vellmar"], 2: ["Kesh"], 3: ["Orrin"]}, barrier=threading.Barrier(3, timeout=WAIT),
+                              client=cast_ai, miss_skills={1})
+        options = self.make(creator, lore_lists=True).generate_vessel_options(num_options=3)
+        self.assert_shape(options)
+        self.assertEqual(creator.tries, {1: 2, 2: 1, 3: 1})
+        self.assertEqual(cast_ai.s_factor_prompts, [])
+
+    def test_kill_switch_makes_the_vessel_again_for_an_archetype_miss_as_before(self):
+        os.environ["REALITAS_PARALLEL_START"] = "0"
+        cast_ai = FakeCastAI()
+        creator = FakeCreator({1: ["Vellmar"], 2: ["Kesh"], 3: ["Orrin"]}, client=cast_ai, miss_archetype={1})
+        options = self.make(creator, lore_lists=True).generate_vessel_options(num_options=3)
+        self.assert_shape(options)
+        self.assertEqual(creator.tries, {1: 2, 2: 1, 3: 1})
+        self.assertEqual((cast_ai.prompts, cast_ai.s_factor_prompts), ([], []))
+
+    def test_faction_and_city_lore_remakes_still_work_as_today(self):
+        creator = FakeCreator({1: ["Vellmar"], 2: ["London", "Kesh"], 3: ["Orrin"]},
+                              barrier=threading.Barrier(3, timeout=WAIT), client=FakeCastAI(),
+                              factions={1: ["None", "Lamp Guild"], 2: ["Lamp Guild"], 3: ["Lamp Guild"]},
+                              faction_list=["Lamp Guild"])
+        options = self.make(creator, lore_lists=True).generate_vessel_options(num_options=3)
+        self.assert_shape(options)
+        # Option 1: wrong faction first (every option must be the one allowed faction) -> made again.
+        # Option 2: a city the lore does not know first -> made again.
+        self.assertEqual(creator.tries, {1: 2, 2: 2, 3: 1})
+        self.assertEqual([o["actor"].sheet.faction for o in options], ["Lamp Guild"] * 3)
+        self.assertEqual([o["actor"].sheet.location for o in options], ["Vellmar", "Kesh", "Orrin"])
 
     def test_kill_switch_makes_them_one_after_another_as_before(self):
         os.environ["REALITAS_PARALLEL_START"] = "0"
@@ -841,6 +996,30 @@ class OpeningOrderTests(unittest.TestCase):
         self.assertIn("actor.sheet.survival", names)
         self.assertEqual([(line, text) for line, text in assigned if line > early.lineno], [])
 
+    def test_opening_scene_is_shown_before_the_map_and_the_memories_wait(self):
+        block = self.new_session_block()
+        early = next(n for n in ast.walk(block) if isinstance(n, ast.If)
+                     and ast.unparse(n.test) == "parallel_calls.switch_on()"
+                     and "show_opening_scene" in ast.unparse(n))
+        text = next(n for n in ast.walk(block) if isinstance(n, ast.Assign)
+                    and getattr(n.targets[0], "id", None) == "_opening_scene_text")
+        # The text shown early is today's shown text: the final scene text in the second person.
+        self.assertEqual(ast.unparse(text.value), "_convert_ua_to_second_person(scene_description, actor.sheet.name)")
+        self.assertLess(text.lineno, early.lineno)
+        for later in ("analyze_scene_for_spatial", "sync_from_spatial_context"):  # the place and the map
+            lines = [n.lineno for n in ast.walk(block) if isinstance(n, ast.Call) and _call_name(n) == later]
+            self.assertTrue(lines, later)
+            self.assertLess(early.lineno, min(lines), later)
+        memories_done = next(n.lineno for n in ast.walk(self.main) if isinstance(n, ast.Call)
+                             and _call_name(n) == "wait" and "_initial_memories" in ast.unparse(n.func))
+        self.assertLess(early.lineno, memories_done)
+        # The old place shows it only if it was not shown early; the Inner Voice still comes after both.
+        late = next(n for n in self.main.body if isinstance(n, ast.If)
+                    and ast.unparse(n.test) == "_opening_scene_shown != scene_description")
+        self.assertIn("show_opening_scene", ast.unparse(late))
+        self.assertLess(late.lineno, memories_done)
+        self.assertLess(memories_done, self.opening_voice_call().lineno)
+
     def test_map_switch_off_keeps_the_previous_order(self):
         # With REALITAS_MAP_AT_PICK=0 nothing is started early (parallel_calls.map_at_pick() is False,
         # see ParallelHelperTests): the seed is made where it always was, after the start's set-up.
@@ -960,6 +1139,86 @@ class SeedAtPickRuntimeTests(StartCase):
         self.run_statements([self.choice], namespace)  # made here, in place, on this thread
         self.assertEqual(namespace["scene_data"], BlockingSeedCreator.SEED)
         self.assertEqual(creator.threads, [threading.current_thread().name])
+
+
+class OpeningSceneFirstRuntimeTests(StartCase):
+    """main()'s own statements for showing the opening scene, compiled from MAIN/redesigned_main.py
+    and run around a slow map step and slow background memories (round 3)."""
+
+    SCENE = "Ilse Brandt looks around the loft. His lamp is cold, and the stairs creak behind him."
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tree = ast.parse(MAIN_FILE.read_text(encoding="utf-8"))
+        main = _function(cls.tree, "main")
+        cls.functions = [_function(cls.tree, name)
+                         for name in ("_convert_ua_to_second_person", "display_scene_text", "show_opening_scene")]
+        cls.early_text = next(n for n in ast.walk(main) if isinstance(n, ast.Assign)
+                              and getattr(n.targets[0], "id", None) == "_opening_scene_text")
+        cls.early_show = next(n for n in ast.walk(main) if isinstance(n, ast.If)
+                              and ast.unparse(n.test) == "parallel_calls.switch_on()"
+                              and "show_opening_scene" in ast.unparse(n))
+        cls.late_text = next(n for n in main.body if isinstance(n, ast.Assign)
+                             and getattr(n.targets[0], "id", None) == "scene_description"
+                             and ast.unparse(n.value) == "_convert_ua_to_second_person(scene_description, actor.sheet.name)")
+        cls.late_show = next(n for n in main.body if isinstance(n, ast.If)
+                             and ast.unparse(n.test) == "_opening_scene_shown != scene_description")
+
+    def run_statements(self, nodes, namespace):
+        exec(compile(ast.Module(body=list(nodes), type_ignores=[]), str(MAIN_FILE), "exec"), namespace)
+
+    def start(self):
+        """The opening of a new start: the story window's messages, the map and memories timings."""
+        from color_utils import Color
+        story, events = [], {}
+        lock = threading.Lock()
+
+        def send(kind):
+            def sender(text=None):
+                with lock:
+                    story.append((kind, text, time.monotonic()))
+            return sender
+
+        namespace = {"Color": Color, "parallel_calls": parallel_calls, "send_display_separator": send("separator"),
+                     "send_scene": send("scene"), "scene_description": self.SCENE,
+                     "actor": SimpleNamespace(sheet=SimpleNamespace(name="Ilse Brandt")),
+                     "_opening_scene_shown": None}
+        self.run_statements(self.functions, namespace)
+
+        def slow_memories():
+            time.sleep(0.3)
+            events["memories"] = time.monotonic()
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            memories = parallel_calls.start_in_background(slow_memories, name="t-memories")
+            self.run_statements([self.early_text, self.early_show], namespace)  # the scene text is final
+            time.sleep(0.3)  # the spatial analysis and the slow layout call
+            events["map"] = time.monotonic()
+            memories.wait()
+            self.run_statements([self.late_text, self.late_show], namespace)  # the old place of the display
+            send("internal_voice")("The lamp can wait.")  # the opening Inner Voice
+            send("prompt")("What do you want to do?")
+        return story, events, namespace
+
+    def test_the_scene_is_shown_first_with_todays_text_and_order(self):
+        story, events, namespace = self.start()
+        self.assertEqual([kind for kind, _, _ in story], ["separator", "scene", "internal_voice", "prompt"])
+        scene = next(entry for entry in story if entry[0] == "scene")
+        self.assertLess(scene[2], events["map"])  # before the map is drawn
+        self.assertLess(scene[2], events["memories"])  # and before the memories are ready
+        # Today's shown text: the final scene text in the second person, shown once.
+        todays = namespace["_convert_ua_to_second_person"](self.SCENE, "Ilse Brandt")
+        self.assertEqual(scene[1], todays)
+        self.assertEqual(namespace["scene_description"], todays)
+
+    def test_kill_switch_shows_the_scene_where_it_was_before(self):
+        os.environ["REALITAS_PARALLEL_START"] = "0"
+        story, events, namespace = self.start()
+        self.assertEqual([kind for kind, _, _ in story], ["separator", "scene", "internal_voice", "prompt"])
+        scene = next(entry for entry in story if entry[0] == "scene")
+        self.assertGreater(scene[2], events["map"])
+        self.assertGreater(scene[2], events["memories"])
+        self.assertEqual(scene[1], namespace["_convert_ua_to_second_person"](self.SCENE, "Ilse Brandt"))
 
 
 # -- thinking settings and the private thinking log ------------------------------------------------
